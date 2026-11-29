@@ -367,8 +367,8 @@ export class AuthService {
       }
 
       await Promise.all([
-        LoginAttempt.findOneAndUpdate({ identifier: pairId }, { $set: pairLockData }, { upsert: true, new: true }),
-        LoginAttempt.findOneAndUpdate({ identifier: emailId }, { $set: emailLockData }, { upsert: true, new: true }),
+        LoginAttempt.findOneAndUpdate({ identifier: pairId }, { $set: pairLockData }, { upsert: true, returnDocument: 'after' }),
+        LoginAttempt.findOneAndUpdate({ identifier: emailId }, { $set: emailLockData }, { upsert: true, returnDocument: 'after' }),
       ]);
 
       const err: any = new Error('Invalid email or password');
@@ -710,7 +710,7 @@ export class AuthService {
           ip,
         },
       },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
 
     let delivery;

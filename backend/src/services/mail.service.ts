@@ -53,12 +53,16 @@ class MailService {
     });
   }
 
+  private sanitizeSecret(raw?: string): string {
+    return (raw || '').trim().replace(/^["']+|["']+$/g, '').trim();
+  }
+
   private getResendKey(): string {
-    return env.RESEND_API_KEY?.trim() || '';
+    return this.sanitizeSecret(env.RESEND_API_KEY);
   }
 
   private getBrevoKey(): string {
-    return env.BREVO_API_KEY?.trim() || '';
+    return this.sanitizeSecret(env.BREVO_API_KEY);
   }
 
   private hasHttpMailApi(): boolean {
@@ -121,6 +125,11 @@ class MailService {
 
   private async sendViaBrevo(msg: MailMessagePayload): Promise<void> {
     const apiKey = this.getBrevoKey();
+    if (apiKey.startsWith('xsmtpsib-')) {
+      throw new Error(
+        'Brevo API error 401: BREVO_API_KEY uses an SMTP key ("xsmtpsib-...") instead of a Brevo API v3 key ("xkeysib-...").'
+      );
+    }
     const sender = this.extractEmailAndName(this.getFromAddress());
     const res = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
