@@ -901,23 +901,27 @@ export class AuthService {
     name?: string;
     googleId?: string;
   }): Promise<{ email: string; name: string; googleId: string }> {
+    const expectedClientId = env.GOOGLE_CLIENT_ID?.trim();
+
     if (data.credential) {
       const res = await fetch(
         `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(data.credential)}`,
         { signal: AbortSignal.timeout(8000) }
       );
       if (!res.ok) {
-        const err: any = new Error('Google ID token verification failed.');
+        logger.warn(`Google ID tokeninfo check failed with HTTP ${res.status}`);
+        const err: any = new Error('Google ID token verification failed. Please try signing in again.');
         err.statusCode = 401;
         err.code = 'INVALID_GOOGLE_TOKEN';
         throw err;
       }
       const payload = (await res.json()) as any;
       if (
-        env.GOOGLE_CLIENT_ID &&
+        expectedClientId &&
         payload.aud &&
-        payload.aud !== env.GOOGLE_CLIENT_ID
+        payload.aud !== expectedClientId
       ) {
+        logger.warn(`Google ID token audience mismatch: got ${payload.aud}`);
         const err: any = new Error('Google token audience mismatch.');
         err.statusCode = 401;
         err.code = 'INVALID_GOOGLE_TOKEN';
@@ -942,7 +946,7 @@ export class AuthService {
           headers: { Authorization: `Bearer ${data.accessToken}` },
           signal: AbortSignal.timeout(8000),
         }),
-        env.GOOGLE_CLIENT_ID
+        expectedClientId
           ? fetch(
               `https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(data.accessToken)}`,
               { signal: AbortSignal.timeout(8000) }
@@ -951,7 +955,8 @@ export class AuthService {
       ]);
 
       if (!userInfoRes.ok) {
-        const err: any = new Error('Google access token verification failed.');
+        logger.warn(`Google userinfo verification failed with HTTP ${userInfoRes.status}`);
+        const err: any = new Error('Google access token expired or invalid. Please authorize with Google again.');
         err.statusCode = 401;
         err.code = 'INVALID_GOOGLE_TOKEN';
         throw err;
@@ -959,15 +964,17 @@ export class AuthService {
 
       if (tokenInfoRes) {
         if (!tokenInfoRes.ok) {
-          const err: any = new Error('Google OAuth token validation failed.');
+          logger.warn(`Google tokeninfo verification failed with HTTP ${tokenInfoRes.status}`);
+          const err: any = new Error('Google OAuth token validation failed. Please try signing in again.');
           err.statusCode = 401;
           err.code = 'INVALID_GOOGLE_TOKEN';
           throw err;
         }
         const tokenInfo = (await tokenInfoRes.json()) as any;
-        const audMatch =
-          tokenInfo.aud === env.GOOGLE_CLIENT_ID || tokenInfo.azp === env.GOOGLE_CLIENT_ID;
+        const matchedClientIds = [tokenInfo.aud, tokenInfo.azp, tokenInfo.issued_to].filter(Boolean);
+        const audMatch = matchedClientIds.includes(expectedClientId);
         if (!audMatch) {
+          logger.warn(`Google OAuth token client mismatch: got ${matchedClientIds.join(', ')}`);
           const err: any = new Error('Google OAuth token client mismatch.');
           err.statusCode = 401;
           err.code = 'INVALID_GOOGLE_TOKEN';

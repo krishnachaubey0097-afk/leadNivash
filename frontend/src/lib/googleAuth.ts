@@ -66,28 +66,36 @@ export function loadGoogleGsiScript(): Promise<void> {
 
 /**
  * Fetches live auth provider capabilities from backend, merged with build-time VITE_GOOGLE_CLIENT_ID.
+ * Retries once automatically so Render cold starts do not hide Google Sign-In.
  */
 export async function fetchAuthProviders(): Promise<AuthProvidersConfig> {
   const buildClientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim() || null;
-  try {
-    const remote = (await apiClient.get('/auth/providers')) as unknown as Partial<AuthProvidersConfig>;
-    const googleClientId = buildClientId || remote?.googleClientId || null;
-    return {
-      googleEnabled: Boolean(googleClientId),
-      googleClientId,
-      emailOtpEnabled: remote?.emailOtpEnabled ?? true,
-      smtpConfigured: Boolean(remote?.smtpConfigured),
-      passwordEnabled: true,
-    };
-  } catch {
-    return {
-      googleEnabled: Boolean(buildClientId),
-      googleClientId: buildClientId,
-      emailOtpEnabled: true,
-      smtpConfigured: false,
-      passwordEnabled: true,
-    };
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const remote = (await apiClient.get('/auth/providers')) as unknown as Partial<AuthProvidersConfig>;
+      const googleClientId = buildClientId || remote?.googleClientId || null;
+      return {
+        googleEnabled: Boolean(googleClientId),
+        googleClientId,
+        emailOtpEnabled: remote?.emailOtpEnabled ?? true,
+        smtpConfigured: Boolean(remote?.smtpConfigured),
+        passwordEnabled: true,
+      };
+    } catch {
+      if (attempt === 0) {
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+    }
   }
+
+  return {
+    googleEnabled: Boolean(buildClientId),
+    googleClientId: buildClientId,
+    emailOtpEnabled: true,
+    smtpConfigured: false,
+    passwordEnabled: true,
+  };
 }
 
 /**
@@ -102,34 +110,74 @@ export async function requestGoogleAccessToken(clientId: string): Promise<string
 
   return new Promise<string>((resolve, reject) => {
     let settled = false;
-    const client = oauth2.initTokenClient({
-      client_id: clientId,
-      scope: 'openid email profile',
-      prompt: 'select_account',
-      callback: (resp) => {
-        if (settled) return;
-        settled = true;
-        if (resp.error || !resp.access_token) {
-          reject(new Error(resp.error_description || resp.error || 'Google authorization did not return a token.'));
-          return;
-        }
-        resolve(resp.access_token);
-      },
-      error_callback: (err) => {
-        if (settled) return;
-        settled = true;
-        if (err?.type === 'popup_closed') {
-          reject(new Error('Google sign-in popup was closed before completing authorization.'));
-          return;
-        }
-        if (err?.type === 'popup_failed_to_open') {
-          reject(new Error('Google sign-in popup was blocked by your browser. Please allow popups and try again.'));
-          return;
-        }
-        reject(new Error(err?.message || 'Google authorization could not start.'));
-      },
-    });
+    const timeoutId = window.setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      reject(
+        new Error(
+          'Google sign-in timed out. Please allow popups in your browser and verify your domain is listed in Google OAuth Authorized JavaScript origins.'
+        )
+      );
+    }, 60000);
 
-    client.requestAccessToken({ prompt: 'select_account' });
+    const finish = (fn: () => void) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeoutId);
+      fn();
+    };
+
+    try {
+      const client = oauth2.initTokenClient({
+        client_id: clientId,
+        scope: 'openid email profile',
+        prompt: 'select_account',
+        callback: (resp) => {
+          if (resp.error || !resp.access_token) {
+            finish(() =>
+              reject(
+                new Error(
+                  resp.error_description || resp.error || 'Google authorization did not return a token.'
+                )
+              )
+            );
+            return;
+          }
+          finish(() => resolve(resp.access_token!));
+        },
+        error_callback: (err) => {
+          if (err?.type === 'popup_closed') {
+            finish(() =>
+              reject(new Error('Google sign-in popup was closed before completing authorization.'))
+            );
+            return;
+          }
+          if (err?.type === 'popup_failed_to_open') {
+            finish(() =>
+              reject(
+                new Error(
+                  'Google sign-in popup was blocked by your browser. Please allow popups and try again.'
+                )
+              )
+            );
+            return;
+          }
+          finish(() =>
+            reject(
+              new Error(
+                err?.message ||
+                  'Google authorization could not start. Check that your browser allows popups.'
+              )
+            )
+          );
+        },
+      });
+
+      client.requestAccessToken({ prompt: 'select_account' });
+    } catch (err: any) {
+      finish(() =>
+        reject(new Error(err?.message || 'Google authorization initialization failed.'))
+      );
+    }
   });
 }
