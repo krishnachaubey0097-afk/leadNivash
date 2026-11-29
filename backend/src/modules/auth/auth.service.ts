@@ -176,6 +176,7 @@ export class AuthService {
       googleClientId,
       emailOtpEnabled: smtpConfigured || env.NODE_ENV !== 'production',
       smtpConfigured,
+      mailProvider: mailService.getActiveProvider(),
       passwordEnabled: true,
     };
   }

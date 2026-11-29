@@ -1,6 +1,14 @@
+import dns from 'dns';
 import nodemailer, { type Transporter } from 'nodemailer';
 import { env } from '../config/env.js';
 import { logger } from './logger.service.js';
+
+try {
+  // Cloud containers (e.g. Render) often resolve IPv6 first without outbound IPv6 routing
+  dns.setDefaultResultOrder('ipv4first');
+} catch {
+  // Ignore on runtimes without setDefaultResultOrder
+}
 
 export interface MailDeliveryResult {
   delivered: boolean;
@@ -15,6 +23,7 @@ interface MailMessagePayload {
 }
 
 class MailService {
+  private smtpConfig: { host: string; port: number; user: string; pass: string } | null = null;
   private transporter: Transporter | null = null;
 
   constructor() {
@@ -25,20 +34,23 @@ class MailService {
     const pass = rawPass && host.includes('gmail') ? rawPass.replace(/\s+/g, '') : rawPass;
 
     if (smtpUser && pass) {
-      const port = Number(env.SMTP_PORT) || 465;
-      this.transporter = nodemailer.createTransport({
-        host,
-        port,
-        secure: port === 465,
-        connectionTimeout: 8000,
-        greetingTimeout: 8000,
-        socketTimeout: 10000,
-        auth: {
-          user: smtpUser,
-          pass,
-        },
-      });
+      const port = Number(env.SMTP_PORT) || 587;
+      this.smtpConfig = { host, port, user: smtpUser, pass };
+      this.transporter = this.buildSmtpTransport(host, port, smtpUser, pass);
     }
+  }
+
+  private buildSmtpTransport(host: string, port: number, user: string, pass: string): Transporter {
+    return nodemailer.createTransport({
+      host,
+      port,
+      secure: port === 465,
+      requireTLS: port === 587,
+      connectionTimeout: 6000,
+      greetingTimeout: 6000,
+      socketTimeout: 8000,
+      auth: { user, pass },
+    });
   }
 
   private getResendKey(): string {
@@ -55,6 +67,13 @@ class MailService {
 
   isSmtpConfigured(): boolean {
     return Boolean(this.hasHttpMailApi() || this.transporter);
+  }
+
+  getActiveProvider(): 'resend' | 'brevo' | 'smtp' | 'none' {
+    if (this.getResendKey()) return 'resend';
+    if (this.getBrevoKey()) return 'brevo';
+    if (this.transporter) return 'smtp';
+    return 'none';
   }
 
   private getFromAddress(): string {
@@ -91,7 +110,7 @@ class MailService {
         text: msg.text,
         html: msg.html,
       }),
-      signal: AbortSignal.timeout(9000),
+      signal: AbortSignal.timeout(8000),
     });
 
     if (!res.ok) {
@@ -117,13 +136,89 @@ class MailService {
         textContent: msg.text,
         htmlContent: msg.html,
       }),
-      signal: AbortSignal.timeout(9000),
+      signal: AbortSignal.timeout(8000),
     });
 
     if (!res.ok) {
       const bodyText = await res.text().catch(() => '');
       throw new Error(`Brevo API error ${res.status}: ${bodyText.slice(0, 200)}`);
     }
+  }
+
+  private async sendViaSmtpWithFallback(msg: MailMessagePayload): Promise<void> {
+    if (!this.transporter || !this.smtpConfig) {
+      throw new Error('SMTP transport not initialized');
+    }
+
+    const from = this.getFromAddress();
+    try {
+      await this.transporter.sendMail({
+        from,
+        to: msg.to,
+        subject: msg.subject,
+        text: msg.text,
+        html: msg.html,
+      });
+    } catch (primaryErr: any) {
+      const errCode = String(primaryErr?.code || '').toUpperCase();
+      const isNetworkIssue =
+        errCode === 'ETIMEDOUT' ||
+        errCode === 'ESOCKET' ||
+        errCode === 'ECONNREFUSED' ||
+        errCode === 'ENETUNREACH' ||
+        /timeout/i.test(String(primaryErr?.message || ''));
+
+      if (!isNetworkIssue) {
+        throw primaryErr;
+      }
+
+      const fallbackPort = this.smtpConfig.port === 465 ? 587 : 465;
+      logger.warn(
+        `Primary SMTP port ${this.smtpConfig.port} timed out (${errCode || 'TIMEOUT'}); retrying port ${fallbackPort}.`
+      );
+      const fallbackTransport = this.buildSmtpTransport(
+        this.smtpConfig.host,
+        fallbackPort,
+        this.smtpConfig.user,
+        this.smtpConfig.pass
+      );
+      await fallbackTransport.sendMail({
+        from,
+        to: msg.to,
+        subject: msg.subject,
+        text: msg.text,
+        html: msg.html,
+      });
+    }
+  }
+
+  private formatSafeDeliveryError(err: any): string {
+    const raw = String(err?.message || '');
+    const code = String(err?.code || '').toUpperCase();
+
+    if (
+      code === 'ETIMEDOUT' ||
+      code === 'ECONNREFUSED' ||
+      code === 'ENETUNREACH' ||
+      code === 'ESOCKET' ||
+      /timeout/i.test(raw)
+    ) {
+      return 'Email server connection timed out on this host (SMTP ports 465/587 blocked or unreachable). Use Brevo/Resend HTTPS API or try Password / Google Sign-In.';
+    }
+
+    if (code === 'EAUTH' || /invalid login|username and password not accepted|535/i.test(raw)) {
+      return 'Mail authentication rejected by provider. Check your Gmail App Password or API key, or sign in with Google / Password.';
+    }
+
+    if (/Resend API error/i.test(raw)) {
+      return 'Email provider rejected sender/API key (Resend sandbox requires verified domain for other recipients). Use Brevo/Gmail or sign in with Google / Password.';
+    }
+
+    if (/Brevo API error/i.test(raw)) {
+      return 'Brevo email API rejected request. Verify your Brevo API key & sender address, or sign in with Google / Password.';
+    }
+
+    return 'Could not send verification email right now. Please try again or sign in with Google or Password.';
   }
 
   /**
@@ -146,13 +241,7 @@ class MailService {
     }
 
     if (this.transporter) {
-      await this.transporter.sendMail({
-        from: this.getFromAddress(),
-        to: msg.to,
-        subject: msg.subject,
-        text: msg.text,
-        html: msg.html,
-      });
+      await this.sendViaSmtpWithFallback(msg);
       return { delivered: true, mode: 'smtp' };
     }
 
@@ -196,7 +285,7 @@ class MailService {
         logger.info(`[MailService:Dev] Password reset requested. Reset URL: ${resetUrl}`);
       }
     } catch (err: any) {
-      logger.error(`Failed to send password reset email: ${err.message}`);
+      logger.error(`Failed to send password reset email (${err?.code || 'ERR'}): ${err.message}`);
     }
   }
 
@@ -237,13 +326,12 @@ class MailService {
         logger.info(`Verification OTP email sent via ${result.mode}`);
         return result;
       } catch (err: any) {
-        logger.error(`Failed to send verification OTP email: ${err.message}`);
+        logger.error(`Failed to send verification OTP email (${err?.code || 'ERR'}): ${err.message}`);
         if (env.NODE_ENV === 'production') {
-          const mailErr: any = new Error(
-            'Could not send verification email right now. Please try again or sign in with Google or Password.'
-          );
+          const mailErr: any = new Error(this.formatSafeDeliveryError(err));
           mailErr.statusCode = 503;
           mailErr.code = 'MAIL_DELIVERY_FAILED';
+          mailErr.exposeSafeMessage = true;
           throw mailErr;
         }
       }
@@ -256,6 +344,7 @@ class MailService {
       );
       cfgErr.statusCode = 503;
       cfgErr.code = 'EMAIL_NOT_CONFIGURED';
+      cfgErr.exposeSafeMessage = true;
       throw cfgErr;
     }
 

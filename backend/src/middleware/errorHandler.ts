@@ -142,8 +142,9 @@ export function errorHandler(
 
   // 5. Default custom error code and status
   const code = err.code && typeof err.code === 'string' ? err.code : 'INTERNAL_ERROR';
+  const allowSafeMessage = status < 500 || err.exposeSafeMessage === true;
   const message =
-    status >= 500 && env.NODE_ENV === 'production'
+    !allowSafeMessage && env.NODE_ENV === 'production'
       ? 'An unexpected error occurred. Please try again later.'
       : err.message || 'An error occurred';
 
