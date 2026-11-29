@@ -15,6 +15,33 @@ export interface SignedUploadParams {
 }
 
 export class MediaService {
+  private static resolveCloudinaryCredentials(): {
+    apiKey: string;
+    apiSecret: string;
+    cloudName: string;
+  } {
+    const apiKey = env.CLOUDINARY_API_KEY?.trim();
+    const apiSecret = env.CLOUDINARY_API_SECRET?.trim();
+    const cloudName = env.CLOUDINARY_CLOUD_NAME?.trim();
+
+    if (apiKey && apiSecret && cloudName) {
+      return { apiKey, apiSecret, cloudName };
+    }
+
+    if (env.NODE_ENV === 'production') {
+      const err: any = new Error('Media upload service is not configured in this environment.');
+      err.statusCode = 503;
+      err.code = 'MEDIA_NOT_CONFIGURED';
+      throw err;
+    }
+
+    return {
+      apiKey: 'dev_test_api_key',
+      apiSecret: 'dev_test_api_secret',
+      cloudName: 'dev-test-cloud',
+    };
+  }
+
   /**
    * Generates a signed Cloudinary upload signature for client-side direct upload of property photos.
    * Scoped to `properties/${userId}`.
@@ -26,9 +53,7 @@ export class MediaService {
 
     const timestamp = Math.round(Date.now() / 1000);
     const folder = `properties/${userId}`;
-    const apiKey = env.CLOUDINARY_API_KEY || 'mock_api_key';
-    const apiSecret = env.CLOUDINARY_API_SECRET || 'mock_api_secret';
-    const cloudName = env.CLOUDINARY_CLOUD_NAME || 'mock_cloud';
+    const { apiKey, apiSecret, cloudName } = this.resolveCloudinaryCredentials();
 
     const paramsToSign = `folder=${folder}&timestamp=${timestamp}${apiSecret}`;
     const signature = crypto.createHash('sha1').update(paramsToSign).digest('hex');
@@ -54,9 +79,7 @@ export class MediaService {
 
     const timestamp = Math.round(Date.now() / 1000);
     const folder = `logos/${userId}`;
-    const apiKey = env.CLOUDINARY_API_KEY || 'mock_api_key';
-    const apiSecret = env.CLOUDINARY_API_SECRET || 'mock_api_secret';
-    const cloudName = env.CLOUDINARY_CLOUD_NAME || 'mock_cloud';
+    const { apiKey, apiSecret, cloudName } = this.resolveCloudinaryCredentials();
 
     const paramsToSign = `folder=${folder}&timestamp=${timestamp}${apiSecret}`;
     const signature = crypto.createHash('sha1').update(paramsToSign).digest('hex');

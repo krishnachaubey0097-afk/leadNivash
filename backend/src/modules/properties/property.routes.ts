@@ -9,6 +9,7 @@ import {
   updatePropertySchema,
   updatePropertyStatusSchema,
   listPropertiesQuerySchema,
+  exportPropertiesQuerySchema,
 } from './property.schema.js';
 import { createShareSchema } from '../shares/share.schema.js';
 
@@ -18,6 +19,7 @@ propertyRouter.use(requireAuth);
 
 propertyRouter.post('/', planGuard('listing'), validate(createPropertySchema), PropertyController.create);
 propertyRouter.get('/', validate(listPropertiesQuerySchema), PropertyController.list);
+propertyRouter.get('/export', validate(exportPropertiesQuerySchema), PropertyController.exportList);
 propertyRouter.post('/photos/sign', PropertyController.signPhotoUpload);
 propertyRouter.get('/:id', PropertyController.getById);
 propertyRouter.patch('/:id', validate(updatePropertySchema), PropertyController.update);

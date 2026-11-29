@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthProvider';
 import {
@@ -39,9 +39,12 @@ import { SpecialOfferModal } from '../pricing/SpecialOfferModal';
 import { openVideoGuide } from '../onboarding/GuideVideoModal';
 import { useVoiceDictation } from '../../lib/hooks/useVoiceDictation';
 import { formatRupees } from '../../lib/money';
-import { fetchProperties, type PropertyItem } from '../../lib/api/properties';
-import { fetchBuyers, type BuyerItem } from '../../lib/api/buyers';
-import { fetchDeals, type DealItem } from '../../lib/api/deals';
+import { computePropertyBuyerMatches } from '../../domain/dashboard/dashboardDomain';
+import {
+  useBuyersQuery,
+  useDealsQuery,
+  usePropertiesQuery,
+} from '../../hooks/useWorkspaceData';
 import { parseMessage, type ParseResult } from '../../lib/api/parse';
 import { useToast } from '../../components/ui/Toast';
 
@@ -53,12 +56,29 @@ export const DashboardPage: React.FC = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
 
-  // Data states
-  const [properties, setProperties] = useState<PropertyItem[]>([]);
-  const [buyers, setBuyers] = useState<BuyerItem[]>([]);
-  const [deals, setDeals] = useState<DealItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // React Query centralized workspace state
+  const propertiesQuery = usePropertiesQuery();
+  const buyersQuery = useBuyersQuery();
+  const dealsQuery = useDealsQuery();
+
+  const properties = useMemo(() => propertiesQuery.data ?? [], [propertiesQuery.data]);
+  const buyers = useMemo(() => buyersQuery.data ?? [], [buyersQuery.data]);
+  const deals = useMemo(() => dealsQuery.data ?? [], [dealsQuery.data]);
+
+  const isLoading =
+    propertiesQuery.isLoading || buyersQuery.isLoading || dealsQuery.isLoading;
+  const error =
+    propertiesQuery.isError || buyersQuery.isError || dealsQuery.isError
+      ? 'Unable to load dashboard data. Please check your connection.'
+      : null;
+
+  const loadData = async () => {
+    await Promise.all([
+      propertiesQuery.refetch(),
+      buyersQuery.refetch(),
+      dealsQuery.refetch(),
+    ]);
+  };
 
   // Upgrade modal state
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
@@ -93,92 +113,18 @@ export const DashboardPage: React.FC = () => {
   // Checklist collapse state
   const [isChecklistCollapsed, setIsChecklistCollapsed] = useState(false);
 
-  const loadData = async (silent = false) => {
-    if (!silent) setIsLoading(true);
-    setError(null);
-    try {
-      const [propsData, buyersData, dealsData] = await Promise.all([
-        fetchProperties(),
-        fetchBuyers(),
-        fetchDeals(),
-      ]);
-      setProperties(Array.isArray(propsData) ? propsData : []);
-      setBuyers(Array.isArray(buyersData) ? buyersData : []);
-      setDeals(Array.isArray(dealsData) ? dealsData : []);
-    } catch (err) {
-      if (!silent) {
-        console.warn('Dashboard data sync error:', err);
-        setError('Unable to load dashboard data. Please check your connection.');
-      }
-    } finally {
-      if (!silent) setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadData();
-
-    const handleSync = () => loadData(true);
-    window.addEventListener('leadnivash_data_changed', handleSync);
-    window.addEventListener('focus', handleSync);
-
-    return () => {
-      window.removeEventListener('leadnivash_data_changed', handleSync);
-      window.removeEventListener('focus', handleSync);
-    };
-  }, []);
-
   // Map buyers by id for instant lookups
   const buyersMap = useMemo(() => {
-    const map = new Map<string, BuyerItem>();
+    const map = new Map<string, (typeof buyers)[number]>();
     buyers.forEach((b) => map.set(b._id, b));
     return map;
   }, [buyers]);
 
-  // Compute matches between available properties and active buyers
-  const matches = useMemo(() => {
-    if (properties.length === 0 || buyers.length === 0) return [];
-    const results: Array<{
-      id: string;
-      score: number;
-      propertyTitle: string;
-      locality: string;
-      propertyPrice: number;
-      buyerName: string;
-      buyerBudget: string;
-      badge: 'perfect' | 'good';
-    }> = [];
-
-    const availableProps = properties.filter((p) => p.status === 'available');
-    const activeBuyers = buyers.filter((b) => b.status === 'active');
-
-    for (const p of availableProps) {
-      for (const b of activeBuyers) {
-        let score = 50;
-        const pLoc = (p.locality || '').toLowerCase();
-        const hasLocMatch = b.localities?.some((loc) => {
-          const l = typeof loc === 'string' ? loc.toLowerCase() : loc.display.toLowerCase();
-          return pLoc.includes(l) || l.includes(pLoc);
-        });
-        if (hasLocMatch) score += 30;
-        if (b.types?.some((t) => t.toLowerCase() === p.type?.toLowerCase())) score += 15;
-
-        if (score >= 65) {
-          results.push({
-            id: `match_${p._id}_${b._id}`,
-            score: Math.min(score, 98),
-            propertyTitle: p.title,
-            locality: `${p.locality || ''}${p.city ? ', ' + p.city : ''}`,
-            propertyPrice: p.priceDemandPaise,
-            buyerName: b.name,
-            buyerBudget: b.budget?.maxPaise ? formatRupees(b.budget.maxPaise) : 'Flexible',
-            badge: score >= 80 ? 'perfect' : 'good',
-          });
-        }
-      }
-    }
-    return results.sort((a, b) => b.score - a.score).slice(0, 4);
-  }, [properties, buyers]);
+  // Compute matches between available properties and active buyers via domain service
+  const matches = useMemo(
+    () => computePropertyBuyerMatches(properties, buyers).slice(0, 4),
+    [properties, buyers]
+  );
 
   // Derived real business metrics
   const totalPropertiesCount = properties.length;
@@ -261,7 +207,7 @@ export const DashboardPage: React.FC = () => {
       list.push({
         id: d._id || `deal_${idx}`,
         clientName: buyer?.name || 'Client Lead',
-        phone: buyer?.phone || '9876543210',
+        phone: buyer?.phone || '',
         tag:
           d.stage === 'negotiating'
             ? 'Token Bayana'
@@ -278,7 +224,7 @@ export const DashboardPage: React.FC = () => {
         list.push({
           id: b._id || `buyer_${idx}`,
           clientName: b.name,
-          phone: b.phone || '9876543210',
+          phone: b.phone || '',
           tag: 'Client Call',
           propertyTitle: `${b.types?.[0] || 'Property'} requirement`,
           time: ['10:00 AM', '01:30 PM', '04:00 PM'][idx % 3],
@@ -482,7 +428,7 @@ export const DashboardPage: React.FC = () => {
           </div>
           <button
             type="button"
-            onClick={() => loadData(false)}
+            onClick={() => loadData()}
             className="flex items-center gap-1 text-xs font-semibold hover:underline shrink-0 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />

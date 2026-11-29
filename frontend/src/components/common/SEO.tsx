@@ -1,10 +1,11 @@
 import React, { useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { SOCIAL_LINKS } from '../config/constants';
+import { BRAND_NAME, SOCIAL_LINKS } from '../../config/constants';
+import { env } from '../../lib/env';
 
-export const SITE_NAME = 'LeadNivash';
-export const SITE_URL = 'https://lead-nivash-frontend.vercel.app';
-export const DEFAULT_TITLE = 'LeadNivash | Turn Messages into Property Deals';
+export const SITE_NAME = BRAND_NAME;
+export const SITE_URL = (env.VITE_SITE_URL || 'https://lead-nivash-frontend.vercel.app').replace(/\/+$/, '');
+export const DEFAULT_TITLE = `${SITE_NAME} | Turn Messages into Property Deals`;
 export const DEFAULT_DESCRIPTION =
   'AI-powered WhatsApp real estate broker OS for property listings, buyer matching, Pan-India stamp duty calculators, and deal closing across India.';
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;

@@ -40,8 +40,10 @@ import {
   cancelCashfreeAutoPay,
   fetchPaymentHistory,
   type PaymentRecordDto,
+  type CashfreeBillingMode,
   type CashfreePlanCode,
 } from '../../lib/cashfree';
+import { clearCheckoutIntent } from '../../lib/checkoutIntent';
 import clsx from 'clsx';
 
 type SettingsSection =
@@ -113,6 +115,7 @@ export const SettingsPage: React.FC = () => {
   const [inquiriesCount, setInquiriesCount] = useState<number>(0);
   const [isSpecialOfferOpen, setIsSpecialOfferOpen] = useState(false);
   const [specialOfferPlanCode, setSpecialOfferPlanCode] = useState<CashfreePlanCode>('yearly_trial_3299');
+  const [specialOfferMode, setSpecialOfferMode] = useState<CashfreeBillingMode>('autopay');
   const [paymentHistory, setPaymentHistory] = useState<PaymentRecordDto[]>([]);
   const [isVerifyingPayment, setIsVerifyingPayment] = useState(false);
   const [isCancellingAutoPay, setIsCancellingAutoPay] = useState(false);
@@ -149,7 +152,11 @@ export const SettingsPage: React.FC = () => {
           setSearchParams({ section: 'subscription' }, { replace: true });
         });
     } else if (payPlan && ['monthly_399', 'yearly_trial_3299', 'yearly_3999'].includes(payPlan)) {
+      const modeParam = searchParams.get('mode');
+      const nextMode: CashfreeBillingMode = modeParam === 'one_time' ? 'one_time' : 'autopay';
+      clearCheckoutIntent();
       setSpecialOfferPlanCode(payPlan);
+      setSpecialOfferMode(nextMode);
       setIsSpecialOfferOpen(true);
       setSearchParams({ section: 'subscription' }, { replace: true });
     }
@@ -1234,6 +1241,7 @@ export const SettingsPage: React.FC = () => {
         isOpen={isSpecialOfferOpen}
         onClose={() => setIsSpecialOfferOpen(false)}
         planCode={specialOfferPlanCode}
+        initialMode={specialOfferMode}
       />
     </div>
   );

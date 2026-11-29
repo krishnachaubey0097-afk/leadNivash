@@ -43,33 +43,56 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { PropertyCardSkeleton, PropertyDetailSkeleton } from '../../components/ui/Skeleton';
 import { useAuth } from '../auth/AuthProvider';
 import { ShareLeadFormModal } from '../../components/leadForm/ShareLeadFormModal';
+import { ExportDropdownButton } from '../../components/shared/ExportDropdownButton';
+import { exportPropertiesData, type ExportFormat } from '../../lib/export/dataExport';
 import {
-  fetchProperties,
   fetchPropertyById,
   createProperty,
   updateProperty,
   updatePropertyStatus,
   deleteProperty,
+  exportAllProperties,
   type PropertyItem,
   type CreatePropertyDto,
 } from '../../lib/api/properties';
-import { fetchBuyers, type BuyerItem } from '../../lib/api/buyers';
 import { formatRupees } from '../../lib/money';
+import {
+  countMatchingBuyersForProperty,
+  filterAndSortProperties,
+  PROPERTY_SORT_LABELS,
+  PROPERTY_STATUS_FILTERS,
+  type PropertySortOption,
+} from '../../domain/properties/propertyDomain';
+import {
+  useBuyersQuery,
+  useDeletePropertyMutation,
+  usePropertiesQuery,
+} from '../../hooks/useWorkspaceData';
 import clsx from 'clsx';
 
 // =========================================================================
 // 1. PROPERTY LIST & INVENTORY OVERVIEW PAGE
 // =========================================================================
-type SortOption = 'newest' | 'price_asc' | 'price_desc' | 'size_desc' | 'size_asc';
+type SortOption = PropertySortOption;
 
 export const PropertiesListPage: React.FC = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
 
-  const [properties, setProperties] = useState<PropertyItem[]>([]);
-  const [buyers, setBuyers] = useState<BuyerItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [fetchError, setFetchError] = useState<string | null>(null);
+  const propertiesQuery = usePropertiesQuery();
+  const buyersQuery = useBuyersQuery();
+  const deletePropertyMutation = useDeletePropertyMutation();
+
+  const properties = useMemo(() => propertiesQuery.data ?? [], [propertiesQuery.data]);
+  const buyers = useMemo(() => buyersQuery.data ?? [], [buyersQuery.data]);
+  const isLoading = propertiesQuery.isLoading;
+  const fetchError = propertiesQuery.isError
+    ? 'Unable to load property inventory. Please check your connection.'
+    : null;
+
+  const loadData = async () => {
+    await Promise.all([propertiesQuery.refetch(), buyersQuery.refetch()]);
+  };
 
   // Search & Filter state
   const [searchQuery, setSearchQuery] = useState('');
@@ -102,8 +125,7 @@ export const PropertiesListPage: React.FC = () => {
     if (!propertyToDelete) return;
     setIsDeletingProperty(true);
     try {
-      await deleteProperty(propertyToDelete.id);
-      setProperties((prev) => prev.filter((p) => p._id !== propertyToDelete.id));
+      await deletePropertyMutation.mutateAsync(propertyToDelete.id);
       toast(`Property "${propertyToDelete.title}" removed from inventory.`, 'success');
       setPropertyToDelete(null);
     } catch {
@@ -113,84 +135,12 @@ export const PropertiesListPage: React.FC = () => {
     }
   };
 
-  const loadData = async (silent = false) => {
-    if (!silent) setIsLoading(true);
-    setFetchError(null);
-    try {
-      const [propsData, buyersData] = await Promise.all([
-        fetchProperties(),
-        fetchBuyers().catch(() => []),
-      ]);
-      setProperties(Array.isArray(propsData) ? propsData : []);
-      setBuyers(Array.isArray(buyersData) ? buyersData : []);
-    } catch (err: any) {
-      if (!silent) {
-        console.warn('Failed to fetch properties:', err);
-        setFetchError(err?.message || 'Unable to load property inventory. Please check your connection.');
-      }
-    } finally {
-      if (!silent) setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadData();
-
-    const handleSync = () => loadData(true);
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') handleSync();
-    };
-
-    window.addEventListener('visibilitychange', handleVisibilityChange);
-    window.addEventListener('focus', handleSync);
-    window.addEventListener('online', handleSync);
-    window.addEventListener('leadnivash_data_changed', handleSync);
-
-    const interval = setInterval(() => {
-      if (document.visibilityState === 'visible') handleSync();
-    }, 10000);
-
-    return () => {
-      window.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('focus', handleSync);
-      window.removeEventListener('online', handleSync);
-      window.removeEventListener('leadnivash_data_changed', handleSync);
-      clearInterval(interval);
-    };
-  }, []);
-
   // Compute buyer matches count for a given property
-  const getPropertyMatchCount = (prop: PropertyItem) => {
-    if (buyers.length === 0) return 0;
-    const pLoc = (prop.locality || '').toLowerCase();
-    const pType = (prop.type || '').toLowerCase();
+  const getPropertyMatchCount = (prop: PropertyItem) =>
+    countMatchingBuyersForProperty(prop, buyers);
 
-    return buyers.filter((b) => {
-      if (b.status !== 'active') return false;
-      const hasLocMatch = b.localities?.some((loc) => {
-        const l = typeof loc === 'string' ? loc.toLowerCase() : loc.display.toLowerCase();
-        return pLoc.includes(l) || l.includes(pLoc);
-      });
-      const hasTypeMatch = b.types?.some((t) => t.toLowerCase() === pType);
-      return hasLocMatch || hasTypeMatch;
-    }).length;
-  };
-
-  // Filter chips definition per Prompt specification
-  const statusFilters: Array<{ label: string; value: 'all' | 'available' | 'hold' | 'sold' }> = [
-    { label: 'All', value: 'all' },
-    { label: 'Available', value: 'available' },
-    { label: 'On hold', value: 'hold' },
-    { label: 'Sold', value: 'sold' },
-  ];
-
-  const sortLabels: Record<SortOption, string> = {
-    newest: 'Newest ▾',
-    price_asc: 'Price: Low to High ▾',
-    price_desc: 'Price: High to Low ▾',
-    size_desc: 'Size: Large to Small ▾',
-    size_asc: 'Size: Small to Large ▾',
-  };
+  const statusFilters = PROPERTY_STATUS_FILTERS;
+  const sortLabels = PROPERTY_SORT_LABELS;
 
   // Active advanced filters counter
   const activeAdvancedFiltersCount = useMemo(() => {
@@ -239,93 +189,66 @@ export const PropertiesListPage: React.FC = () => {
     setIsFilterModalOpen(false);
   };
 
-  // Client-side instant filter & search logic
-  const filteredProperties = useMemo(() => {
-    const list = properties.filter((p) => {
-      // 1. Status Filter
-      if (filterStatus === 'available' && p.status !== 'available') return false;
-      if (filterStatus === 'hold' && p.status !== 'hold') return false;
-      if (filterStatus === 'sold' && p.status !== 'sold' && p.status !== 'rented') return false;
+  // Client-side instant filter & search logic delegated to domain helper
+  const filteredProperties = useMemo(
+    () =>
+      filterAndSortProperties(properties, {
+        filterStatus,
+        searchQuery,
+        selectedType,
+        minPriceLakhs: minPrice,
+        maxPriceLakhs: maxPrice,
+        minSize,
+        maxSize,
+        selectedLocality,
+        sortOption,
+      }),
+    [
+      properties,
+      filterStatus,
+      searchQuery,
+      selectedType,
+      minPrice,
+      maxPrice,
+      minSize,
+      maxSize,
+      selectedLocality,
+      sortOption,
+    ]
+  );
 
-      // 2. Search Query (locality, property type or ID)
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase().trim();
-        const matchesLocality =
-          (p.locality || '').toLowerCase().includes(q) || (p.city || '').toLowerCase().includes(q);
-        const matchesType =
-          (p.type || '').toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q);
-        const matchesId = p._id.toLowerCase().includes(q) || p._id.slice(-6).toLowerCase().includes(q);
-        const matchesTitle = (p.title || '').toLowerCase().includes(q);
+  const handleExportProperties = async (format: ExportFormat) => {
+    try {
+      const fullList = await exportAllProperties();
+      const sourceList = fullList.length >= properties.length ? fullList : properties;
+      const exportRows = filterAndSortProperties(sourceList, {
+        filterStatus,
+        searchQuery,
+        selectedType,
+        minPriceLakhs: minPrice,
+        maxPriceLakhs: maxPrice,
+        minSize,
+        maxSize,
+        selectedLocality,
+        sortOption,
+      });
 
-        if (!matchesLocality && !matchesType && !matchesId && !matchesTitle) {
-          return false;
-        }
+      if (exportRows.length === 0) {
+        toast('No properties match your current view to export', 'info');
+        return;
       }
 
-      // 3. Advanced Modal Filters: Type
-      if (selectedType !== 'all') {
-        const pType = (p.type || '').toLowerCase();
-        const pCat = (p.category || '').toLowerCase();
-        if (!pType.includes(selectedType) && !pCat.includes(selectedType)) {
-          return false;
-        }
-      }
-
-      // 4. Advanced Modal Filters: Price Range (in Rupees)
-      if (minPrice) {
-        const minPaise = parseFloat(minPrice) * 100000 * 100; // in Lakhs
-        if (p.priceDemandPaise < minPaise) return false;
-      }
-      if (maxPrice) {
-        const maxPaise = parseFloat(maxPrice) * 100000 * 100; // in Lakhs
-        if (p.priceDemandPaise > maxPaise) return false;
-      }
-
-      // 5. Advanced Modal Filters: Size Range
-      if (minSize && p.size?.value && p.size.value < parseFloat(minSize)) return false;
-      if (maxSize && p.size?.value && p.size.value > parseFloat(maxSize)) return false;
-
-      // 6. Advanced Modal Filters: Locality
-      if (selectedLocality.trim()) {
-        const loc = selectedLocality.toLowerCase().trim();
-        const pLoc = `${p.locality || ''} ${p.city || ''}`.toLowerCase();
-        if (!pLoc.includes(loc)) return false;
-      }
-
-      return true;
-    });
-
-    // Sort order
-    return list.sort((a, b) => {
-      switch (sortOption) {
-        case 'price_asc':
-          return (a.priceDemandPaise || 0) - (b.priceDemandPaise || 0);
-        case 'price_desc':
-          return (b.priceDemandPaise || 0) - (a.priceDemandPaise || 0);
-        case 'size_desc':
-          return (b.size?.value || 0) - (a.size?.value || 0);
-        case 'size_asc':
-          return (a.size?.value || 0) - (b.size?.value || 0);
-        case 'newest':
-        default:
-          return (
-            new Date(b.createdAt || b.updatedAt || 0).getTime() -
-            new Date(a.createdAt || a.updatedAt || 0).getTime()
-          );
-      }
-    });
-  }, [
-    properties,
-    filterStatus,
-    searchQuery,
-    selectedType,
-    minPrice,
-    maxPrice,
-    minSize,
-    maxSize,
-    selectedLocality,
-    sortOption,
-  ]);
+      await exportPropertiesData(format, exportRows);
+      toast(
+        `Exported ${exportRows.length} propert${exportRows.length === 1 ? 'y' : 'ies'} to ${
+          format === 'excel' ? 'Excel' : 'PDF'
+        }`,
+        'success'
+      );
+    } catch {
+      toast('Could not generate export file. Please try again.', 'error');
+    }
+  };
 
   return (
     <div className="space-y-5 pb-12 max-w-[1200px] mx-auto text-left">
@@ -348,6 +271,11 @@ export const PropertiesListPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap shrink-0 self-start sm:self-auto">
+          <ExportDropdownButton
+            onExport={handleExportProperties}
+            disabled={filteredProperties.length === 0}
+          />
+
           <Button
             type="button"
             variant="secondary"
@@ -501,7 +429,7 @@ export const PropertiesListPage: React.FC = () => {
           </div>
           <button
             type="button"
-            onClick={() => loadData(false)}
+            onClick={() => loadData()}
             className="flex items-center gap-1 text-xs font-semibold hover:underline shrink-0 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />

@@ -20,26 +20,44 @@ import {
 import { ApiError } from '../../lib/api/errors';
 import { apiClient } from '../../lib/api/client';
 import { normalizeToE164 } from '../../lib/phone';
-import { SEO } from '../../components/SEO';
+import { SEO } from '../../components/common/SEO';
 import { BrandLogoBox } from '../../components/ui/BrandLogo';
 import {
   fetchAuthProviders,
   requestGoogleAccessToken,
   type AuthProvidersConfig,
 } from '../../lib/googleAuth';
+import { buildPaymentRedirectPath, readCheckoutIntent } from '../../lib/checkoutIntent';
 import clsx from 'clsx';
+
+function resolveSafeRedirect(rawTarget: string | null | undefined): string {
+  if (rawTarget && rawTarget.startsWith('/') && !rawTarget.startsWith('//')) {
+    if (rawTarget !== '/login' && rawTarget !== '/register') {
+      return rawTarget;
+    }
+  }
+  const pendingIntent = readCheckoutIntent();
+  if (pendingIntent) {
+    return buildPaymentRedirectPath(pendingIntent.planCode, pendingIntent.mode);
+  }
+  return '/app';
+}
 
 export const RegisterPage: React.FC = () => {
   const { register, googleLogin, verifyEmailOtp, isAuthenticated, isLoading } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
+  const redirectTo = resolveSafeRedirect(searchParams.get('redirect'));
+  const isPaymentRedirect = redirectTo.includes('section=subscription') || redirectTo.includes('pay=');
+  const loginSuffix = redirectTo !== '/app' ? `?redirect=${encodeURIComponent(redirectTo)}` : '';
+
   // Automatically redirect if already authenticated
   useEffect(() => {
     if (isAuthenticated && !isLoading) {
-      navigate('/app', { replace: true });
+      navigate(redirectTo, { replace: true });
     }
-  }, [isAuthenticated, isLoading, navigate]);
+  }, [isAuthenticated, isLoading, navigate, redirectTo]);
 
   const [providers, setProviders] = useState<AuthProvidersConfig>({
     googleEnabled: Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID),
@@ -143,7 +161,7 @@ export const RegisterPage: React.FC = () => {
       const res = await googleLogin({ accessToken: token });
       if (!res?.requiresPhone) {
         // Existing account with this Google email logged straight in!
-        navigate('/app', { replace: true });
+        navigate(redirectTo, { replace: true });
         return;
       }
 
@@ -191,7 +209,7 @@ export const RegisterPage: React.FC = () => {
         consent: { termsAccepted: true, privacyVersion: '1.0' },
       });
 
-      navigate('/app', { replace: true });
+      navigate(redirectTo, { replace: true });
     } catch (err: any) {
       setErrorMsg(err?.message || 'Could not complete Google registration.');
     } finally {
@@ -245,7 +263,7 @@ export const RegisterPage: React.FC = () => {
       });
 
       if (!res.requiresOnboarding) {
-        navigate('/app', { replace: true });
+        navigate(redirectTo, { replace: true });
         return;
       }
 
@@ -297,7 +315,7 @@ export const RegisterPage: React.FC = () => {
         password: otpPassword || undefined,
         consent: { termsAccepted: true, privacyVersion: '1.0' },
       });
-      navigate('/app', { replace: true });
+      navigate(redirectTo, { replace: true });
     } catch (err: any) {
       setErrorMsg(err?.message || 'Could not complete Email OTP registration.');
     } finally {
@@ -346,7 +364,7 @@ export const RegisterPage: React.FC = () => {
         agencyName: formData.agencyName || 'Direct Broker Agency',
         city: formData.city || 'Panipat',
       });
-      navigate('/app', { replace: true });
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.status === 409) {
@@ -393,6 +411,16 @@ export const RegisterPage: React.FC = () => {
             Free 14-day trial • Full access to inventory, matching engine &amp; WhatsApp flyer generator
           </p>
         </div>
+
+        {/* Subscription Payment Redirect Notice */}
+        {isPaymentRedirect && (
+          <div className="mb-4 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-500/30 text-emerald-900 text-xs font-medium flex items-start gap-2.5">
+            <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+            <span>
+              <strong>Subscription Checkout:</strong> Create your free broker account below to continue straight to Cashfree payment &amp; activate your plan.
+            </span>
+          </div>
+        )}
 
         {/* 3-Method Tab Selection */}
         <div className="grid grid-cols-3 p-1 bg-slate-100 rounded-full border border-slate-200/80 mb-4 max-w-md mx-auto gap-1">
@@ -977,7 +1005,7 @@ export const RegisterPage: React.FC = () => {
           <div className="mt-6 pt-5 border-t border-slate-100 text-center">
             <p className="text-xs text-slate-600">
               Already registered with LeadNivash?{' '}
-              <Link to="/login" className="font-bold text-emerald-700 hover:underline">
+              <Link to={`/login${loginSuffix}`} className="font-bold text-emerald-700 hover:underline">
                 Sign In to Workspace
               </Link>
             </p>

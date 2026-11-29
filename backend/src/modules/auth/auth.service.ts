@@ -8,17 +8,19 @@ import { AuthLoginLog, type AuthLogAction } from './authLoginLog.model.js';
 import { signAccessToken } from '../../utils/jwt.js';
 import { getPlanLimits, isPlanExpired } from '../../config/plans.js';
 import { env } from '../../config/env.js';
+import { AUTH_COOKIES, AUTH_SECURITY } from '../../config/security.js';
 import { mailService } from '../../services/mail.service.js';
+import { logger } from '../../services/logger.service.js';
 
-export const REFRESH_COOKIE_NAME = 'leadnivesh_refresh';
-export const REFRESH_COOKIE_PATH = '/';
-export const REFRESH_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
-export const REFRESH_GRACE_WINDOW_MS = 5 * 60 * 1000; // 5-minute grace window for concurrent/tab refreshes
-export const MAX_SESSIONS_PER_USER = 10;
+export const REFRESH_COOKIE_NAME = AUTH_COOKIES.refreshTokenName;
+export const REFRESH_COOKIE_PATH = AUTH_COOKIES.refreshPath;
+export const REFRESH_MAX_AGE_MS = AUTH_SECURITY.refreshMaxAgeMs;
+export const REFRESH_GRACE_WINDOW_MS = AUTH_SECURITY.refreshGraceWindowMs;
+export const MAX_SESSIONS_PER_USER = AUTH_SECURITY.maxSessionsPerUser;
 
-const OTP_TTL_MS = 10 * 60 * 1000; // 10 minutes
-const OTP_COOLDOWN_MS = 45 * 1000; // 45 seconds between resend requests
-const OTP_MAX_ATTEMPTS = 5;
+const OTP_TTL_MS = AUTH_SECURITY.otpTtlMs;
+const OTP_COOLDOWN_MS = AUTH_SECURITY.otpCooldownMs;
+const OTP_MAX_ATTEMPTS = AUTH_SECURITY.otpMaxAttempts;
 
 // Dummy bcrypt hash to ensure constant-time comparison on unknown email logins
 const DUMMY_HASH = '$2a$12$e8YQ3e7cZ6o8a9kX9rU5ue1Vv1k8j9l0m1n2o3p4q5r6s7t8u9v0w';
@@ -510,10 +512,12 @@ export class AuthService {
       }
     }
 
-    user.sessions = user.sessions.filter((s) => s.sessionId !== sessionId);
+    // Reuse/theft breach detection: rotated token secret re-presented outside grace window -> revoke ALL user sessions
+    logger.warn(`Security breach signal: stale refresh token reused for user ${user._id.toString()} (session ${sessionId}). Revoking all sessions.`);
+    user.sessions = [];
     await user.save();
 
-    const err: any = new Error('Session has expired or was rotated. Please log in again.');
+    const err: any = new Error('Security alert: Session token already rotated. All sessions were revoked — please sign in again.');
     err.statusCode = 401;
     err.code = 'REFRESH_TOKEN_INVALID';
     throw err;

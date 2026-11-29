@@ -28,11 +28,16 @@ import {
   Send,
   Share2,
   Check,
-  Download,
   Inbox,
   MessageSquare,
 } from 'lucide-react';
 import { ShareLeadFormModal } from '../../components/leadForm/ShareLeadFormModal';
+import { ExportDropdownButton } from '../../components/shared/ExportDropdownButton';
+import {
+  exportBuyersData,
+  exportInquiriesData,
+  type ExportFormat,
+} from '../../lib/export/dataExport';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Card } from '../../components/ui/Card';
@@ -46,47 +51,42 @@ import {
   TableHead,
   TableCell,
 } from '../../components/ui/Table';
-import { Tooltip } from '../../components/ui/Tooltip';
 import { useToast } from '../../components/ui/Toast';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { BuyerCardSkeleton, BuyerDetailSkeleton } from '../../components/ui/Skeleton';
 import { formatRupees } from '../../lib/money';
-import { apiClient } from '../../lib/api/client';
+import { formatLastUpdated } from '../../lib/format';
 import {
-  fetchBuyers,
   fetchBuyerById,
   createBuyer,
   updateBuyer,
   fetchBuyerMatches,
   deleteBuyer,
+  exportAllBuyers,
   type BuyerItem,
   type CreateBuyerDto,
   type BuyerMatchResult,
 } from '../../lib/api/buyers';
-import { fetchProperties, type PropertyItem } from '../../lib/api/properties';
+import {
+  BUYER_SORT_LABELS,
+  BUYER_URGENCY_CHIPS,
+  countMatchingPropertiesForBuyer,
+  filterAndSortBuyers,
+  maskPhoneDisplay,
+  type BuyerSortOption,
+  type UnifiedInquiryRow,
+} from '../../domain/buyers/buyerDomain';
+import {
+  useBuyersQuery,
+  useDeleteBuyerMutation,
+  useInquiriesQuery,
+  usePropertiesQuery,
+  useUpdateBuyerStatusMutation,
+} from '../../hooks/useWorkspaceData';
 import clsx from 'clsx';
 
-// =========================================================================
-// HELPER: Format date to relative or human-readable format
-// =========================================================================
-const formatLastUpdated = (dateString?: string): string => {
-  if (!dateString) return 'Recently';
-  const date = new Date(dateString);
-  if (isNaN(date.getTime())) return 'Recently';
-  const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
-  const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
-  const diffDays = Math.floor(diffHours / 24);
-
-  if (diffHours < 1) return 'Just now';
-  if (diffHours < 24) return `${diffHours}h ago`;
-  if (diffDays === 1) return 'Yesterday';
-  if (diffDays < 7) return `${diffDays}d ago`;
-  return date.toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
-};
-
-type SortOption = 'newest' | 'urgency' | 'budget_desc' | 'budget_asc';
+type SortOption = BuyerSortOption;
 type InquirySortOption = 'newest' | 'urgency' | 'budget_desc' | 'budget_asc';
 
 interface FlyerInquiryRaw {
@@ -103,23 +103,6 @@ interface FlyerInquiryRaw {
     locality?: string;
     priceDemandPaise?: number;
   };
-}
-
-interface UnifiedInquiryRow {
-  id: string;
-  source: 'flyer' | 'quick_chat' | 'lead_form';
-  clientName: string;
-  clientPhone: string;
-  requirement: string;
-  budgetPaise: number;
-  budgetLabel: string;
-  locality: string;
-  receivedAt: string;
-  urgency: 'hot' | 'warm' | 'cold';
-  status: 'new' | 'contacted' | 'closed';
-  message?: string;
-  buyerId?: string;
-  propertyId?: string;
 }
 
 // =========================================================================
@@ -140,11 +123,30 @@ export const BuyersListPage: React.FC = () => {
     }
   };
 
-  const [buyers, setBuyers] = useState<BuyerItem[]>([]);
-  const [properties, setProperties] = useState<PropertyItem[]>([]);
-  const [flyerInquiries, setFlyerInquiries] = useState<FlyerInquiryRaw[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [fetchError, setFetchError] = useState<string | null>(null);
+  const buyersQuery = useBuyersQuery();
+  const propertiesQuery = usePropertiesQuery();
+  const inquiriesQuery = useInquiriesQuery();
+  const deleteBuyerMutation = useDeleteBuyerMutation();
+  const updateBuyerStatusMutation = useUpdateBuyerStatusMutation();
+
+  const buyers = useMemo(() => buyersQuery.data ?? [], [buyersQuery.data]);
+  const properties = useMemo(() => propertiesQuery.data ?? [], [propertiesQuery.data]);
+  const flyerInquiries = useMemo<FlyerInquiryRaw[]>(
+    () => (inquiriesQuery.data ?? []) as FlyerInquiryRaw[],
+    [inquiriesQuery.data]
+  );
+  const isLoading = buyersQuery.isLoading;
+  const fetchError = buyersQuery.isError
+    ? 'Unable to load buyer inquiries. Please check your connection.'
+    : null;
+
+  const loadData = async () => {
+    await Promise.all([
+      buyersQuery.refetch(),
+      propertiesQuery.refetch(),
+      inquiriesQuery.refetch(),
+    ]);
+  };
 
   // Inquiries sub-view state
   const [inquirySearch, setInquirySearch] = useState<string>('');
@@ -187,8 +189,7 @@ export const BuyersListPage: React.FC = () => {
     if (!buyerToDelete) return;
     setIsDeletingBuyer(true);
     try {
-      await deleteBuyer(buyerToDelete.id);
-      setBuyers((prev) => prev.filter((b) => b._id !== buyerToDelete.id));
+      await deleteBuyerMutation.mutateAsync(buyerToDelete.id);
       toast(`Buyer requirement for "${buyerToDelete.name}" deleted successfully`, 'success');
       setPropertyToDeleteNull();
     } catch {
@@ -204,94 +205,19 @@ export const BuyersListPage: React.FC = () => {
 
   const handleUpdateStatus = async (buyer: BuyerItem, newStatus: 'active' | 'paused' | 'closed') => {
     try {
-      await updateBuyer(buyer._id, { status: newStatus });
-      setBuyers((prev) =>
-        prev.map((b) => (b._id === buyer._id ? { ...b, status: newStatus } : b))
-      );
+      await updateBuyerStatusMutation.mutateAsync({ id: buyer._id, status: newStatus });
       toast(`Inquiry marked as ${newStatus}`, 'success');
     } catch {
       toast('Could not update inquiry status', 'error');
     }
   };
 
-  const loadData = async (silent = false) => {
-    if (!silent) setIsLoading(true);
-    setFetchError(null);
-    try {
-      const [buyersData, propertiesData, inquiriesRes] = await Promise.all([
-        fetchBuyers(),
-        fetchProperties().catch(() => []),
-        apiClient.get<any, any>('/inquiries').catch(() => ({ items: [] })),
-      ]);
-      setBuyers(Array.isArray(buyersData) ? buyersData : []);
-      setProperties(Array.isArray(propertiesData) ? propertiesData : []);
-      const rawInquiries = inquiriesRes?.items || (Array.isArray(inquiriesRes) ? inquiriesRes : []);
-      setFlyerInquiries(Array.isArray(rawInquiries) ? rawInquiries : []);
-    } catch (err: any) {
-      if (!silent) {
-        console.warn('Could not load buyers:', err);
-        setFetchError(err?.message || 'Unable to load buyer inquiries. Please check your connection.');
-      }
-    } finally {
-      if (!silent) setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadData();
-
-    const handleSync = () => loadData(true);
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible') handleSync();
-    };
-
-    window.addEventListener('visibilitychange', handleVisibility);
-    window.addEventListener('focus', handleSync);
-    window.addEventListener('online', handleSync);
-    window.addEventListener('leadnivash_data_changed', handleSync);
-
-    const interval = setInterval(() => {
-      if (document.visibilityState === 'visible') handleSync();
-    }, 10000);
-
-    return () => {
-      window.removeEventListener('visibilitychange', handleVisibility);
-      window.removeEventListener('focus', handleSync);
-      window.removeEventListener('online', handleSync);
-      window.removeEventListener('leadnivash_data_changed', handleSync);
-      clearInterval(interval);
-    };
-  }, []);
-
   // Compute matching available properties for a buyer
-  const getBuyerMatchCount = (buyer: BuyerItem) => {
-    if (properties.length === 0) return 0;
-    return properties.filter((p) => {
-      if (p.status !== 'available') return false;
-      const pLoc = (p.locality || '').toLowerCase();
-      const hasLocMatch = buyer.localities?.some((loc) => {
-        const l = typeof loc === 'string' ? loc.toLowerCase() : loc.display.toLowerCase();
-        return pLoc.includes(l) || l.includes(pLoc);
-      });
-      const hasTypeMatch = buyer.types?.some((t) => t.toLowerCase() === (p.type || '').toLowerCase());
-      return hasLocMatch || hasTypeMatch;
-    }).length;
-  };
+  const getBuyerMatchCount = (buyer: BuyerItem) =>
+    countMatchingPropertiesForBuyer(buyer, properties);
 
-  // Supported urgency filter chips mapping strictly to backend urgency: 'all' | 'hot' | 'warm' | 'cold'
-  const urgencyChips: Array<{ label: string; value: 'all' | 'hot' | 'warm' | 'cold' }> = [
-    { label: 'All', value: 'all' },
-    { label: 'Immediate', value: 'hot' },
-    { label: 'This month', value: 'warm' },
-    { label: 'Flexible', value: 'cold' },
-  ];
-
-  const sortLabels: Record<SortOption, string> = {
-    newest: 'Newest ▾',
-    urgency: 'Urgency: Highest ▾',
-    budget_desc: 'Budget: High to Low ▾',
-    budget_asc: 'Budget: Low to High ▾',
-  };
+  const urgencyChips = BUYER_URGENCY_CHIPS;
+  const sortLabels = BUYER_SORT_LABELS;
 
   // Active advanced filters counter
   const activeAdvancedFiltersCount = useMemo(() => {
@@ -347,102 +273,33 @@ export const BuyersListPage: React.FC = () => {
     });
   };
 
-  // Format masked phone
-  const getMaskedPhone = (phone?: string) => {
-    if (!phone) return '—';
-    const clean = phone.trim();
-    if (clean.length <= 5) return '•••••';
-    const prefix = clean.slice(0, 5);
-    return `${prefix} •••••`;
-  };
+  const getMaskedPhone = maskPhoneDisplay;
 
-  // Client-side filtering and sorting
-  const processedBuyers = useMemo(() => {
-    const filtered = buyers.filter((b) => {
-      // 1. Urgency Chip Filter (All, Immediate, This month, Flexible)
-      if (filterUrgency === 'hot' && b.urgency !== 'hot') return false;
-      if (filterUrgency === 'warm' && b.urgency !== 'warm') return false;
-      if (filterUrgency === 'cold' && b.urgency !== 'cold') return false;
-
-      // 2. Search Query (Name, locality, phone, type, notes)
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase().trim();
-        const matchesName = (b.name || '').toLowerCase().includes(q);
-        const matchesPhone = (b.phone || '').includes(q);
-        const matchesType = (b.types || []).some((t) => t.toLowerCase().includes(q));
-        const matchesLocality = (b.localities || []).some((loc) =>
-          typeof loc === 'string' ? loc.toLowerCase().includes(q) : loc.display?.toLowerCase().includes(q)
-        );
-        const matchesNotes = (b.notes || '').toLowerCase().includes(q);
-
-        if (!matchesName && !matchesPhone && !matchesType && !matchesLocality && !matchesNotes) {
-          return false;
-        }
-      }
-
-      // 3. Advanced Modal Filters: Property Type
-      if (selectedType !== 'all') {
-        const matchesType = (b.types || []).some((t) => t.toLowerCase().includes(selectedType.toLowerCase()));
-        if (!matchesType) return false;
-      }
-
-      // 4. Advanced Modal Filters: Budget Range (in Lakhs)
-      if (minBudget) {
-        const minPaise = parseFloat(minBudget) * 100000 * 100;
-        if ((b.budget?.maxPaise || 0) < minPaise) return false;
-      }
-      if (maxBudget) {
-        const maxPaise = parseFloat(maxBudget) * 100000 * 100;
-        if ((b.budget?.minPaise || b.budget?.maxPaise || 0) > maxPaise) return false;
-      }
-
-      // 5. Advanced Modal Filters: Locality
-      if (selectedLocality.trim()) {
-        const locQ = selectedLocality.toLowerCase().trim();
-        const matchesLocality = (b.localities || []).some((loc) =>
-          typeof loc === 'string' ? loc.toLowerCase().includes(locQ) : loc.display?.toLowerCase().includes(locQ)
-        );
-        if (!matchesLocality) return false;
-      }
-
-      // 6. Advanced Modal Filters: Status
-      if (selectedStatus !== 'all' && b.status !== selectedStatus) {
-        return false;
-      }
-
-      return true;
-    });
-
-    // Sort order
-    return filtered.sort((a, b) => {
-      if (sortBy === 'urgency') {
-        const urgencyWeight = { hot: 3, warm: 2, cold: 1 };
-        const wA = urgencyWeight[a.urgency || 'warm'] || 2;
-        const wB = urgencyWeight[b.urgency || 'warm'] || 2;
-        if (wB !== wA) return wB - wA;
-      }
-      if (sortBy === 'budget_desc') {
-        return (b.budget?.maxPaise || 0) - (a.budget?.maxPaise || 0);
-      }
-      if (sortBy === 'budget_asc') {
-        return (a.budget?.maxPaise || 0) - (b.budget?.maxPaise || 0);
-      }
-      // Default: newest first
-      const dateA = new Date(a.createdAt || a.updatedAt || 0).getTime();
-      const dateB = new Date(b.createdAt || b.updatedAt || 0).getTime();
-      return dateB - dateA;
-    });
-  }, [
-    buyers,
-    filterUrgency,
-    searchQuery,
-    selectedType,
-    minBudget,
-    maxBudget,
-    selectedLocality,
-    selectedStatus,
-    sortBy,
-  ]);
+  // Client-side filtering and sorting delegated to domain helper
+  const processedBuyers = useMemo(
+    () =>
+      filterAndSortBuyers(buyers, {
+        filterUrgency,
+        searchQuery,
+        selectedType,
+        minBudgetLakhs: minBudget,
+        maxBudgetLakhs: maxBudget,
+        selectedLocality,
+        selectedStatus,
+        sortBy,
+      }),
+    [
+      buyers,
+      filterUrgency,
+      searchQuery,
+      selectedType,
+      minBudget,
+      maxBudget,
+      selectedLocality,
+      selectedStatus,
+      sortBy,
+    ]
+  );
 
   const inquirySortLabels: Record<InquirySortOption, string> = {
     newest: 'Newest ▾',
@@ -564,10 +421,7 @@ export const BuyersListPage: React.FC = () => {
       const buyerStatus: 'active' | 'paused' | 'closed' =
         nextStatus === 'closed' ? 'closed' : nextStatus === 'contacted' ? 'paused' : 'active';
       try {
-        await updateBuyer(row.buyerId, { status: buyerStatus });
-        setBuyers((prev) =>
-          prev.map((b) => (b._id === row.buyerId ? { ...b, status: buyerStatus } : b))
-        );
+        await updateBuyerStatusMutation.mutateAsync({ id: row.buyerId, status: buyerStatus });
       } catch {
         // Keep optimistic state override
       }
@@ -583,37 +437,51 @@ export const BuyersListPage: React.FC = () => {
     }
   };
 
-  const handleExportInquiriesCsv = () => {
-    if (processedInquiries.length === 0) {
-      toast('No inquiries to export', 'info');
-      return;
+  const handleExport = async (format: ExportFormat) => {
+    try {
+      if (activeTab === 'inquiries') {
+        if (processedInquiries.length === 0) {
+          toast('No inquiries match your current view to export', 'info');
+          return;
+        }
+        await exportInquiriesData(format, processedInquiries);
+        toast(
+          `Exported ${processedInquiries.length} inquir${processedInquiries.length === 1 ? 'y' : 'ies'} to ${
+            format === 'excel' ? 'Excel' : 'PDF'
+          }`,
+          'success'
+        );
+        return;
+      }
+
+      const fullList = await exportAllBuyers();
+      const sourceList = fullList.length >= buyers.length ? fullList : buyers;
+      const exportRows = filterAndSortBuyers(sourceList, {
+        filterUrgency,
+        searchQuery,
+        selectedType,
+        minBudgetLakhs: minBudget,
+        maxBudgetLakhs: maxBudget,
+        selectedLocality,
+        selectedStatus,
+        sortBy,
+      });
+
+      if (exportRows.length === 0) {
+        toast('No buyers match your current view to export', 'info');
+        return;
+      }
+
+      await exportBuyersData(format, exportRows);
+      toast(
+        `Exported ${exportRows.length} buyer${exportRows.length === 1 ? '' : 's'} to ${
+          format === 'excel' ? 'Excel' : 'PDF'
+        }`,
+        'success'
+      );
+    } catch {
+      toast('Could not generate export file. Please try again.', 'error');
     }
-    const headers = ['Client', 'Phone', 'Source', 'Requirement', 'Budget', 'Locality', 'Received Date', 'Status'];
-    const csvRows = processedInquiries.map((r) =>
-      [
-        r.clientName,
-        r.clientPhone,
-        r.source === 'flyer' ? 'Flyer' : r.source === 'lead_form' ? 'Share Form' : 'Quick Chat',
-        r.requirement,
-        r.budgetLabel,
-        r.locality,
-        new Date(r.receivedAt).toLocaleDateString('en-IN'),
-        r.status,
-      ]
-        .map((val) => `"${String(val || '').replace(/"/g, '""')}"`)
-        .join(',')
-    );
-    const csv = [headers.join(','), ...csvRows].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `leadnivash-inquiries-${new Date().toISOString().split('T')[0]}.csv`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    toast(`Exported ${processedInquiries.length} inquiries to CSV`, 'success');
   };
 
   return (
@@ -637,6 +505,13 @@ export const BuyersListPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap shrink-0 self-start sm:self-auto">
+          <ExportDropdownButton
+            onExport={handleExport}
+            disabled={
+              activeTab === 'inquiries' ? processedInquiries.length === 0 : processedBuyers.length === 0
+            }
+          />
+
           <Button
             type="button"
             variant="secondary"
@@ -828,7 +703,7 @@ export const BuyersListPage: React.FC = () => {
 
       {/* ── 3. LOADING SKELETONS & ERROR STATES ── */}
       {fetchError ? (
-        <ErrorState onRetry={() => loadData(false)} message={fetchError} />
+        <ErrorState onRetry={() => loadData()} message={fetchError} />
       ) : isLoading ? (
         <div className="card-grid-desktop gap-5">
           <BuyerCardSkeleton />
@@ -1265,23 +1140,12 @@ export const BuyersListPage: React.FC = () => {
                   </DropdownMenu.Content>
                 </DropdownMenu.Portal>
               </DropdownMenu.Root>
-
-              <Tooltip content="Export CSV">
-                <button
-                  type="button"
-                  onClick={handleExportInquiriesCsv}
-                  aria-label="Export inquiries CSV"
-                  className="w-11 h-11 rounded-input border border-border bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 flex items-center justify-center transition-colors shadow-2xs cursor-pointer shrink-0"
-                >
-                  <Download className="w-4 h-4" />
-                </button>
-              </Tooltip>
             </div>
           </div>
 
           {/* Inquiries Table / Empty State */}
           {fetchError ? (
-            <ErrorState onRetry={() => loadData(false)} message={fetchError} />
+            <ErrorState onRetry={() => loadData()} message={fetchError} />
           ) : isLoading ? (
             <Card className="p-6 space-y-3">
               <div className="h-10 bg-slate-100 rounded-lg animate-pulse" />

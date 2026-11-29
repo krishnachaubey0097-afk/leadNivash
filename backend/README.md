@@ -123,19 +123,23 @@ backend/
 │   ├── updatePostman.js        # Postman Cloud synchronization script
 │   └── pushAllCategories.js    # 13 category collection generator & uploader
 ├── src/
-│   ├── config/                 # Environment validation, database, and Redis connectors
+│   ├── config/                 # Env validation, strict CORS, security cookies, DB, plans
 │   ├── middleware/             # Rate limiters, JWT auth, Zod validation, Error handlers
 │   ├── modules/
 │   │   ├── admin/              # User plan management, system usage
 │   │   ├── aliases/            # Vernacular locality normalization
-│   │   ├── auth/               # Multi-session JWT & cookie authentication
+│   │   ├── auth/               # Multi-session JWT, Google OAuth, Email OTP & cookies
 │   │   ├── buyers/             # Buyer requirements & budget tracking
+│   │   ├── clients/            # Unified ClientRecord directory & encrypted ClientArchive
 │   │   ├── contact/            # Public contact form inquiries
 │   │   ├── dashboard/          # Aggregated broker daily summaries
 │   │   ├── deals/              # Deal stages, commission tracking in paise
 │   │   ├── inquiries/          # Public flyer buyer inquiries
+│   │   ├── leadForm/           # Shareable Buyer/Seller client lead generation form
 │   │   ├── matches/            # Real-time Property ⇄ Buyer match engine
+│   │   ├── notifications/      # Broker alerts & real-time notification feed
 │   │   ├── parse/              # WhatsApp / SMS unstructured text parser
+│   │   ├── payments/           # Cashfree AutoPay & order checkout + webhook verification
 │   │   ├── properties/         # Property inventory & status state machine
 │   │   ├── shares/             # Public web flyer generation (/p/:token)
 │   │   ├── trash/              # Soft delete recovery & permanent eradication

@@ -1,6 +1,7 @@
 import { Deal, type IDeal, type DealStage } from './deal.model.js';
 import { assertOwnership } from '../../utils/ownershipCheck.js';
 import { ActivityLog } from '../activity/activityLog.model.js';
+import { ClientService } from '../clients/client.service.js';
 
 export class DealService {
   /**
@@ -40,6 +41,7 @@ export class DealService {
     });
 
     await deal.save();
+    await ClientService.syncFromDeal(userId, deal, 'updated');
 
     await ActivityLog.create({
       userId,
@@ -78,6 +80,7 @@ export class DealService {
     }
 
     await deal.save();
+    await ClientService.syncFromDeal(userId, deal, 'updated');
 
     await ActivityLog.create({
       userId,
@@ -113,6 +116,7 @@ export class DealService {
     }
 
     await deal.save();
+    await ClientService.syncFromDeal(userId, deal, 'updated');
 
     await ActivityLog.create({
       userId,
@@ -180,6 +184,7 @@ export class DealService {
     deal.isDeleted = true;
     deal.deletedAt = new Date();
     await deal.save();
+    await ClientService.archiveEntityDeletion(userId, 'deal', deal, false);
   }
 }
 

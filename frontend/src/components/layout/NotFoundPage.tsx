@@ -3,7 +3,7 @@ import { BrandLogoBox } from '../ui/BrandLogo';
 import { Link } from 'react-router-dom';
 import { Button } from '../ui/Button';
 import { Home, LayoutDashboard, HelpCircle } from 'lucide-react';
-import { SEO } from '../SEO';
+import { SEO } from '../common/SEO';
 
 export const NotFoundPage: React.FC = () => {
   return (

@@ -8,6 +8,7 @@ export interface IBuyerLocality {
 export interface IBuyer extends Document {
   _id: Types.ObjectId;
   userId: Types.ObjectId;
+  clientId?: Types.ObjectId;
   name: string;
   phoneE164: string;
   email?: string;
@@ -50,6 +51,11 @@ const BuyerSchema = new Schema<IBuyer>(
       type: Schema.Types.ObjectId,
       ref: 'User',
       required: true,
+      index: true,
+    },
+    clientId: {
+      type: Schema.Types.ObjectId,
+      ref: 'ClientRecord',
       index: true,
     },
     name: {

@@ -392,3 +392,20 @@ export async function recordPropertyPitch(id: string): Promise<{ _id: string; pi
     return { _id: id, pitchCount: fallbackCount };
   }
 }
+
+export async function exportAllProperties(params?: {
+  type?: string;
+  status?: string;
+  localityKey?: string;
+  search?: string;
+}): Promise<PropertyItem[]> {
+  try {
+    const res = await apiClient.get<any, any>('/properties/export', { params });
+    if (Array.isArray(res)) {
+      return res.filter((p: PropertyItem) => !p._id?.startsWith('prop_seed_'));
+    }
+  } catch {
+    // Offline fallback handled below
+  }
+  return fetchProperties(params);
+}

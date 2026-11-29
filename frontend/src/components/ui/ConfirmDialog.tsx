@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Dialog } from './Dialog';
+import { Modal } from './Modal';
 import { Button } from './Button';
 import { Input } from './Input';
 import { AlertTriangle } from 'lucide-react';
@@ -48,7 +48,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   };
 
   return (
-    <Dialog open={open} onOpenChange={handleClose} title={title}>
+    <Modal open={open} onOpenChange={handleClose} title={title}>
       <div className="space-y-4">
         <div className="p-3 bg-danger-bg border border-danger/15 rounded-card flex items-start gap-2.5 text-secondary text-danger">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -83,6 +83,6 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           </Button>
         </div>
       </div>
-    </Dialog>
+    </Modal>
   );
 };

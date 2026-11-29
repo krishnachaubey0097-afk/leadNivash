@@ -29,6 +29,7 @@ export interface IOwnerVault {
 export interface IProperty extends Document {
   _id: Types.ObjectId;
   userId: Types.ObjectId;
+  clientId?: Types.ObjectId;
   title: string;
   type: PropertyType;
   category: PropertyCategory;
@@ -86,6 +87,11 @@ const PropertySchema = new Schema<IProperty>(
       type: Schema.Types.ObjectId,
       ref: 'User',
       required: true,
+      index: true,
+    },
+    clientId: {
+      type: Schema.Types.ObjectId,
+      ref: 'ClientRecord',
       index: true,
     },
     title: {

@@ -1,7 +1,7 @@
-const SITE_URL = 'https://lead-nivash-frontend.vercel.app';
+const SITE_URL = process.env.SITE_URL || process.env.VITE_SITE_URL || 'https://lead-nivash-frontend.vercel.app';
 const SITE_NAME = 'LeadNivash';
 const DEFAULT_IMAGE = `${SITE_URL}/og-image.png`;
-const BACKEND_URL = 'https://leadnivash.onrender.com';
+const BACKEND_URL = process.env.BACKEND_URL || process.env.API_ORIGIN || 'https://leadnivash.onrender.com';
 
 const ROUTE_META = {
   '/': {
@@ -19,7 +19,7 @@ const ROUTE_META = {
   '/contact': {
     title: 'Contact Support & Helpdesk | LeadNivash',
     description:
-      'Connect with the LeadNivash onboarding and support team via WhatsApp, phone, or email for real estate broker workspace setup.',
+      'Connect with the LeadNivash onboarding and support team via email or inquiry desk for real estate broker workspace setup.',
     ogType: 'website',
   },
   '/privacy': {

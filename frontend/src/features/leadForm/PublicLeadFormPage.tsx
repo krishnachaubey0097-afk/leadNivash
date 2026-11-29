@@ -22,7 +22,7 @@ import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { CustomSelect } from '../../components/ui/CustomSelect';
 import { TopLoadingBar } from '../../components/ui/LoadingBar';
-import { SEO } from '../../components/SEO';
+import { SEO } from '../../components/common/SEO';
 import { BrandLogoBox } from '../../components/ui/BrandLogo';
 import { formatRupees } from '../../lib/money';
 import {

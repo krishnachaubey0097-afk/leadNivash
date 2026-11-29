@@ -5,6 +5,7 @@ import { MediaService } from '../../services/media.service.js';
 import { Matcher } from '../matches/matcher.js';
 import { ActivityLog } from '../activity/activityLog.model.js';
 import { normalizePhoneE164 } from '../../utils/phone.js';
+import { ClientService } from '../clients/client.service.js';
 
 export function escapeSearchRegex(term: string): string {
   return term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -80,6 +81,7 @@ export class PropertyService {
     });
 
     await property.save();
+    await ClientService.syncFromProperty(userId, property, 'created');
 
     // Log real event (no PII)
     await ActivityLog.create({
@@ -94,6 +96,30 @@ export class PropertyService {
     const reverseMatchCount = await Matcher.countReverseMatches(property, userId);
 
     return { property, reverseMatchCount };
+  }
+
+  private static buildListFilter(
+    userId: string,
+    query: { type?: string; status?: string; localityKey?: string; search?: string }
+  ): Record<string, unknown> {
+    const filter: Record<string, unknown> = {
+      userId,
+      isDeleted: false,
+    };
+
+    if (query.type) filter.type = query.type;
+    if (query.status) filter.status = query.status;
+    if (query.localityKey) filter.localityKey = query.localityKey.toLowerCase().trim();
+
+    if (query.search && query.search.trim()) {
+      const escaped = escapeSearchRegex(query.search.trim());
+      filter.$or = [
+        { title: { $regex: escaped, $options: 'i' } },
+        { locality: { $regex: escaped, $options: 'i' } },
+      ];
+    }
+
+    return filter;
   }
 
   /**
@@ -114,23 +140,7 @@ export class PropertyService {
     const page = query.page || 1;
     const limit = Math.min(50, query.limit || 20);
     const skip = (page - 1) * limit;
-
-    const filter: Record<string, unknown> = {
-      userId,
-      isDeleted: false,
-    };
-
-    if (query.type) filter.type = query.type;
-    if (query.status) filter.status = query.status;
-    if (query.localityKey) filter.localityKey = query.localityKey.toLowerCase().trim();
-
-    if (query.search && query.search.trim()) {
-      const escaped = escapeSearchRegex(query.search.trim());
-      filter.$or = [
-        { title: { $regex: escaped, $options: 'i' } },
-        { locality: { $regex: escaped, $options: 'i' } },
-      ];
-    }
+    const filter = this.buildListFilter(userId, query);
 
     const [items, total] = await Promise.all([
       Property.find(filter)
@@ -150,6 +160,23 @@ export class PropertyService {
         totalPages: Math.ceil(total / limit),
       },
     };
+  }
+
+  /**
+   * Returns all matching non-deleted properties for Excel/PDF export (capped at 5,000 rows).
+   * Owner Vault remains excluded unless viewed individually.
+   */
+  static async exportAll(
+    userId: string,
+    query: {
+      type?: string;
+      status?: string;
+      localityKey?: string;
+      search?: string;
+    }
+  ) {
+    const filter = this.buildListFilter(userId, query);
+    return Property.find(filter).sort({ createdAt: -1 }).limit(5000).lean();
   }
 
   /**
@@ -225,6 +252,9 @@ export class PropertyService {
     }
 
     await property.save();
+    if (property.owner?.phone) {
+      await ClientService.syncFromProperty(userId, property, 'updated');
+    }
 
     await ActivityLog.create({
       userId,
@@ -243,6 +273,9 @@ export class PropertyService {
     const property = await assertOwnership(Property, id, userId);
     property.status = status;
     await property.save();
+    if (property.owner?.phone) {
+      await ClientService.syncFromProperty(userId, property, 'updated');
+    }
 
     await ActivityLog.create({
       userId,
@@ -314,6 +347,7 @@ export class PropertyService {
     property.isDeleted = true;
     property.deletedAt = new Date();
     await property.save();
+    await ClientService.archiveEntityDeletion(userId, 'property', property, false);
   }
 }
 

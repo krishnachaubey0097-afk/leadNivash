@@ -17,6 +17,7 @@ export interface IDealStageHistory {
 export interface IDeal extends Document {
   _id: Types.ObjectId;
   userId: Types.ObjectId;
+  clientId?: Types.ObjectId;
   buyerId: Types.ObjectId;
   propertyId?: Types.ObjectId;
   propertyTitleSnapshot: string;
@@ -62,6 +63,11 @@ const DealSchema = new Schema<IDeal>(
       type: Schema.Types.ObjectId,
       ref: 'User',
       required: true,
+      index: true,
+    },
+    clientId: {
+      type: Schema.Types.ObjectId,
+      ref: 'ClientRecord',
       index: true,
     },
     buyerId: {

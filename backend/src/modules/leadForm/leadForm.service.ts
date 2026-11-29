@@ -7,6 +7,7 @@ import { LeadSubmission } from './leadSubmission.model.js';
 import { ActivityLog } from '../activity/activityLog.model.js';
 import { NotificationService } from '../notifications/notification.service.js';
 import { Matcher } from '../matches/matcher.js';
+import { ClientService } from '../clients/client.service.js';
 import { convertToGaj, type SupportedUnit } from '../../utils/units.js';
 import { normalizePhoneE164 } from '../../utils/phone.js';
 import { formatShortINR } from '../../utils/money.js';
@@ -179,6 +180,7 @@ export class LeadFormService {
       });
 
       buyerId = buyer._id;
+      await ClientService.syncFromBuyer(broker._id.toString(), buyer, 'created');
       localitySummary = cleanLocalities.map((l) => l.display).join(', ') || `Any Locality (${defaultCity})`;
       requirementSummary = `${cleanTypes.join(', ') || 'Property'} (${data.purpose || 'Sale'})`;
 
@@ -251,6 +253,7 @@ export class LeadFormService {
       });
 
       propertyId = property._id;
+      await ClientService.syncFromProperty(broker._id.toString(), property, 'created');
       localitySummary = `${locality}, ${defaultCity}`;
       requirementSummary = `${title} (${data.purpose || 'Sale'})`;
 
@@ -295,6 +298,15 @@ export class LeadFormService {
       ipHash,
       status: 'new',
     });
+
+    const syncedClientId = await ClientService.syncFromLeadSubmission(
+      broker._id.toString(),
+      submission
+    );
+    if (syncedClientId) {
+      submission.clientId = syncedClientId;
+      await submission.save();
+    }
 
     return {
       success: true,

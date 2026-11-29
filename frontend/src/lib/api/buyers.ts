@@ -343,4 +343,22 @@ export async function fetchBuyerMatches(buyerId: string): Promise<BuyerMatchResu
   return matches.sort((a, b) => b.score - a.score);
 }
 
+export async function exportAllBuyers(params?: {
+  urgency?: string;
+  status?: string;
+  search?: string;
+}): Promise<BuyerItem[]> {
+  try {
+    const res = await apiClient.get<any, any>('/buyers/export', { params });
+    if (Array.isArray(res)) {
+      return res
+        .filter((b: BuyerItem) => !b._id?.startsWith('buyer_seed_'))
+        .map(normalizeBuyerItem);
+    }
+  } catch {
+    // Offline fallback handled below
+  }
+  return fetchBuyers(params);
+}
+
 

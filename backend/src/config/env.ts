@@ -67,6 +67,9 @@ const envSchema = z.object({
   CASHFREE_WEBHOOK_SECRET: z.string().optional(),
   CASHFREE_API_VERSION: z.string().default('2023-08-01'),
 
+  // Internal test harness secret (optional; never trusted without exact match outside NODE_ENV=test)
+  INTERNAL_TEST_BYPASS_KEY: z.string().optional(),
+
   // Sentry
   SENTRY_DSN: z.string().optional(),
 });

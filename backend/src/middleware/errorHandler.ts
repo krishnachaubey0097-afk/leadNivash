@@ -3,6 +3,9 @@ import { ZodError } from 'zod';
 import { logger } from '../services/logger.service.js';
 import { env } from '../config/env.js';
 
+/**
+ * Standardized API error response contract emitted across all endpoints.
+ */
 export interface StandardErrorResponse {
   success: false;
   error: {
@@ -12,6 +15,11 @@ export interface StandardErrorResponse {
   };
 }
 
+/**
+ * Central Express error-handling middleware.
+ * Normalizes body syntax errors, payload limits, Zod validation, JWT errors,
+ * Mongoose validation/duplicate-key errors, and operational AppErrors into a uniform JSON envelope.
+ */
 export function errorHandler(
   err: any,
   _req: Request,
@@ -23,6 +31,29 @@ export function errorHandler(
 
   if (status >= 500) {
     logger.error('Unhandled server error:', { message: err.message, stack: err.stack });
+  }
+
+  // 0. Malformed JSON / Oversized body errors
+  if (err instanceof SyntaxError && (err as any).type === 'entity.parse.failed') {
+    res.status(400).json({
+      success: false,
+      error: {
+        code: 'INVALID_JSON',
+        message: 'Malformed JSON request body',
+      },
+    });
+    return;
+  }
+
+  if (err.type === 'entity.too.large' || status === 413) {
+    res.status(413).json({
+      success: false,
+      error: {
+        code: 'PAYLOAD_TOO_LARGE',
+        message: 'Request payload exceeds the maximum allowed size',
+      },
+    });
+    return;
   }
 
   // 1. Zod Validation Errors

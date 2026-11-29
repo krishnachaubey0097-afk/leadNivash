@@ -1,63 +1,22 @@
 import type { Request, Response, NextFunction } from 'express';
+import { AuthService } from './auth.service.js';
 import {
-  AuthService,
-  REFRESH_COOKIE_NAME,
-  REFRESH_COOKIE_PATH,
-  REFRESH_MAX_AGE_MS,
-} from './auth.service.js';
-import { env } from '../../config/env.js';
+  AUTH_COOKIES,
+  getClearCookieOptions,
+  getLoggedInMarkerCookieOptions,
+  getRefreshCookieOptions,
+} from '../../config/security.js';
 import { verifyAccessToken } from '../../utils/jwt.js';
 
 function setRefreshCookie(res: Response, value: string): void {
-  const isProd = env.NODE_ENV === 'production';
-  const isSecure = isProd || Boolean(res.req?.secure || res.req?.headers?.['x-forwarded-proto'] === 'https');
-  const sameSite = env.NODE_ENV === 'test' ? 'strict' : (isSecure ? 'none' : 'lax');
-
-  // Secure HTTP-only refresh token cookie with root path & 30-day persistence
-  res.cookie(REFRESH_COOKIE_NAME, value, {
-    httpOnly: true,
-    secure: isSecure,
-    sameSite,
-    path: REFRESH_COOKIE_PATH,
-    maxAge: REFRESH_MAX_AGE_MS,
-  });
-
-  // Client-readable session indicator cookie (allows frontend to hydrate session immediately on boot)
-  res.cookie('leadnivesh_logged_in', 'true', {
-    httpOnly: false,
-    secure: isSecure,
-    sameSite,
-    path: '/',
-    maxAge: REFRESH_MAX_AGE_MS,
-  });
+  res.cookie(AUTH_COOKIES.refreshTokenName, value, getRefreshCookieOptions(res.req));
+  res.cookie(AUTH_COOKIES.loggedInMarkerName, 'true', getLoggedInMarkerCookieOptions(res.req));
 }
 
 function clearRefreshCookie(res: Response): void {
-  const isProd = env.NODE_ENV === 'production';
-  const isSecure = isProd || Boolean(res.req?.secure || res.req?.headers?.['x-forwarded-proto'] === 'https');
-  const sameSite = env.NODE_ENV === 'test' ? 'strict' : (isSecure ? 'none' : 'lax');
-
-  res.clearCookie(REFRESH_COOKIE_NAME, {
-    httpOnly: true,
-    secure: isSecure,
-    sameSite,
-    path: REFRESH_COOKIE_PATH,
-  });
-
-  // Also clear legacy subpath cookie if client still has it in storage
-  res.clearCookie(REFRESH_COOKIE_NAME, {
-    httpOnly: true,
-    secure: isSecure,
-    sameSite,
-    path: '/api/v1/auth',
-  });
-
-  res.clearCookie('leadnivesh_logged_in', {
-    httpOnly: false,
-    secure: isSecure,
-    sameSite,
-    path: '/',
-  });
+  res.clearCookie(AUTH_COOKIES.refreshTokenName, getClearCookieOptions(res.req, true, AUTH_COOKIES.refreshPath));
+  res.clearCookie(AUTH_COOKIES.refreshTokenName, getClearCookieOptions(res.req, true, AUTH_COOKIES.legacyRefreshPath));
+  res.clearCookie(AUTH_COOKIES.loggedInMarkerName, getClearCookieOptions(res.req, false, '/'));
 }
 
 export class AuthController {
@@ -110,7 +69,7 @@ export class AuthController {
 
   static async refresh(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const cookieValue = req.cookies?.[REFRESH_COOKIE_NAME];
+      const cookieValue = req.cookies?.[AUTH_COOKIES.refreshTokenName];
       const result = await AuthService.refresh(cookieValue);
 
       setRefreshCookie(res, result.newRefreshCookieValue);
@@ -130,7 +89,7 @@ export class AuthController {
 
   static async logout(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const cookieValue = req.cookies?.[REFRESH_COOKIE_NAME];
+      const cookieValue = req.cookies?.[AUTH_COOKIES.refreshTokenName];
       let sessionIdFromToken: string | undefined;
       const authHeader = req.headers.authorization;
       if (authHeader && authHeader.startsWith('Bearer ')) {

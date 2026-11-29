@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Zap,
   Crown,
@@ -10,9 +10,11 @@ import {
   Calendar,
 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
+import { useToast } from '../../components/ui/Toast';
 import { SpecialOfferModal } from './SpecialOfferModal';
 import { useAuth } from '../auth/AuthProvider';
 import { type CashfreePlanCode } from '../../lib/cashfree';
+import { buildPaymentRedirectPath, saveCheckoutIntent } from '../../lib/checkoutIntent';
 import clsx from 'clsx';
 
 interface PricingSectionProps {
@@ -26,13 +28,22 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
   headingAs = 'h2',
   className = '',
 }) => {
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
+  const { toast } = useToast();
+  const navigate = useNavigate();
   const [isSpecialOfferModalOpen, setIsSpecialOfferModalOpen] = useState(false);
   const [modalPlanCode, setModalPlanCode] = useState<CashfreePlanCode>('yearly_trial_3299');
   const [isTrialOfferActive, setIsTrialOfferActive] = useState(true);
   const [mobileTab, setMobileTab] = useState<'all' | 'trial' | 'monthly' | 'yearly'>('all');
 
   const handleOpenCheckout = (plan: CashfreePlanCode) => {
+    if (!isAuthenticated || !user) {
+      saveCheckoutIntent(plan, 'autopay');
+      toast('Please sign in first to proceed with your subscription payment.', 'info');
+      navigate(`/login?redirect=${encodeURIComponent(buildPaymentRedirectPath(plan, 'autopay'))}`);
+      return;
+    }
+
     setIsTrialOfferActive(true);
     setModalPlanCode(plan);
     setIsSpecialOfferModalOpen(true);

@@ -25,6 +25,7 @@ API Prefix: `/api/v1`
 ### Category 02: Properties (Listings)
 - `POST /api/v1/properties` - Create property. Body requires `title`, `type`, `purpose`, `locality`, `city`, `size: { value, unit }`, `priceDemandPaise`, `status`.
 - `GET /api/v1/properties` - List properties with filters (`city`, `locality`, `status`, `minPrice`, `maxPrice`, `page`, `limit`).
+- `GET /api/v1/properties/export` - Export full filtered active properties dataset (Owner Vault excluded) for Excel/PDF download.
 - `GET /api/v1/properties/:id` - Get property by ID.
 - `PATCH /api/v1/properties/:id` - Update property fields.
 - `PATCH /api/v1/properties/:id/status` - Update status (`available`, `hold`, `sold`, `rented`).
@@ -36,6 +37,7 @@ API Prefix: `/api/v1`
 ### Category 03: Buyers & Requirements
 - `POST /api/v1/buyers` - Create buyer. Body requires `name`, `phone`, `localities: [{ display, key }]`, `types`, `budget: { minPaise, maxPaise }`, `urgency`.
 - `GET /api/v1/buyers` - List buyers with filters (`urgency`, `status`, `page`, `limit`).
+- `GET /api/v1/buyers/export` - Export full filtered active buyers dataset for Excel/PDF download.
 - `GET /api/v1/buyers/:id` - Get buyer details.
 - `PATCH /api/v1/buyers/:id` - Update buyer criteria.
 - `GET /api/v1/buyers/:id/matches` - Returns ranked matching properties for this buyer.
@@ -88,6 +90,25 @@ API Prefix: `/api/v1`
 - `GET /api/v1/admin/users` - List all registered brokers.
 - `PATCH /api/v1/admin/users/:id/plan` - Change plan tier (`trial`, `pro`).
 - `GET /api/v1/admin/usage` - Platform API telemetry & resource consumption.
+
+### Category 13: Notifications
+- `GET /api/v1/notifications` - List broker notifications (`unreadCount`, `items`).
+- `PATCH /api/v1/notifications/read-all` - Mark all broker notifications read.
+- `DELETE /api/v1/notifications/clear-all` - Clear all notifications.
+
+### Category 14: Cashfree Payments & AutoPay Subscriptions
+- `GET /api/v1/payments/config` - Public gateway capabilities and INR plan catalog.
+- `POST /api/v1/payments/cashfree/checkout` - Create Cashfree subscription AutoPay or one-time order session.
+- `POST /api/v1/payments/cashfree/verify` - Verify Cashfree payment/subscription return and activate `lite`/`pro` plan.
+- `POST /api/v1/payments/cashfree/cancel` - Cancel active Cashfree AutoPay subscription.
+- `POST /api/v1/payments/cashfree/webhook` - HMAC-SHA256 verified Cashfree webhook handler.
+- `GET /api/v1/payments/history` - Broker billing & AutoPay history.
+
+### Category 15: Structured Client Directory & Archive Recovery
+- `GET /api/v1/clients` - List unified normalized client directory (`buyer`, `seller`, `both`, `inquiry`).
+- `GET /api/v1/clients/:id` - Fetch full client profile, relationships, and decrypted vault backup.
+- `GET /api/v1/clients/:id/history` - Fetch immutable encrypted snapshot ledger for recovery/audit.
+- `POST /api/v1/clients/:id/restore-snapshot` - Restore accidentally deleted or trashed buyer/property snapshot.
 - `GET /api/v1/admin/inquiries` - Platform-wide inquiry logs.
 - `GET /api/v1/admin/contacts` - Platform-wide contact requests.
 

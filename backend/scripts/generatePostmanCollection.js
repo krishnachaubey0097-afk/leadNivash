@@ -359,6 +359,17 @@ const collection = {
           }
         },
         {
+          name: 'Export All Matching Properties',
+          request: {
+            method: 'GET',
+            header: [
+              { key: 'Authorization', value: 'Bearer {{accessToken}}' }
+            ],
+            url: { raw: '{{baseUrl}}/api/v1/properties/export' },
+            description: 'Returns all non-deleted properties (up to 5,000 rows, omitting private owner vault contact info) for Excel/PDF download.'
+          }
+        },
+        {
           name: 'Get Property by ID',
           request: {
             method: 'GET',
@@ -537,6 +548,17 @@ const collection = {
               { key: 'Authorization', value: 'Bearer {{accessToken}}' }
             ],
             url: { raw: '{{baseUrl}}/api/v1/buyers?status=active&urgency=hot&page=1&limit=10' }
+          }
+        },
+        {
+          name: 'Export All Matching Buyers',
+          request: {
+            method: 'GET',
+            header: [
+              { key: 'Authorization', value: 'Bearer {{accessToken}}' }
+            ],
+            url: { raw: '{{baseUrl}}/api/v1/buyers/export' },
+            description: 'Returns all non-deleted buyer requirements (up to 5,000 rows) for Excel/PDF download.'
           }
         },
         {
@@ -1241,6 +1263,53 @@ const collection = {
               { key: 'Authorization', value: 'Bearer {{accessToken}}' }
             ],
             url: { raw: '{{baseUrl}}/api/v1/payments/history' }
+          }
+        }
+      ]
+    },
+
+    // 15. Structured Client Directory & Archive Recovery
+    {
+      name: '15 - Client Directory & Archive Recovery',
+      item: [
+        {
+          name: 'List Unified Client Directory',
+          request: {
+            method: 'GET',
+            header: [
+              { key: 'Authorization', value: 'Bearer {{accessToken}}' }
+            ],
+            url: { raw: '{{baseUrl}}/api/v1/clients?page=1&limit=25' }
+          }
+        },
+        {
+          name: 'Get Client Profile & Decrypted Backup',
+          request: {
+            method: 'GET',
+            header: [
+              { key: 'Authorization', value: 'Bearer {{accessToken}}' }
+            ],
+            url: { raw: '{{baseUrl}}/api/v1/clients/{{clientId}}' }
+          }
+        },
+        {
+          name: 'Get Client Archive Snapshot History',
+          request: {
+            method: 'GET',
+            header: [
+              { key: 'Authorization', value: 'Bearer {{accessToken}}' }
+            ],
+            url: { raw: '{{baseUrl}}/api/v1/clients/{{clientId}}/history' }
+          }
+        },
+        {
+          name: 'Restore Latest Client Snapshot',
+          request: {
+            method: 'POST',
+            header: [
+              { key: 'Authorization', value: 'Bearer {{accessToken}}' }
+            ],
+            url: { raw: '{{baseUrl}}/api/v1/clients/{{clientId}}/restore-snapshot' }
           }
         }
       ]

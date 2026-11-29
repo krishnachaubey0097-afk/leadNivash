@@ -1,11 +1,25 @@
 import rateLimit from 'express-rate-limit';
+import { env } from '../config/env.js';
+import { RATE_LIMIT_POLICY } from '../config/security.js';
+import { safeCompare } from '../utils/tokenCompare.js';
 
-const isTestRequest = (req: any) =>
-  req.headers['x-test-suite'] === 'leadnivesh-internal-test' || process.env.NODE_ENV === 'test';
+/**
+ * Only skips rate limiting in unit/integration tests or local non-production test harness runs.
+ * NEVER trusts an unauthenticated bypass header in production unless an explicit secret matches.
+ */
+const isTestRequest = (req: any): boolean => {
+  if (env.NODE_ENV === 'test') return true;
+  if (env.NODE_ENV !== 'production' && req.headers['x-test-suite'] === 'leadnivesh-internal-test') {
+    return true;
+  }
+  const secretKey = env.INTERNAL_TEST_BYPASS_KEY?.trim();
+  const headerVal = typeof req.headers['x-test-suite'] === 'string' ? req.headers['x-test-suite'] : '';
+  return Boolean(secretKey && headerVal && safeCompare(headerVal, secretKey));
+};
 
 export const globalLimiter = rateLimit({
-  windowMs: 60 * 1000, // 1 minute
-  max: 200,
+  windowMs: RATE_LIMIT_POLICY.windowMs,
+  max: RATE_LIMIT_POLICY.globalMax,
   skip: isTestRequest,
   standardHeaders: true,
   legacyHeaders: false,
@@ -19,8 +33,8 @@ export const globalLimiter = rateLimit({
 });
 
 export const authLimiter = rateLimit({
-  windowMs: 60 * 1000, // 1 minute
-  max: 20,
+  windowMs: RATE_LIMIT_POLICY.windowMs,
+  max: RATE_LIMIT_POLICY.authMax,
   skip: isTestRequest,
   skipSuccessfulRequests: true,
   standardHeaders: true,
@@ -35,8 +49,8 @@ export const authLimiter = rateLimit({
 });
 
 export const parseLimiter = rateLimit({
-  windowMs: 60 * 1000, // 1 minute
-  max: 30,
+  windowMs: RATE_LIMIT_POLICY.windowMs,
+  max: RATE_LIMIT_POLICY.parseMax,
   skip: isTestRequest,
   standardHeaders: true,
   legacyHeaders: false,
@@ -50,8 +64,8 @@ export const parseLimiter = rateLimit({
 });
 
 export const publicLimiter = rateLimit({
-  windowMs: 60 * 1000,
-  max: 50,
+  windowMs: RATE_LIMIT_POLICY.windowMs,
+  max: RATE_LIMIT_POLICY.publicMax,
   skip: isTestRequest,
   standardHeaders: true,
   legacyHeaders: false,
@@ -65,8 +79,8 @@ export const publicLimiter = rateLimit({
 });
 
 export const matchQuickLimiter = rateLimit({
-  windowMs: 60 * 1000,
-  max: 100,
+  windowMs: RATE_LIMIT_POLICY.windowMs,
+  max: RATE_LIMIT_POLICY.matchQuickMax,
   skip: isTestRequest,
   standardHeaders: true,
   legacyHeaders: false,

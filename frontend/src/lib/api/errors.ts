@@ -2,6 +2,9 @@ export interface ApiFieldError {
   [field: string]: string[] | string;
 }
 
+/**
+ * Typed HTTP/Domain API error parsed from standard `{ success: false, error }` responses.
+ */
 export class ApiError extends Error {
   public status: number;
   public code: string;
@@ -15,6 +18,26 @@ export class ApiError extends Error {
     this.fields = fields;
     Object.setPrototypeOf(this, ApiError.prototype);
   }
+}
+
+export function isNetworkError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const e = err as { message?: string; code?: string; isAxiosError?: boolean };
+  return (
+    e.code === 'ERR_NETWORK' ||
+    e.code === 'ECONNABORTED' ||
+    Boolean(e.message && (e.message.includes('Network Error') || e.message.includes('timeout')))
+  );
+}
+
+export function isAuthError(err: unknown): boolean {
+  return (
+    err instanceof ApiError &&
+    (err.status === 401 ||
+      err.code === 'TOKEN_EXPIRED' ||
+      err.code === 'TOKEN_INVALID' ||
+      err.code === 'REFRESH_TOKEN_INVALID')
+  );
 }
 
 /**
@@ -31,11 +54,14 @@ export const getErrorMessage = (err: unknown): string => {
           return Array.isArray(val) ? val[0] : String(val);
         }
         return err.message || 'Kripya sabhi fields sahi bharein.';
+      case 'INVALID_JSON':
+        return 'Invalid request payload sent to server. Please refresh and retry.';
       case 'INVALID_CREDENTIALS':
       case 'UNAUTHORIZED':
         return 'Email ya password galat hai';
       case 'TOKEN_EXPIRED':
       case 'TOKEN_INVALID':
+      case 'REFRESH_TOKEN_INVALID':
         return 'Aapka session expire ho gaya hai. Dobara login karein.';
       case 'FORBIDDEN':
         return 'Aapko is action ki permission nahi hai.';
@@ -51,6 +77,9 @@ export const getErrorMessage = (err: unknown): string => {
         return 'AI abhi details identify nahi kar paya. Manually check karke save karein.';
       case 'AI_UNAVAILABLE':
         return 'AI abhi available nahi hai — details check karke save karein.';
+      case 'MEDIA_NOT_CONFIGURED':
+      case 'SERVICE_UNAVAILABLE':
+        return 'This service is temporarily unavailable. Please try again in a moment.';
       case 'RATE_LIMIT_EXCEEDED':
         return 'Bahut saari requests bheji gayi hain. Thodi der baad try karein.';
       case 'LINK_EXPIRED':
@@ -60,10 +89,11 @@ export const getErrorMessage = (err: unknown): string => {
     }
   }
 
+  if (isNetworkError(err)) {
+    return 'Internet nahi hai — server se connection nahi ho pa raha.';
+  }
+
   if (err instanceof Error) {
-    if (err.message.includes('Network Error')) {
-      return 'Internet nahi hai — server se connection nahi ho pa raha.';
-    }
     return err.message;
   }
 

@@ -18,14 +18,28 @@ import {
 } from 'lucide-react';
 import { ApiError } from '../../lib/api/errors';
 import { apiClient } from '../../lib/api/client';
-import { SEO } from '../../components/SEO';
+import { SEO } from '../../components/common/SEO';
 import { BrandLogoBox } from '../../components/ui/BrandLogo';
 import {
   fetchAuthProviders,
   requestGoogleAccessToken,
   type AuthProvidersConfig,
 } from '../../lib/googleAuth';
+import { buildPaymentRedirectPath, readCheckoutIntent } from '../../lib/checkoutIntent';
 import clsx from 'clsx';
+
+function resolveSafeRedirect(rawTarget: string | null | undefined): string {
+  if (rawTarget && rawTarget.startsWith('/') && !rawTarget.startsWith('//')) {
+    if (rawTarget !== '/login' && rawTarget !== '/register') {
+      return rawTarget;
+    }
+  }
+  const pendingIntent = readCheckoutIntent();
+  if (pendingIntent) {
+    return buildPaymentRedirectPath(pendingIntent.planCode, pendingIntent.mode);
+  }
+  return '/app';
+}
 
 export const LoginPage: React.FC = () => {
   const { login, googleLogin, verifyEmailOtp, isAuthenticated, isLoading } = useAuth();
@@ -37,7 +51,9 @@ export const LoginPage: React.FC = () => {
   const rawFrom =
     queryRedirect ||
     (fromLocation?.pathname ? `${fromLocation.pathname}${fromLocation.search || ''}` : '');
-  const from = rawFrom && rawFrom !== '/login' ? rawFrom : '/app';
+  const from = resolveSafeRedirect(rawFrom);
+  const isPaymentRedirect = from.includes('section=subscription') || from.includes('pay=');
+  const registerSuffix = from !== '/app' ? `?redirect=${encodeURIComponent(from)}` : '';
 
   // Automatically redirect if already authenticated
   useEffect(() => {
@@ -177,7 +193,8 @@ export const LoginPage: React.FC = () => {
         purpose: 'login',
       });
       if (res.requiresOnboarding) {
-        navigate(`/register?tab=otp&email=${encodeURIComponent(email.trim().toLowerCase())}`);
+        const redirectPart = from !== '/app' ? `&redirect=${encodeURIComponent(from)}` : '';
+        navigate(`/register?tab=otp&email=${encodeURIComponent(email.trim().toLowerCase())}${redirectPart}`);
         return;
       }
       navigate(from, { replace: true });
@@ -300,6 +317,16 @@ export const LoginPage: React.FC = () => {
           </p>
         </div>
 
+        {/* Subscription Payment Redirect Notice */}
+        {isPaymentRedirect && (
+          <div className="mb-4 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-500/30 text-emerald-900 text-xs font-medium flex items-start gap-2.5">
+            <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+            <span>
+              <strong>Subscription Checkout:</strong> Sign in or create a free account below — we&apos;ll take you straight to the Cashfree payment page to activate your plan.
+            </span>
+          </div>
+        )}
+
         {/* Auth Method Selector (Email & Password/OTP vs Google) */}
         <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-2xl border border-slate-200/80 mb-4 shadow-2xs">
           <button
@@ -351,7 +378,7 @@ export const LoginPage: React.FC = () => {
                 {accountNotFoundForOtp && (
                   <div>
                     <Link
-                      to={`/register?tab=otp&email=${encodeURIComponent(email.trim().toLowerCase())}`}
+                      to={`/register?tab=otp&email=${encodeURIComponent(email.trim().toLowerCase())}${from !== '/app' ? `&redirect=${encodeURIComponent(from)}` : ''}`}
                       className="inline-block font-bold text-emerald-700 underline mt-1"
                     >
                       Create account with this email via OTP &rarr;
@@ -827,7 +854,7 @@ export const LoginPage: React.FC = () => {
           <div className="mt-6 pt-4 border-t border-slate-100 text-center">
             <p className="text-xs text-slate-600">
               New to LeadNivash?{' '}
-              <Link to="/register" className="font-bold text-emerald-700 hover:underline">
+              <Link to={`/register${registerSuffix}`} className="font-bold text-emerald-700 hover:underline">
                 Create Account (14-Day Free Trial)
               </Link>
             </p>

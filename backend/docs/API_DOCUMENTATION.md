@@ -315,6 +315,7 @@ LeadSubmission audit + Notification alert ────────► Broker see
 ### Category 02 — Property Inventory
 * `POST /api/v1/properties` — Create property listing (`201 Created`).
 * `GET /api/v1/properties` — List properties with pagination, search, and locality filters (`200 OK`).
+* `GET /api/v1/properties/export` — Export all matching non-deleted properties (up to 5,000 rows, omitting Owner Vault `owner` contact fields by default) (`200 OK`, `400`, `401`).
 * `GET /api/v1/properties/:id` — Fetch full property details (`200 OK`).
 * `PATCH /api/v1/properties/:id` — Update property attributes (price, size, description, photos) (`200 OK`).
 * `PATCH /api/v1/properties/:id/status` — Transition status (`available`, `hold`, `sold`, `rented`) (`200 OK`).
@@ -326,6 +327,7 @@ LeadSubmission audit + Notification alert ────────► Broker see
 ### Category 03 — Buyers & Requirements
 * `POST /api/v1/buyers` — Register new buyer requirement (`201 Created`).
 * `GET /api/v1/buyers` — List buyers with status & locality filters (`200 OK`).
+* `GET /api/v1/buyers/export` — Export all matching non-deleted buyer requirements (up to 5,000 rows) for Excel/PDF generation (`200 OK`, `400`, `401`).
 * `GET /api/v1/buyers/:id` — Fetch buyer profile (`200 OK`).
 * `PATCH /api/v1/buyers/:id` — Update budget, preferred localities, or contact details (`200 OK`).
 * `DELETE /api/v1/buyers/:id` — Soft-delete buyer to Trash (`200 OK`).
@@ -486,6 +488,35 @@ Full lifecycle notifications bound strictly to the authenticated broker account.
 * **Method & Path:** `GET /api/v1/payments/history`
 * **Headers:** `Authorization: Bearer <accessToken>`
 * **Status Codes:** `200 OK`, `401`
-* **Method & Path:** `DELETE /api/v1/notifications/clear-all`
+
+---
+
+## 15. Structured Client Archive & Recovery (`/api/v1/clients`)
+
+Every Buyer, Property Owner, Lead Submission, Inquiry, and Deal automatically links to a unified `ClientRecord` (`{ userId, phoneE164 }` unique per workspace) and stores AES-256-GCM encrypted backup snapshots in `ClientArchive`.
+
+### 15.1 List Unified Broker Clients
+* **Method & Path:** `GET /api/v1/clients`
 * **Headers:** `Authorization: Bearer <accessToken>`
-* **Status:** `200 OK`
+* **Query Parameters:** `page`, `limit`, `clientType` (`buyer | seller | both | inquiry`), `archived` (`true | false | all`), `search`
+* **Status Codes:** `200 OK`, `400`, `401`
+* **Response Body:** `{ "success": true, "data": { "items": [...], "pagination": { "total", "page", "limit", "totalPages" } } }`
+
+### 15.2 Get Complete Client Profile & Decrypted Vault Backup
+* **Method & Path:** `GET /api/v1/clients/:id`
+* **Headers:** `Authorization: Bearer <accessToken>`
+* **Status Codes:** `200 OK`, `400`, `401`, `404`
+* **Response Body:** Returns `ClientRecord` with populated `relationships` (`buyerIds`, `propertyIds`, `dealIds`, `leadSubmissionIds`, `inquiryIds`) and decrypted `vaultBackup` exclusively for the owning broker.
+
+### 15.3 Get Client Archive Snapshot Ledger
+* **Method & Path:** `GET /api/v1/clients/:id/history`
+* **Headers:** `Authorization: Bearer <accessToken>`
+* **Status Codes:** `200 OK`, `400`, `401`, `404`
+* **Response Body:** `{ "success": true, "data": { "items": [ { "_id", "entityType", "entityId", "eventType", "summary", "snapshot", "createdAt" } ] } }`
+
+### 15.4 Restore Latest Client Snapshot After Accidental Deletion
+* **Method & Path:** `POST /api/v1/clients/:id/restore-snapshot`
+* **Headers:** `Authorization: Bearer <accessToken>`
+* **Status Codes:** `200 OK`, `400`, `401`, `404`, `500`
+* **Response Body:** `{ "success": true, "data": { "restoredType": "buyer" | "property", "recordId": "...", "mode": "untrashed" | "recreated" } }`
+

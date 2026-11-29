@@ -1,12 +1,12 @@
-// Brand constants – used throughout the UI
-export const BRAND_NAME = "LeadNivash";
+import { env } from '../lib/env';
 
-// Official brand contact & support channels
+// Brand constants – sourced cleanly from environment configuration
+export const BRAND_NAME = env.VITE_APP_NAME || 'LeadNivash';
+
+// Official brand support & compliance channels (never expose personal phone numbers in client bundle)
 export const BRAND_CONTACT = {
-  email: 'leadnivash@gmail.com',
-  phone: '+919876543210',
-  phoneDisplay: '+91 98765 43210',
-  whatsappUrl: 'https://wa.me/919876543210',
+  email: env.VITE_SUPPORT_EMAIL || 'leadnivash@gmail.com',
+  contactPath: '/contact',
 } as const;
 
 // Official social media channels

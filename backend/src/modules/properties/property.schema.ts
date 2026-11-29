@@ -134,6 +134,15 @@ export const updatePropertyStatusSchema = {
     .strict(),
 };
 
+export const exportPropertiesQuerySchema = {
+  query: z.object({
+    type: z.enum(['Plot', 'Kothi', 'Floor', 'Flat', 'Shop', 'Other']).optional(),
+    status: z.enum(['available', 'hold', 'sold', 'rented']).optional(),
+    localityKey: z.string().optional(),
+    search: z.string().max(100).optional(),
+  }),
+};
+
 export const listPropertiesQuerySchema = {
   query: z.object({
     page: z.string().default('1').transform((v) => Math.max(1, parseInt(v, 10) || 1)),

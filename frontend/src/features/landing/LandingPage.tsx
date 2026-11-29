@@ -30,7 +30,6 @@ import {
   Menu,
   X,
   LogIn,
-  Phone,
   Mail,
   ArrowUp,
   HelpCircle,
@@ -40,7 +39,7 @@ import { apiClient } from '../../lib/api/client';
 import { useAuth } from '../auth/AuthProvider';
 import { PricingSection } from '../pricing/PricingSection';
 import { SpecialOfferModal } from '../pricing/SpecialOfferModal';
-import { SEO, SITE_URL, DEFAULT_OG_IMAGE, DEFAULT_DESCRIPTION } from '../../components/SEO';
+import { SEO, SITE_URL, DEFAULT_OG_IMAGE, DEFAULT_DESCRIPTION } from '../../components/common/SEO';
 
 export const LandingPage: React.FC = () => {
   const { isAuthenticated, user } = useAuth();
@@ -307,13 +306,11 @@ export const LandingPage: React.FC = () => {
       logo: `${SITE_URL}/logo-icon.png`,
       image: DEFAULT_OG_IMAGE,
       email: BRAND_CONTACT.email,
-      telephone: BRAND_CONTACT.phone,
       sameAs: [SOCIAL_LINKS.x, SOCIAL_LINKS.instagram, SOCIAL_LINKS.linkedin],
       contactPoint: {
         '@type': 'ContactPoint',
         contactType: 'customer support',
         email: BRAND_CONTACT.email,
-        telephone: BRAND_CONTACT.phone,
         areaServed: 'IN',
         availableLanguage: ['en', 'hi', 'pa', 'ta', 'mr'],
       },
@@ -2709,15 +2706,6 @@ export const LandingPage: React.FC = () => {
               <ul className="space-y-2.5 text-xs text-[#C9CCC6]">
                 <li>
                   <a
-                    href="tel:+919876543210"
-                    className="inline-flex items-center gap-2 hover:text-lime transition text-white/90"
-                  >
-                    <Phone className="w-3.5 h-3.5 text-lime" />
-                    <span>+91 98765 43210</span>
-                  </a>
-                </li>
-                <li>
-                  <a
                     href={`mailto:${BRAND_CONTACT.email}`}
                     className="inline-flex items-center gap-2 hover:text-lime transition text-white/90"
                   >
@@ -2789,17 +2777,15 @@ export const LandingPage: React.FC = () => {
         </button>
       )}
 
-      {/* Floating WhatsApp Quick Consultation Pill (Visible on sm screens and above) */}
-      <a
-        href="https://wa.me/919876543210?text=Hi%20LeadNivash,%20I%20am%20interested%20in%20a%20demo%20of%20the%20Broker%20Platform."
-        target="_blank"
-        rel="noopener noreferrer"
+      {/* Floating Quick Support Pill (Visible on sm screens and above) */}
+      <Link
+        to="/contact"
         className="fixed bottom-6 left-6 z-40 hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-[16px] bg-ink-black hover:bg-ink-900 text-white text-xs font-bold shadow-xl transition hover:scale-105 active:scale-95 cursor-pointer border border-white/15"
-        aria-label="Chat on WhatsApp"
+        aria-label="Contact LeadNivash Support"
       >
         <span className="w-2 h-2 rounded-full bg-lime animate-pulse" />
-        <span>Chat on WhatsApp</span>
-      </a>
+        <span>Contact Support</span>
+      </Link>
 
       {/* Automatic Trial User Upgrade Popup ("Unlock full LeadNivash Pro") */}
       <SpecialOfferModal

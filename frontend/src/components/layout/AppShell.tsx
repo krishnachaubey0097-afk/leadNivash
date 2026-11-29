@@ -3,13 +3,14 @@ import { Outlet, useLocation } from 'react-router-dom';
 import { TopBar } from './TopBar';
 import { BottomNav } from './BottomNav';
 import { Sidebar } from './Sidebar';
-import { SEO } from '../SEO';
+import { SEO } from '../common/SEO';
 import { Banner } from '../ui/Banner';
 import { TopLoadingBar } from '../ui/LoadingBar';
 import { OnboardingTour, startInteractiveTour } from '../../features/onboarding/OnboardingTour';
 import { GuideVideoModal } from '../../features/onboarding/GuideVideoModal';
 import { SpecialOfferModal } from '../../features/pricing/SpecialOfferModal';
 import { useOnline } from '../../lib/hooks/useOnline';
+import { useWorkspaceSyncBridge } from '../../hooks/useWorkspaceData';
 import { useAuth } from '../../features/auth/AuthProvider';
 
 const TRIAL_POPUP_SESSION_KEY = 'leadnivash_trial_offer_shown';
@@ -18,6 +19,7 @@ export const AppShell: React.FC = () => {
   const location = useLocation();
   const isOnline = useOnline();
   const { user, isServerWaking } = useAuth();
+  useWorkspaceSyncBridge();
   const [isTrialOfferOpen, setIsTrialOfferOpen] = useState(false);
 
   const appRouteTitle = (() => {

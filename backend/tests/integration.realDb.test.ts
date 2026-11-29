@@ -467,4 +467,60 @@ describe('Real MongoDB In-Memory Integration Suite (MongoMemoryReplSet)', () => 
       expect(overridden.stageHistory[overridden.stageHistory.length - 1]!.stage).toBe('negotiating');
     });
   });
+
+  describe('8. Export Buyers & Properties Endpoints (Owner Vault Protected)', () => {
+    it('exports all active records for owning broker without leaking Owner Vault PII', async () => {
+      const reg = await AuthService.register({
+        name: 'Export Broker',
+        email: 'export-lists@leadnivesh.com',
+        password: 'Password123!',
+        phone: '+919876543211',
+        consent: { termsAccepted: true, privacyVersion: '1.0' },
+      });
+
+      const token = reg.accessToken;
+      const userId = reg.user._id;
+
+      await new Property({
+        userId,
+        title: 'Model Town Kothi',
+        type: 'Kothi',
+        locality: 'Model Town',
+        localityKey: 'model-town',
+        size: { value: 300, unit: 'gaj' },
+        sizeGaj: 300,
+        priceDemandPaise: 2500000000,
+        owner: { name: 'Confidential Owner', phone: '+919899998888' },
+      }).save();
+
+      await new Buyer({
+        userId,
+        name: 'Amit Sharma',
+        phoneE164: '+919811112222',
+        localities: [{ display: 'Model Town', key: 'model-town' }],
+        types: ['Kothi'],
+        budget: { maxPaise: 2600000000 },
+        urgency: 'hot',
+      }).save();
+
+      const propExport = await request(app)
+        .get('/api/v1/properties/export')
+        .set('Authorization', `Bearer ${token}`);
+
+      expect(propExport.status).toBe(200);
+      expect(propExport.body.success).toBe(true);
+      expect(propExport.body.data.length).toBe(1);
+      expect(propExport.body.data[0].title).toBe('Model Town Kothi');
+      expect(propExport.body.data[0].owner).toBeUndefined();
+
+      const buyerExport = await request(app)
+        .get('/api/v1/buyers/export')
+        .set('Authorization', `Bearer ${token}`);
+
+      expect(buyerExport.status).toBe(200);
+      expect(buyerExport.body.success).toBe(true);
+      expect(buyerExport.body.data.length).toBe(1);
+      expect(buyerExport.body.data[0].name).toBe('Amit Sharma');
+    });
+  });
 });

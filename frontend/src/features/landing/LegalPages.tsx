@@ -7,7 +7,6 @@ import { apiClient } from '../../lib/api/client';
 import {
   CheckCircle2,
   ArrowLeft,
-  Phone,
   Mail,
   MessageCircle,
   ShieldCheck,
@@ -18,7 +17,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { PricingSection } from '../pricing/PricingSection';
-import { SEO, SITE_URL, DEFAULT_OG_IMAGE } from '../../components/SEO';
+import { SEO, SITE_URL, DEFAULT_OG_IMAGE } from '../../components/common/SEO';
 import { BRAND_CONTACT, PLAN_PRICING } from '../../config/constants';
 import { SocialLinks } from '../../components/ui/SocialLinks';
 
@@ -234,7 +233,7 @@ export const PrivacyPage: React.FC = () => {
           <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1 text-[11px]">
             <p><strong>Grievance & Privacy Officer:</strong> LeadNivash Legal & Compliance Team</p>
             <p><strong>Email:</strong> <a href={`mailto:${BRAND_CONTACT.email}`} className="underline font-bold text-emerald-700">{BRAND_CONTACT.email}</a></p>
-            <p><strong>Support Telephone:</strong> <a href="tel:+919876543210" className="underline font-bold text-emerald-700">+91 98765 43210</a></p>
+            <p><strong>Helpdesk Portal:</strong> <Link to="/contact" className="underline font-bold text-emerald-700">Submit a Compliance Request</Link></p>
             <p><strong>Operating Territory:</strong> Panipat & Gurugram, Haryana, India</p>
           </div>
         </section>
@@ -395,7 +394,7 @@ export const RefundPolicyPage: React.FC = () => {
         <section className="space-y-2">
           <h2 className="text-sm font-bold text-ink">3. How to Request a Refund</h2>
           <p className="text-muted">
-            To initiate a refund, simply send an email to <a href={`mailto:${BRAND_CONTACT.email}`} className="underline font-bold text-emerald-700">{BRAND_CONTACT.email}</a> or message our WhatsApp Support at <a href="https://wa.me/919876543210" className="underline font-bold text-emerald-700">+91 98765 43210</a> with:
+            To initiate a refund, simply send an email to <a href={`mailto:${BRAND_CONTACT.email}`} className="underline font-bold text-emerald-700">{BRAND_CONTACT.email}</a> or submit a request via our <Link to="/contact" className="underline font-bold text-emerald-700">Contact & Support Desk</Link> with:
           </p>
           <ul className="list-disc pl-5 space-y-1 text-slate-700">
             <li>Your registered broker mobile number or login email.</li>
@@ -585,35 +584,7 @@ export const ContactPage: React.FC = () => {
       </div>
 
       {/* Direct Contact Options */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <a
-          href="tel:+919876543210"
-          className="p-3.5 rounded-2xl bg-white border border-border/80 shadow-2xs hover:border-emerald-500/40 flex items-center gap-2.5 text-xs font-bold text-ink transition"
-        >
-          <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
-            <Phone className="w-4 h-4" />
-          </div>
-          <div>
-            <span className="text-[10px] text-muted block uppercase font-bold">Call Us</span>
-            <span>+91 98765 43210</span>
-          </div>
-        </a>
-
-        <a
-          href="https://wa.me/919876543210?text=Hello%20leadNivash%20team,%20I%20have%20a%20query%20about%20the%20broker%20platform."
-          target="_blank"
-          rel="noreferrer"
-          className="p-3.5 rounded-2xl bg-white border border-border/80 shadow-2xs hover:border-emerald-500/40 flex items-center gap-2.5 text-xs font-bold text-ink transition"
-        >
-          <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
-            <MessageCircle className="w-4 h-4" />
-          </div>
-          <div>
-            <span className="text-[10px] text-muted block uppercase font-bold">WhatsApp</span>
-            <span>Chat Live</span>
-          </div>
-        </a>
-
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <a
           href={`mailto:${BRAND_CONTACT.email}`}
           className="p-3.5 rounded-2xl bg-white border border-border/80 shadow-2xs hover:border-emerald-500/40 flex items-center gap-2.5 text-xs font-bold text-ink transition"
@@ -622,8 +593,21 @@ export const ContactPage: React.FC = () => {
             <Mail className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <span className="text-[10px] text-muted block uppercase font-bold">Email Us</span>
+            <span className="text-[10px] text-muted block uppercase font-bold">Official Email Support</span>
             <span className="truncate block">{BRAND_CONTACT.email}</span>
+          </div>
+        </a>
+
+        <a
+          href="#contact-inquiry-form"
+          className="p-3.5 rounded-2xl bg-white border border-border/80 shadow-2xs hover:border-emerald-500/40 flex items-center gap-2.5 text-xs font-bold text-ink transition"
+        >
+          <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+            <MessageCircle className="w-4 h-4" />
+          </div>
+          <div>
+            <span className="text-[10px] text-muted block uppercase font-bold">Support & Demo Desk</span>
+            <span>Request Callback Below</span>
           </div>
         </a>
       </div>
@@ -657,6 +641,7 @@ export const ContactPage: React.FC = () => {
         </div>
       ) : (
         <form
+          id="contact-inquiry-form"
           onSubmit={handleSubmit}
           className="p-5 sm:p-6 bg-surface border border-border rounded-3xl space-y-3.5 shadow-sm"
         >

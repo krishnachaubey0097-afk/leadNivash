@@ -4,6 +4,7 @@ import { Deal } from '../deals/deal.model.js';
 import { User } from '../users/user.model.js';
 import { ShareLink } from '../shares/shareLink.model.js';
 import { MediaService } from '../../services/media.service.js';
+import { ClientService } from '../clients/client.service.js';
 
 export interface TrashedItemDTO {
   type: 'property' | 'buyer' | 'deal';
@@ -112,6 +113,7 @@ export class TrashService {
       prop.isDeleted = false;
       prop.deletedAt = undefined;
       await prop.save();
+      await ClientService.syncFromProperty(userId, prop, 'restored');
 
       // Ensure share links remain revoked (they return 410 and are NOT reactivated)
       await ShareLink.updateMany(
@@ -142,6 +144,7 @@ export class TrashService {
       buyer.isDeleted = false;
       buyer.deletedAt = undefined;
       await buyer.save();
+      await ClientService.syncFromBuyer(userId, buyer, 'restored');
 
       return { message: 'Buyer restored successfully', id, type };
     }
@@ -196,6 +199,9 @@ export class TrashService {
         }
       }
 
+      // Archive encrypted snapshot BEFORE permanently deleting active Property doc
+      await ClientService.archiveEntityDeletion(userId, 'property', prop, true);
+
       // Clean up any share links
       await ShareLink.deleteMany({ propertyId: id });
 
@@ -213,6 +219,7 @@ export class TrashService {
         throw err;
       }
 
+      await ClientService.archiveEntityDeletion(userId, 'buyer', buyer, true);
       await Buyer.deleteOne({ _id: id });
       return { message: 'Buyer permanently deleted' };
     }

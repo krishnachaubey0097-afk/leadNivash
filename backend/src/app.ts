@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import compression from 'compression';
 import morgan from 'morgan';
 import { env } from './config/env.js';
+import { isAllowedOrigin } from './config/cors.js';
 import { logger } from './services/logger.service.js';
 import { isDbConnected } from './config/db.js';
 import { mongoSanitize } from './middleware/mongoSanitize.js';
@@ -24,12 +25,14 @@ import { inquiryRouter, brokerInquiryRouter } from './modules/inquiries/inquiry.
 import { publicLeadFormRouter, brokerLeadFormRouter } from './modules/leadForm/leadForm.routes.js';
 import { adminRouter } from './modules/admin/admin.routes.js';
 import { trashRouter } from './modules/trash/trash.routes.js';
+import { clientRouter } from './modules/clients/client.routes.js';
 import { publicContactRouter } from './modules/contact/contact.routes.js';
 import { notificationRouter } from './modules/notifications/notification.routes.js';
 import { paymentRouter } from './modules/payments/payment.routes.js';
 import { handlePublicFlyer } from './modules/shares/publicFlyer.controller.js';
 
 export const app = express();
+app.disable('x-powered-by');
 
 // Trust proxy configuration for secure cookies & accurate rate limiting behind reverse proxies (Render, Railway, Nginx)
 if (env.TRUST_PROXY === 'true') {
@@ -56,33 +59,16 @@ app.use(
   })
 );
 
-// 2. CORS (Explicit origin allowlist with credentials)
-const allowedOrigins = env.CORS_ORIGINS.split(',').map((o) => o.trim());
-const allowAll = allowedOrigins.includes('*');
-
-const isAllowedOrigin = (origin: string): boolean => {
-  if (allowAll) return true;
-  if (allowedOrigins.includes(origin)) return true;
-  // Automatically permit all Vercel preview and production deployments & custom domains
-  if (
-    origin.endsWith('.vercel.app') ||
-    origin.includes('leadnivash') ||
-    origin.includes('leadnivesh')
-  ) {
-    return true;
-  }
-  // Automatically permit Render deployments
-  if (origin.endsWith('.onrender.com')) return true;
-  // Local development
-  if (/^https?:\/\/localhost(:\d+)?$/.test(origin)) return true;
-  if (/^https?:\/\/127\.0\.0\.1(:\d+)?$/.test(origin)) return true;
-  return false;
-};
+// 2. CORS (Strict origin allowlist with credentials from config/cors.ts)
+const corsAllowedHeaders =
+  env.NODE_ENV === 'production'
+    ? ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept']
+    : ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'x-test-suite'];
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (like mobile apps, curl, server-to-server) or in allowed list
+      // Allow requests with no origin (like server-to-server webhooks, curl) or in strict allowlist
       if (!origin || isAllowedOrigin(origin)) {
         callback(null, true);
       } else {
@@ -92,7 +78,7 @@ app.use(
     },
     credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'x-test-suite'],
+    allowedHeaders: corsAllowedHeaders,
   })
 );
 
@@ -210,6 +196,7 @@ apiV1.use('/shares', shareRouter);
 apiV1.use('/inquiries', brokerInquiryRouter);
 apiV1.use('/lead-form', brokerLeadFormRouter);
 apiV1.use('/trash', trashRouter);
+apiV1.use('/clients', clientRouter);
 apiV1.use('/notifications', notificationRouter);
 apiV1.use('/payments', paymentRouter);
 apiV1.use('/public/inquiries', inquiryRouter);

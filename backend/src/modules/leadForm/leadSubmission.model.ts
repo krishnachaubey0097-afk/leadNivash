@@ -3,6 +3,7 @@ import mongoose, { Schema, type Document, type Types } from 'mongoose';
 export interface ILeadSubmission extends Document {
   _id: Types.ObjectId;
   brokerId: Types.ObjectId;
+  clientId?: Types.ObjectId;
   category: 'buyer' | 'seller';
   buyerId?: Types.ObjectId;
   propertyId?: Types.ObjectId;
@@ -27,6 +28,11 @@ const LeadSubmissionSchema = new Schema<ILeadSubmission>(
       type: Schema.Types.ObjectId,
       ref: 'User',
       required: true,
+      index: true,
+    },
+    clientId: {
+      type: Schema.Types.ObjectId,
+      ref: 'ClientRecord',
       index: true,
     },
     category: {

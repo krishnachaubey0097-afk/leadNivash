@@ -21,7 +21,7 @@ import { TopLoadingBar } from '../../components/ui/LoadingBar';
 import { formatRupees } from '../../lib/money';
 import { fetchPropertyById, type PropertyItem } from '../../lib/api/properties';
 import { apiClient } from '../../lib/api/client';
-import { SEO } from '../../components/SEO';
+import { SEO } from '../../components/common/SEO';
 import clsx from 'clsx';
 
 export const PublicFlyerPage: React.FC = () => {

@@ -32,7 +32,9 @@ export class RegexFallbackProvider implements ILLMProvider {
       { name: 'Sector 25', regex: /\bsector\s*25\b|सेक्टर\s*25|सेक्टर\s*२५/i },
       { name: 'Sector 24', regex: /\bsector\s*24\b|सेक्टर\s*24|सेक्टर\s*२४/i },
       { name: 'Sector 6', regex: /\bsector\s*6\b|सेक्टर\s*6|सेक्टर\s*६/i },
+      { name: 'Ansal City', regex: /\bansal\s*city\b/i },
       { name: 'Ansals', regex: /\bansal(?:s)?(?:\s*city)?\b|अंसल|सुशांत\s*सिटी/i },
+      { name: 'Eldeco Estate', regex: /\beldeco\s*estate\b/i },
       { name: 'Eldeco', regex: /\beldeco(?:\s*estate)?\b|एल्डेको/i },
       { name: 'TDI City', regex: /\btdi(?:\s*city)?\b|टीडीआई/i },
       { name: 'Chandni Bagh', regex: /\bchandni\s*bagh\b|चांदनी\s*बाग/i },
@@ -60,7 +62,7 @@ export class RegexFallbackProvider implements ILLMProvider {
       propertyType = 'Floor';
     } else if (/\bflat\b|\bapartment\b|\b2bhk\b|\b3bhk\b|\b4bhk\b|फ्लैट|अपार्टमेंट/i.test(rawText)) {
       propertyType = 'Flat';
-    } else if (/\bshop\b|\bshowroom\b|\bbooth\b|\bcommercial\b|दुकान|शोरूम|बूथ|कमर्शियल/i.test(rawText)) {
+    } else if (/\bshop\b|\bshowroom\b|\bbooth\b|\bcommercial\b|\bwarehouse\b|\bgodown\b|दुकान|शोरूम|बूथ|कमर्शियल|गोदाम/i.test(rawText)) {
       propertyType = 'Shop';
     } else if (/प्लॉट|प्लाट|जमीन|\bplot\b/i.test(rawText)) {
       propertyType = 'Plot';

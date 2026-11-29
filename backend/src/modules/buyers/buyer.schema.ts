@@ -78,6 +78,14 @@ export const updateBuyerSchema = {
     .strict(),
 };
 
+export const exportBuyersQuerySchema = {
+  query: z.object({
+    status: z.enum(['active', 'paused', 'closed']).optional(),
+    urgency: z.enum(['hot', 'warm', 'cold']).optional(),
+    search: z.string().max(100).optional(),
+  }),
+};
+
 export const listBuyersQuerySchema = {
   query: z.object({
     page: z.string().default('1').transform((v) => Math.max(1, parseInt(v, 10) || 1)),

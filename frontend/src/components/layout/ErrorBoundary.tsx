@@ -1,8 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { AlertCircle, MessageCircle, RefreshCw } from 'lucide-react';
+import { AlertCircle, Mail, RefreshCw } from 'lucide-react';
 import { Button } from '../ui/Button';
-import { openWhatsApp } from '../../lib/whatsapp';
-import { env } from '../../lib/env';
+import { BRAND_CONTACT, BRAND_NAME } from '../../config/constants';
 
 interface Props {
   children: ReactNode;
@@ -34,8 +33,9 @@ export class ErrorBoundary extends Component<Props, State> {
 
   private handleReportIssue = () => {
     const errorDetails = this.state.error?.message || 'Unknown error';
-    const text = `Hello LeadNivash Support, I encountered an issue on the app: "${errorDetails}".`;
-    openWhatsApp(env.VITE_FOUNDER_WHATSAPP, text);
+    const subject = encodeURIComponent(`${BRAND_NAME} Issue Report`);
+    const body = encodeURIComponent(`Hello ${BRAND_NAME} Support,\n\nI encountered an issue on the app: "${errorDetails}".`);
+    window.location.href = `mailto:${BRAND_CONTACT.email}?subject=${subject}&body=${body}`;
   };
 
   public render() {
@@ -69,8 +69,8 @@ export class ErrorBoundary extends Component<Props, State> {
                 <span>Reload Page</span>
               </Button>
               <Button onClick={this.handleReportIssue} variant="secondary" pill className="flex-1 text-xs">
-                <MessageCircle className="w-3.5 h-3.5 mr-1.5 text-brand-600" />
-                <span>Contact Support</span>
+                <Mail className="w-3.5 h-3.5 mr-1.5 text-brand-600" />
+                <span>Email Support</span>
               </Button>
             </div>
           </div>

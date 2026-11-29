@@ -100,6 +100,92 @@
       "name": "01 - Authentication & Sessions",
       "item": [
         {
+          "name": "Get Auth Providers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/providers"
+            },
+            "description": "Returns active Google OAuth & Email OTP provider capability flags."
+          }
+        },
+        {
+          "name": "Google OAuth Sign-In / Sign-Up",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accessToken\": \"GOOGLE_OAUTH_ACCESS_TOKEN\",\n  \"phone\": \"+919876543210\",\n  \"agencyName\": \"Sharma Realty\",\n  \"city\": \"Panipat\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/google"
+            },
+            "description": "Verifies Google token against Google APIs, links/creates user in MongoDB, and issues session tokens."
+          }
+        },
+        {
+          "name": "Send Email OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"broker@leadnivesh.com\",\n  \"purpose\": \"login\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/send-otp"
+            },
+            "description": "Generates 6-digit OTP stored hashed in MongoDB (10m TTL) and dispatches email."
+          }
+        },
+        {
+          "name": "Verify Email OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"broker@leadnivesh.com\",\n  \"otp\": \"123456\",\n  \"purpose\": \"login\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/verify-otp"
+            },
+            "description": "Verifies OTP against MongoDB and returns JWT access token + HttpOnly refresh cookie."
+          }
+        },
+        {
           "name": "Login (Auto-saves accessToken)",
           "event": [
             {
@@ -376,6 +462,22 @@
           }
         },
         {
+          "name": "Export All Matching Properties",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/properties/export"
+            },
+            "description": "Returns all non-deleted properties (up to 5,000 rows, omitting private owner vault contact info) for Excel/PDF download."
+          }
+        },
+        {
           "name": "Get Property by ID",
           "request": {
             "method": "GET",
@@ -599,6 +701,22 @@
             "url": {
               "raw": "{{baseUrl}}/api/v1/buyers?status=active&urgency=hot&page=1&limit=10"
             }
+          }
+        },
+        {
+          "name": "Export All Matching Buyers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/buyers/export"
+            },
+            "description": "Returns all non-deleted buyer requirements (up to 5,000 rows) for Excel/PDF download."
           }
         },
         {
@@ -844,7 +962,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"amountPaise\": 5000000,\n  \"note\": \"Token advance commission received via NEFT\",\n  \"receivedAt\": \"2026-11-22T10:11:11.014Z\"\n}",
+              "raw": "{\n  \"amountPaise\": 5000000,\n  \"note\": \"Token advance commission received via NEFT\",\n  \"receivedAt\": \"2026-11-29T14:33:37.735Z\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1190,6 +1308,54 @@
           }
         },
         {
+          "name": "Get Public Lead Form Broker Profile",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/lead-form/{{brokerId}}"
+            }
+          }
+        },
+        {
+          "name": "Submit Shared Lead Form (Buyer / Seller)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"category\": \"buyer\",\n  \"name\": \"Karan Malhotra\",\n  \"phone\": \"+919812770011\",\n  \"email\": \"karan@example.com\",\n  \"purpose\": \"Sale\",\n  \"budgetPaise\": 1200000000,\n  \"isApproxBudget\": true,\n  \"types\": [\n    \"Floor\",\n    \"Flat\"\n  ],\n  \"localities\": [\n    \"Model Town\",\n    \"Sector 18\"\n  ],\n  \"city\": \"Panipat\",\n  \"urgency\": \"hot\",\n  \"notes\": \"Need 3 BHK park facing builder floor.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/public/lead-form/{{brokerId}}"
+            }
+          }
+        },
+        {
+          "name": "List Broker Lead Form Submissions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/lead-form/submissions"
+            }
+          }
+        },
+        {
           "name": "Revoke Share Link",
           "request": {
             "method": "DELETE",
@@ -1359,6 +1525,157 @@
             ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/admin/contacts"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 - Cashfree Payments & AutoPay",
+      "item": [
+        {
+          "name": "Get Payment Gateway Config",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payments/config"
+            }
+          }
+        },
+        {
+          "name": "Create Cashfree Checkout Session (AutoPay / Order)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planCode\": \"monthly_399\",\n  \"mode\": \"autopay\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payments/cashfree/checkout"
+            }
+          }
+        },
+        {
+          "name": "Verify Cashfree Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"subscriptionId\": \"sub_example_123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payments/cashfree/verify"
+            }
+          }
+        },
+        {
+          "name": "Get Broker Billing History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/payments/history"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 - Client Directory & Archive Recovery",
+      "item": [
+        {
+          "name": "List Unified Client Directory",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/clients?page=1&limit=25"
+            }
+          }
+        },
+        {
+          "name": "Get Client Profile & Decrypted Backup",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/clients/{{clientId}}"
+            }
+          }
+        },
+        {
+          "name": "Get Client Archive Snapshot History",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/clients/{{clientId}}/history"
+            }
+          }
+        },
+        {
+          "name": "Restore Latest Client Snapshot",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{accessToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/clients/{{clientId}}/restore-snapshot"
             }
           }
         }

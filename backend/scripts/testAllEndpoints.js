@@ -133,6 +133,7 @@ async function runTests() {
   }
 
   await req('List Properties', 'GET', '/api/v1/properties?city=Panipat&status=available&limit=5', null, brokerToken);
+  await req('Export Properties', 'GET', '/api/v1/properties/export', null, brokerToken);
   
   if (testPropertyId) {
     await req('Get Property by ID', 'GET', `/api/v1/properties/${testPropertyId}`, null, brokerToken);
@@ -181,6 +182,7 @@ async function runTests() {
   }
 
   await req('List Buyers', 'GET', '/api/v1/buyers?status=active&urgency=hot&limit=5', null, brokerToken);
+  await req('Export Buyers', 'GET', '/api/v1/buyers/export', null, brokerToken);
   if (testBuyerId) {
     await req('Get Buyer by ID', 'GET', `/api/v1/buyers/${testBuyerId}`, null, brokerToken);
     await req('Update Buyer', 'PATCH', `/api/v1/buyers/${testBuyerId}`, {
@@ -364,6 +366,15 @@ async function runTests() {
   console.log('\n--- Category 14: Cashfree Payments & AutoPay ---');
   await req('Get Cashfree Config', 'GET', '/api/v1/payments/config');
   await req('List Payment History', 'GET', '/api/v1/payments/history', null, brokerToken);
+
+  // --- 15. Structured Client Directory & Archive Recovery ---
+  console.log('\n--- Category 15: Client Directory & Archive Recovery ---');
+  const clientsRes = await req('List Unified Client Directory', 'GET', '/api/v1/clients?page=1&limit=25', null, brokerToken);
+  const firstClientId = clientsRes.data?.data?.items?.[0]?._id;
+  if (firstClientId) {
+    await req('Get Client Profile & Vault Backup', 'GET', `/api/v1/clients/${firstClientId}`, null, brokerToken);
+    await req('Get Client Archive History', 'GET', `/api/v1/clients/${firstClientId}/history`, null, brokerToken);
+  }
 
   console.log('\n====================================================');
   const total = results.length;

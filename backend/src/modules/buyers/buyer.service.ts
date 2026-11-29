@@ -3,6 +3,7 @@ import { assertOwnership } from '../../utils/ownershipCheck.js';
 import { ActivityLog } from '../activity/activityLog.model.js';
 import { escapeSearchRegex } from '../properties/property.service.js';
 import { normalizePhoneE164 } from '../../utils/phone.js';
+import { ClientService } from '../clients/client.service.js';
 
 export class BuyerService {
   static async create(userId: string, data: any): Promise<{ buyer: IBuyer; duplicateWarning?: string }> {
@@ -39,6 +40,7 @@ export class BuyerService {
     });
 
     await buyer.save();
+    await ClientService.syncFromBuyer(userId, buyer, 'created');
 
     await ActivityLog.create({
       userId,
@@ -51,14 +53,10 @@ export class BuyerService {
     return { buyer, duplicateWarning };
   }
 
-  static async list(
+  private static buildListFilter(
     userId: string,
-    query: { page?: number; limit?: number; status?: string; urgency?: string; search?: string }
-  ) {
-    const page = query.page || 1;
-    const limit = Math.min(50, query.limit || 20);
-    const skip = (page - 1) * limit;
-
+    query: { status?: string; urgency?: string; search?: string }
+  ): Record<string, unknown> {
     const filter: Record<string, unknown> = {
       userId,
       isDeleted: false,
@@ -76,6 +74,18 @@ export class BuyerService {
       ];
     }
 
+    return filter;
+  }
+
+  static async list(
+    userId: string,
+    query: { page?: number; limit?: number; status?: string; urgency?: string; search?: string }
+  ) {
+    const page = query.page || 1;
+    const limit = Math.min(50, query.limit || 20);
+    const skip = (page - 1) * limit;
+    const filter = this.buildListFilter(userId, query);
+
     const [items, total] = await Promise.all([
       Buyer.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
       Buyer.countDocuments(filter),
@@ -90,6 +100,17 @@ export class BuyerService {
         totalPages: Math.ceil(total / limit),
       },
     };
+  }
+
+  /**
+   * Returns all matching active buyers for Excel/PDF export (capped at 5,000 rows).
+   */
+  static async exportAll(
+    userId: string,
+    query: { status?: string; urgency?: string; search?: string }
+  ) {
+    const filter = this.buildListFilter(userId, query);
+    return Buyer.find(filter).sort({ createdAt: -1 }).limit(5000).lean();
   }
 
   static async getById(userId: string, id: string): Promise<IBuyer> {
@@ -113,6 +134,7 @@ export class BuyerService {
     if (data.notes !== undefined) buyer.notes = data.notes?.trim();
 
     await buyer.save();
+    await ClientService.syncFromBuyer(userId, buyer, 'updated');
 
     await ActivityLog.create({
       userId,
@@ -129,6 +151,7 @@ export class BuyerService {
     buyer.isDeleted = true;
     buyer.deletedAt = new Date();
     await buyer.save();
+    await ClientService.archiveEntityDeletion(userId, 'buyer', buyer, false);
   }
 }
 

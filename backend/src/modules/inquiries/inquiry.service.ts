@@ -7,6 +7,7 @@ import { NotificationService } from '../notifications/notification.service.js';
 import { normalizePhoneE164 } from '../../utils/phone.js';
 import type { CreateInquiryDto } from './inquiry.schema.js';
 import { logger } from '../../services/logger.service.js';
+import { ClientService } from '../clients/client.service.js';
 
 export class InquiryService {
   /**
@@ -49,6 +50,16 @@ export class InquiryService {
       ipHash,
       status: 'new',
     });
+
+    const syncedClientId = await ClientService.syncFromInquiry(
+      property.userId.toString(),
+      property,
+      inquiry
+    );
+    if (syncedClientId) {
+      inquiry.clientId = syncedClientId;
+      await inquiry.save();
+    }
 
     // 6. Log Activity & Send Notification for broker
     try {

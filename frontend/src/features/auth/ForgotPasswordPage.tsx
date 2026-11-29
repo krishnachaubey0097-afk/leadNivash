@@ -5,7 +5,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Mail, CheckCircle2, ArrowLeft, AlertCircle, ShieldCheck } from 'lucide-react';
 import { ApiError } from '../../lib/api/errors';
-import { SEO } from '../../components/SEO';
+import { SEO } from '../../components/common/SEO';
 import { BrandLogoBox } from '../../components/ui/BrandLogo';
 
 export const ForgotPasswordPage: React.FC = () => {

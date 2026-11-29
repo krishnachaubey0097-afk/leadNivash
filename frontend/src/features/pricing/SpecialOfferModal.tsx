@@ -10,6 +10,7 @@ import {
   type CashfreeBillingMode,
   type CashfreePlanCode,
 } from '../../lib/cashfree';
+import { buildPaymentRedirectPath, saveCheckoutIntent } from '../../lib/checkoutIntent';
 import clsx from 'clsx';
 
 interface SpecialOfferModalProps {
@@ -17,6 +18,7 @@ interface SpecialOfferModalProps {
   onClose: () => void;
   onClaim?: () => void;
   planCode?: CashfreePlanCode;
+  initialMode?: CashfreeBillingMode;
   onPay?: (data: { plan: string; amount: number; currency: string }) => void;
 }
 
@@ -79,6 +81,7 @@ export const SpecialOfferModal: React.FC<SpecialOfferModalProps> = ({
   onClose,
   onClaim,
   planCode = 'yearly_trial_3299',
+  initialMode = 'autopay',
   onPay,
 }) => {
   const { user, isAuthenticated } = useAuth();
@@ -86,12 +89,13 @@ export const SpecialOfferModal: React.FC<SpecialOfferModalProps> = ({
   const navigate = useNavigate();
 
   const [selectedPlan, setSelectedPlan] = useState<CashfreePlanCode>(planCode);
-  const [billingMode, setBillingMode] = useState<CashfreeBillingMode>('autopay');
+  const [billingMode, setBillingMode] = useState<CashfreeBillingMode>(initialMode);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     setSelectedPlan(planCode);
-  }, [planCode, isOpen]);
+    setBillingMode(initialMode);
+  }, [planCode, initialMode, isOpen]);
 
   // Lock body scroll cleanly while modal is open
   useEffect(() => {
@@ -126,9 +130,10 @@ export const SpecialOfferModal: React.FC<SpecialOfferModalProps> = ({
 
   const handleProceedToUpgrade = async () => {
     if (!isAuthenticated || !user) {
+      saveCheckoutIntent(selectedPlan, billingMode);
       onClose();
       toast('Please sign in or create your free account first to pay for a plan.', 'info');
-      navigate(`/login?redirect=${encodeURIComponent(`/app/settings?section=subscription&pay=${selectedPlan}&mode=${billingMode}`)}`);
+      navigate(`/login?redirect=${encodeURIComponent(buildPaymentRedirectPath(selectedPlan, billingMode))}`);
       return;
     }
 

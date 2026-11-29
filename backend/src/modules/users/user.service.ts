@@ -1,9 +1,12 @@
 import crypto from 'node:crypto';
+import mongoose from 'mongoose';
 import { User, type IUser } from './user.model.js';
 import { Property } from '../properties/property.model.js';
 import { Buyer } from '../buyers/buyer.model.js';
 import { Deal } from '../deals/deal.model.js';
 import { ShareLink } from '../shares/shareLink.model.js';
+import { ClientRecord } from '../clients/client.model.js';
+import { ClientArchive } from '../clients/clientArchive.model.js';
 import { MediaService } from '../../services/media.service.js';
 import { getPlanLimits, isPlanExpired } from '../../config/plans.js';
 
@@ -99,10 +102,13 @@ export class UserService {
       throw err;
     }
 
-    const [properties, buyers, deals] = await Promise.all([
+    const [properties, buyers, deals, clients] = await Promise.all([
       Property.find({ userId, isDeleted: false }).lean(),
       Buyer.find({ userId, isDeleted: false }).lean(),
       Deal.find({ userId, isDeleted: false }).lean(),
+      mongoose.connection.readyState === 1
+        ? ClientRecord.find({ userId }).lean()
+        : Promise.resolve([]),
     ]);
 
     // Data export bundle conforming to DPDP / GDPR requirements
@@ -129,6 +135,7 @@ export class UserService {
       properties,
       buyers,
       deals,
+      clients,
       exportedAt: new Date().toISOString(),
     };
   }
@@ -228,6 +235,12 @@ export class UserService {
           },
         }
       ),
+      ...(mongoose.connection.readyState === 1
+        ? [
+            ClientRecord.deleteMany({ userId }),
+            ClientArchive.deleteMany({ userId }),
+          ]
+        : []),
     ]);
 
     return { message: 'Account and associated resources deleted successfully' };

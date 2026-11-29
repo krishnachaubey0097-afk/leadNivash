@@ -3,6 +3,7 @@ import mongoose, { Schema, type Document, type Types } from 'mongoose';
 export interface IInquiry extends Document {
   propertyId: Types.ObjectId;
   shareLinkId?: Types.ObjectId;
+  clientId?: Types.ObjectId;
   name: string;
   phoneE164: string;
   message?: string;
@@ -23,6 +24,11 @@ const InquirySchema = new Schema<IInquiry>(
     shareLinkId: {
       type: Schema.Types.ObjectId,
       ref: 'ShareLink',
+      index: true,
+    },
+    clientId: {
+      type: Schema.Types.ObjectId,
+      ref: 'ClientRecord',
       index: true,
     },
     name: {

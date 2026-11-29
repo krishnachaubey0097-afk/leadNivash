@@ -224,7 +224,6 @@ async function run() {
           };
 
           // 1. Spelling check: anything matching leadnivesh or leadnivash that isn't exact "LeadNivash"
-          const skipDomains = /leadniv[ae]sh\.(com|onrender\.com)|@leadniv[ae]sh\.com|why-leadnivash|leadnivesh@okhdfcbank/i;
           const checkSpelling = (str, source) => {
             if (!str) return;
             // Remove domain/email substrings before checking

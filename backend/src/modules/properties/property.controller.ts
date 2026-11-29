@@ -39,6 +39,21 @@ export class PropertyController {
     }
   }
 
+  static async exportList(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const userId = req.user!._id;
+      const items = await PropertyService.exportAll(userId, req.query as any);
+
+      res.status(200).json({
+        success: true,
+        data: items,
+        total: items.length,
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
   static async getById(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const userId = req.user!._id;

@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { env } from '../../config/env.js';
+import { getSafeReturnOrigin } from '../../config/cors.js';
 import { getPlanLimits } from '../../config/plans.js';
 import { User } from '../users/user.model.js';
 import { PaymentRecord, type PaymentFlowMode, type PaymentRecordStatus, type PlanCode } from './paymentRecord.model.js';
@@ -58,34 +59,10 @@ function sanitizePhone10(rawPhone?: string): string {
   if (digits.length >= 10) {
     return digits.slice(-10);
   }
-  return '9876543210';
-}
-
-function getSafeReturnOrigin(requestedOrigin?: string): string {
-  const defaultProd = 'https://lead-nivash-frontend.vercel.app';
-  const fallback =
-    env.CLIENT_URL && !env.CLIENT_URL.includes('localhost')
-      ? env.CLIENT_URL
-      : env.NODE_ENV === 'production'
-      ? defaultProd
-      : env.CLIENT_URL || 'http://localhost:5173';
-
-  if (!requestedOrigin) return fallback.replace(/\/+$/, '');
-  try {
-    const u = new URL(requestedOrigin);
-    if (
-      u.hostname.endsWith('.vercel.app') ||
-      u.hostname.includes('leadnivash') ||
-      u.hostname.includes('leadnivesh') ||
-      u.hostname === 'localhost' ||
-      u.hostname === '127.0.0.1'
-    ) {
-      return `${u.protocol}//${u.host}`;
-    }
-  } catch {
-    // Ignore invalid URL and use default
-  }
-  return fallback.replace(/\/+$/, '');
+  const err: any = new Error('Please add a valid 10-digit mobile number in Settings before initiating payment.');
+  err.statusCode = 400;
+  err.code = 'VALIDATION_ERROR';
+  throw err;
 }
 
 export class CashfreeService {
