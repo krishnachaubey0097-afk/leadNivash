@@ -62,6 +62,7 @@ export const LoginPage: React.FC = () => {
     }
   }, [isAuthenticated, isLoading, navigate, from]);
 
+  const [providersLoading, setProvidersLoading] = useState(true);
   const [providers, setProviders] = useState<AuthProvidersConfig>({
     googleEnabled: Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID),
     googleClientId: (import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim() || null,
@@ -97,7 +98,6 @@ export const LoginPage: React.FC = () => {
   const [resetErrorMsg, setResetErrorMsg] = useState<string | null>(null);
 
   // Google OAuth Modal / Phone Prompt State
-  const [providersLoading, setProvidersLoading] = useState(true);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [googleAccessToken, setGoogleAccessToken] = useState<string | null>(null);
   const [googleProfile, setGoogleProfile] = useState<{ email: string; name: string } | null>(null);
@@ -169,6 +169,8 @@ export const LoginPage: React.FC = () => {
         setDevOtpHint(String(res.devOtp));
       }
     } catch (err: any) {
+      setOtpSent(false);
+      setOtpCode('');
       if (err instanceof ApiError && (err.status === 404 || err.code === 'ACCOUNT_NOT_FOUND')) {
         setAccountNotFoundForOtp(true);
       }

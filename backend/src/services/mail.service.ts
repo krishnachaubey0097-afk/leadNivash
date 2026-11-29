@@ -203,19 +203,20 @@ class MailService {
       code === 'ESOCKET' ||
       /timeout/i.test(raw)
     ) {
-      return 'Email server connection timed out on this host (SMTP ports 465/587 blocked or unreachable). Use Brevo/Resend HTTPS API or try Password / Google Sign-In.';
+      logger.error(
+        'SMTP ports 465/587 timed out on this host. Configure BREVO_API_KEY or RESEND_API_KEY in Render Environment for HTTPS port-443 email delivery.'
+      );
+      return 'Verification email could not be delivered right now. Please sign in using Continue with Google or Password.';
     }
 
     if (code === 'EAUTH' || /invalid login|username and password not accepted|535/i.test(raw)) {
-      return 'Mail authentication rejected by provider. Check your Gmail App Password or API key, or sign in with Google / Password.';
+      logger.error('Mail server rejected credentials (EAUTH). Check App Password or API key.');
+      return 'Verification email service is temporarily unavailable. Please sign in using Continue with Google or Password.';
     }
 
-    if (/Resend API error/i.test(raw)) {
-      return 'Email provider rejected sender/API key (Resend sandbox requires verified domain for other recipients). Use Brevo/Gmail or sign in with Google / Password.';
-    }
-
-    if (/Brevo API error/i.test(raw)) {
-      return 'Brevo email API rejected request. Verify your Brevo API key & sender address, or sign in with Google / Password.';
+    if (/Resend API error|Brevo API error/i.test(raw)) {
+      logger.error(`HTTPS mail API rejected request: ${raw}`);
+      return 'Verification email service is temporarily unavailable. Please sign in using Continue with Google or Password.';
     }
 
     return 'Could not send verification email right now. Please try again or sign in with Google or Password.';
