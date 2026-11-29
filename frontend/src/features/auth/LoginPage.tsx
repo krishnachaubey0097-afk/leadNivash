@@ -659,6 +659,36 @@ export const LoginPage: React.FC = () => {
 
               {loginMode === 'email-otp' && (
                 <div className="space-y-4">
+                  {!providersLoading && !providers.emailOtpEnabled && (
+                    <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-2">
+                      <div className="flex items-start gap-2">
+                        <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                        <span>
+                          Email OTP mail delivery is not connected on the server yet. Sign in with{' '}
+                          <strong>Google</strong> or <strong>Password</strong> in the meantime.
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 pt-0.5">
+                        {googleClientId && (
+                          <button
+                            type="button"
+                            onClick={handleGoogleSignIn}
+                            className="px-3 py-1.5 rounded-full bg-white border border-amber-300 text-slate-900 font-bold text-[11px] hover:bg-amber-100/60 transition cursor-pointer"
+                          >
+                            Continue with Google
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setLoginMode('password')}
+                          className="px-3 py-1.5 rounded-full bg-emerald-700 text-white font-bold text-[11px] hover:bg-emerald-800 transition cursor-pointer"
+                        >
+                          Use Password
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
                   {!otpSent ? (
                     <form onSubmit={handleSendEmailCode} className="space-y-4">
                       <Input

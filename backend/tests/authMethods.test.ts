@@ -227,4 +227,19 @@ describe('Multi-Method Auth (Google OAuth, Email OTP & Existing Account Linking)
     expect(newDbUser!.googleId).toBe('google-uid-brandnew-222');
     expect(newDbUser!.lastLoginMethod).toBe('google');
   });
+
+  it('cleans up unsent EmailOtp record when mail dispatch fails so retry is not locked out', async () => {
+    const { mailService } = await import('../src/services/mail.service.js');
+    vi.spyOn(mailService, 'sendVerificationOtp').mockRejectedValueOnce(
+      Object.assign(new Error('Mail provider unavailable'), { statusCode: 503 })
+    );
+
+    const res = await request(app)
+      .post('/api/v1/auth/send-otp')
+      .send({ email: 'retry.otp@example.com', purpose: 'register' });
+
+    expect(res.status).toBe(503);
+    const lingering = await EmailOtp.findOne({ email: 'retry.otp@example.com', purpose: 'register' });
+    expect(lingering).toBeNull();
+  });
 });

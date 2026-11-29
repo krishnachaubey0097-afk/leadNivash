@@ -653,6 +653,36 @@ export const RegisterPage: React.FC = () => {
           {/* ======================================================== */}
           {activeTab === 'otp' && (
             <div>
+              {!providers.emailOtpEnabled && otpStep === 1 && (
+                <div className="mb-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-2">
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                    <span>
+                      Email OTP mail delivery is not connected on the server yet. Register instantly with{' '}
+                      <strong>Google</strong> or <strong>Password</strong>.
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 pt-0.5">
+                    {googleClientId && (
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('google')}
+                        className="px-3 py-1.5 rounded-full bg-white border border-amber-300 text-slate-900 font-bold text-[11px] hover:bg-amber-100/60 transition cursor-pointer"
+                      >
+                        Use Google
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('direct')}
+                      className="px-3 py-1.5 rounded-full bg-emerald-700 text-white font-bold text-[11px] hover:bg-emerald-800 transition cursor-pointer"
+                    >
+                      Use Password
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {otpStep === 1 && (
                 <form onSubmit={handleSendRegisterOtp} className="space-y-4">
                   <div className="text-center space-y-1 pb-1">

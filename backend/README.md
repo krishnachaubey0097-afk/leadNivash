@@ -38,6 +38,13 @@ JWT_EXPIRES_IN=15m
 REFRESH_TOKEN_SECRET=leadnivesh_refresh_secret_dev_key_at_least_32_characters_long
 REFRESH_TOKEN_EXPIRES_IN=7d
 CORS_ORIGINS=http://localhost:3000,http://localhost:5173
+# Email OTP & Password Reset (choose one: Resend API, Brevo API, or Gmail SMTP)
+RESEND_API_KEY=re_your_resend_api_key
+BREVO_API_KEY=xkeysib_your_brevo_api_key
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_USER=leadnivash@gmail.com
+SMTP_PASS=your_16_char_gmail_app_password
 ```
 
 ### 4. Start the Development Server

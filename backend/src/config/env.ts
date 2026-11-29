@@ -42,6 +42,8 @@ const envSchema = z.object({
   MEDIA_MAX_BYTES: z.string().default('2000000').transform(Number),
 
   // Optional Email & Alerts
+  RESEND_API_KEY: z.string().optional(),
+  BREVO_API_KEY: z.string().optional(),
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.string().optional().transform((val) => (val ? Number(val) : undefined)),
   SMTP_USER: z.string().optional(),

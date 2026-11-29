@@ -9,7 +9,7 @@ import { signAccessToken } from '../../utils/jwt.js';
 import { getPlanLimits, isPlanExpired } from '../../config/plans.js';
 import { env } from '../../config/env.js';
 import { AUTH_COOKIES, AUTH_SECURITY } from '../../config/security.js';
-import { mailService } from '../../services/mail.service.js';
+import { mailService, type MailDeliveryResult } from '../../services/mail.service.js';
 import { logger } from '../../services/logger.service.js';
 
 export const REFRESH_COOKIE_NAME = AUTH_COOKIES.refreshTokenName;
@@ -639,7 +639,7 @@ export class AuthService {
     success: boolean;
     message: string;
     accountExists: boolean;
-    deliveryMode: 'smtp' | 'dev_preview';
+    deliveryMode: MailDeliveryResult['mode'];
     devOtp?: string;
   }> {
     const cleanEmail = emailRaw.toLowerCase().trim();
@@ -712,14 +712,20 @@ export class AuthService {
       { upsert: true, new: true }
     );
 
-    const delivery = await mailService.sendVerificationOtp(cleanEmail, otp, purpose);
+    let delivery;
+    try {
+      delivery = await mailService.sendVerificationOtp(cleanEmail, otp, purpose);
+    } catch (err) {
+      // Avoid penalizing the user with a 45s cooldown if mail dispatch failed
+      await EmailOtp.deleteOne({ email: cleanEmail, purpose }).catch(() => {});
+      throw err;
+    }
 
     return {
       success: true,
-      message:
-        delivery.mode === 'smtp'
-          ? `6-digit verification code sent to ${cleanEmail}.`
-          : `Verification code generated for ${cleanEmail}.`,
+      message: delivery.delivered
+        ? `6-digit verification code sent to ${cleanEmail}.`
+        : `Verification code generated for ${cleanEmail}.`,
       accountExists: Boolean(existing),
       deliveryMode: delivery.mode,
       devOtp: env.NODE_ENV !== 'production' && !delivery.delivered ? otp : undefined,
@@ -879,8 +885,6 @@ export class AuthService {
       sessions: [],
     });
 
-    await EmailOtp.deleteOne({ _id: record._id });
-
     const authResult = await this.issueSessionForUser(
       user,
       'email_otp',
@@ -888,6 +892,7 @@ export class AuthService {
       ip,
       deviceLabel
     );
+    await EmailOtp.deleteOne({ _id: record._id });
     return { verified: true, ...authResult };
   }
 

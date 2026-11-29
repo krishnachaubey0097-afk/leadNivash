@@ -4,34 +4,159 @@ import { logger } from './logger.service.js';
 
 export interface MailDeliveryResult {
   delivered: boolean;
-  mode: 'smtp' | 'dev_preview';
+  mode: 'resend' | 'brevo' | 'smtp' | 'dev_preview';
+}
+
+interface MailMessagePayload {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
 }
 
 class MailService {
   private transporter: Transporter | null = null;
 
   constructor() {
-    if (env.SMTP_USER && env.SMTP_PASS) {
-      const host = env.SMTP_HOST?.trim() || 'smtp.gmail.com';
+    const smtpUser = env.SMTP_USER?.trim();
+    const rawPass = env.SMTP_PASS?.trim();
+    const host = env.SMTP_HOST?.trim() || 'smtp.gmail.com';
+    // Strip accidental spaces in 16-character Gmail App Passwords (e.g. "abcd efgh ijkl mnop")
+    const pass = rawPass && host.includes('gmail') ? rawPass.replace(/\s+/g, '') : rawPass;
+
+    if (smtpUser && pass) {
       const port = Number(env.SMTP_PORT) || 465;
       this.transporter = nodemailer.createTransport({
         host,
         port,
         secure: port === 465,
+        connectionTimeout: 8000,
+        greetingTimeout: 8000,
+        socketTimeout: 10000,
         auth: {
-          user: env.SMTP_USER,
-          pass: env.SMTP_PASS,
+          user: smtpUser,
+          pass,
         },
       });
     }
   }
 
+  private getResendKey(): string {
+    return env.RESEND_API_KEY?.trim() || '';
+  }
+
+  private getBrevoKey(): string {
+    return env.BREVO_API_KEY?.trim() || '';
+  }
+
+  private hasHttpMailApi(): boolean {
+    return Boolean(this.getResendKey() || this.getBrevoKey());
+  }
+
   isSmtpConfigured(): boolean {
-    return Boolean(this.transporter);
+    return Boolean(this.hasHttpMailApi() || this.transporter);
   }
 
   private getFromAddress(): string {
-    return env.EMAIL_FROM || env.SMTP_FROM || (env.SMTP_USER ? `LeadNivash <${env.SMTP_USER}>` : 'LeadNivash <leadnivash@gmail.com>');
+    return (
+      env.EMAIL_FROM?.trim() ||
+      env.SMTP_FROM?.trim() ||
+      (env.SMTP_USER?.trim() ? `LeadNivash <${env.SMTP_USER.trim()}>` : 'LeadNivash <leadnivash@gmail.com>')
+    );
+  }
+
+  private extractEmailAndName(rawFrom: string): { email: string; name: string } {
+    const match = rawFrom.match(/^(.*?)<([^>]+)>$/);
+    if (match) {
+      return {
+        name: (match[1] ?? '').replace(/["']/g, '').trim() || 'LeadNivash',
+        email: (match[2] ?? '').trim(),
+      };
+    }
+    return { name: 'LeadNivash', email: rawFrom.trim() || 'leadnivash@gmail.com' };
+  }
+
+  private async sendViaResend(msg: MailMessagePayload): Promise<void> {
+    const apiKey = this.getResendKey();
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: this.getFromAddress(),
+        to: [msg.to],
+        subject: msg.subject,
+        text: msg.text,
+        html: msg.html,
+      }),
+      signal: AbortSignal.timeout(9000),
+    });
+
+    if (!res.ok) {
+      const bodyText = await res.text().catch(() => '');
+      throw new Error(`Resend API error ${res.status}: ${bodyText.slice(0, 200)}`);
+    }
+  }
+
+  private async sendViaBrevo(msg: MailMessagePayload): Promise<void> {
+    const apiKey = this.getBrevoKey();
+    const sender = this.extractEmailAndName(this.getFromAddress());
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': apiKey,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        sender,
+        to: [{ email: msg.to }],
+        subject: msg.subject,
+        textContent: msg.text,
+        htmlContent: msg.html,
+      }),
+      signal: AbortSignal.timeout(9000),
+    });
+
+    if (!res.ok) {
+      const bodyText = await res.text().catch(() => '');
+      throw new Error(`Brevo API error ${res.status}: ${bodyText.slice(0, 200)}`);
+    }
+  }
+
+  /**
+   * Dispatches transactional email using configured provider priority:
+   * 1) Resend HTTPS API, 2) Brevo HTTPS API, 3) Nodemailer SMTP.
+   */
+  private async dispatchEmail(msg: MailMessagePayload): Promise<MailDeliveryResult> {
+    if (env.NODE_ENV === 'test') {
+      return { delivered: false, mode: 'dev_preview' };
+    }
+
+    if (this.getResendKey()) {
+      await this.sendViaResend(msg);
+      return { delivered: true, mode: 'resend' };
+    }
+
+    if (this.getBrevoKey()) {
+      await this.sendViaBrevo(msg);
+      return { delivered: true, mode: 'brevo' };
+    }
+
+    if (this.transporter) {
+      await this.transporter.sendMail({
+        from: this.getFromAddress(),
+        to: msg.to,
+        subject: msg.subject,
+        text: msg.text,
+        html: msg.html,
+      });
+      return { delivered: true, mode: 'smtp' };
+    }
+
+    return { delivered: false, mode: 'dev_preview' };
   }
 
   async sendPasswordResetEmail(to: string, resetToken: string): Promise<void> {
@@ -39,7 +164,7 @@ class MailService {
       env.CLIENT_URL && !env.CLIENT_URL.includes('localhost')
         ? env.CLIENT_URL
         : env.NODE_ENV === 'production'
-        ? 'https://lead-nivash-frontend.vercel.app'
+        ? 'https://lead-nivash.vercel.app'
         : env.CLIENT_URL || 'http://localhost:5173';
     const resetUrl = `${baseUrl.replace(/\/+$/, '')}/reset-password?token=${resetToken}`;
     const subject = 'LeadNivash Password Reset Request';
@@ -63,21 +188,15 @@ class MailService {
       </div>
     `;
 
-    if (this.transporter && (env.NODE_ENV === 'production' || env.NODE_ENV === 'development')) {
-      try {
-        await this.transporter.sendMail({
-          from: this.getFromAddress(),
-          to,
-          subject,
-          text,
-          html,
-        });
-        logger.info('Password reset email sent to recipient');
-      } catch (err: any) {
-        logger.error(`Failed to send password reset email: ${err.message}`);
+    try {
+      const result = await this.dispatchEmail({ to, subject, text, html });
+      if (result.delivered) {
+        logger.info(`Password reset email sent via ${result.mode}`);
+      } else {
+        logger.info(`[MailService:Dev] Password reset requested. Reset URL: ${resetUrl}`);
       }
-    } else {
-      logger.info(`[MailService:Dev] Password reset requested for email. Reset URL: ${resetUrl}`);
+    } catch (err: any) {
+      logger.error(`Failed to send password reset email: ${err.message}`);
     }
   }
 
@@ -112,22 +231,16 @@ class MailService {
       </div>
     `;
 
-    if (this.transporter && env.NODE_ENV !== 'test') {
+    if (this.isSmtpConfigured() && env.NODE_ENV !== 'test') {
       try {
-        await this.transporter.sendMail({
-          from: this.getFromAddress(),
-          to,
-          subject,
-          text,
-          html,
-        });
-        logger.info('Verification OTP email sent via SMTP');
-        return { delivered: true, mode: 'smtp' };
+        const result = await this.dispatchEmail({ to, subject, text, html });
+        logger.info(`Verification OTP email sent via ${result.mode}`);
+        return result;
       } catch (err: any) {
         logger.error(`Failed to send verification OTP email: ${err.message}`);
         if (env.NODE_ENV === 'production') {
           const mailErr: any = new Error(
-            'Could not deliver OTP email right now. Please verify email address or SMTP configuration.'
+            'Could not send verification email right now. Please try again or sign in with Google or Password.'
           );
           mailErr.statusCode = 503;
           mailErr.code = 'MAIL_DELIVERY_FAILED';
@@ -137,8 +250,9 @@ class MailService {
     }
 
     if (env.NODE_ENV === 'production') {
+      logger.error('Email OTP requested in production without RESEND_API_KEY, BREVO_API_KEY, or SMTP_USER/SMTP_PASS configured.');
       const cfgErr: any = new Error(
-        'Email OTP delivery is not configured on the server yet. Please configure SMTP_USER and SMTP_PASS.'
+        'Email OTP verification is temporarily unavailable. Please sign in with Google or Password.'
       );
       cfgErr.statusCode = 503;
       cfgErr.code = 'EMAIL_NOT_CONFIGURED';
