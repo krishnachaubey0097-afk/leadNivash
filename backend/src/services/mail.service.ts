@@ -243,6 +243,20 @@ class MailService {
   private async sendViaWebhook(msg: MailMessagePayload): Promise<void> {
     const url = this.getWebhookUrl();
     const secret = this.getWebhookSecret();
+
+    let parsedUrl: URL;
+    try {
+      parsedUrl = new URL(url);
+    } catch {
+      throw new Error('Mail webhook URL is invalid. Paste the deployed Google Apps Script /exec URL.');
+    }
+
+    if (parsedUrl.pathname.endsWith('/edit')) {
+      throw new Error(
+        'Mail webhook URL points to Apps Script /edit page instead of the deployed Web App /exec URL.'
+      );
+    }
+
     const res = await fetch(url, {
       method: 'POST',
       headers: {
@@ -255,22 +269,44 @@ class MailService {
         text: msg.text,
         html: msg.html,
       }),
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(15000),
     });
 
+    if (res.url && res.url.includes('accounts.google.com')) {
+      throw new Error(
+        'Mail webhook redirected to Google Sign-In. In Apps Script Deploy settings, set "Who has access" to "Anyone".'
+      );
+    }
+
+    const bodyText = await res.text().catch(() => '');
+
     if (!res.ok) {
-      const bodyText = await res.text().catch(() => '');
       throw new Error(`Mail webhook error ${res.status}: ${bodyText.slice(0, 200)}`);
     }
 
-    const payload = (await res.json().catch(() => null)) as any;
+    const trimmed = bodyText.trim();
+    if (trimmed.startsWith('<')) {
+      throw new Error(
+        'Mail webhook returned HTML instead of JSON. Ensure Apps Script is deployed as Web App (Anyone) using the /exec URL.'
+      );
+    }
+
+    let payload: any = null;
+    if (trimmed) {
+      try {
+        payload = JSON.parse(trimmed);
+      } catch {
+        payload = null;
+      }
+    }
+
     if (payload && payload.ok === false) {
       throw new Error(`Mail webhook rejected: ${payload.error || 'unknown error'}`);
     }
   }
 
   /**
-   * Dispatches transactional email using configured provider priority:
+   * Dispatches transactional email with automatic failover across configured providers:
    * 1) Resend HTTPS API, 2) Google Apps Script HTTPS Webhook, 3) Brevo HTTPS API, 4) Nodemailer SMTP.
    */
   private async dispatchEmail(msg: MailMessagePayload): Promise<MailDeliveryResult> {
@@ -278,27 +314,40 @@ class MailService {
       return { delivered: false, mode: 'dev_preview' };
     }
 
-    if (this.getResendKey()) {
-      await this.sendViaResend(msg);
-      return { delivered: true, mode: 'resend' };
+    const attempts: Array<{
+      mode: Exclude<MailDeliveryResult['mode'], 'dev_preview'>;
+      enabled: boolean;
+      send: () => Promise<void>;
+    }> = [
+      { mode: 'resend', enabled: Boolean(this.getResendKey()), send: () => this.sendViaResend(msg) },
+      { mode: 'webhook', enabled: Boolean(this.getWebhookUrl()), send: () => this.sendViaWebhook(msg) },
+      { mode: 'brevo', enabled: Boolean(this.getBrevoKey()), send: () => this.sendViaBrevo(msg) },
+      { mode: 'smtp', enabled: Boolean(this.transporter), send: () => this.sendViaSmtpWithFallback(msg) },
+    ];
+
+    const enabledAttempts = attempts.filter((a) => a.enabled);
+    if (enabledAttempts.length === 0) {
+      return { delivered: false, mode: 'dev_preview' };
     }
 
-    if (this.getWebhookUrl()) {
-      await this.sendViaWebhook(msg);
-      return { delivered: true, mode: 'webhook' };
+    let lastErr: any = null;
+    for (let i = 0; i < enabledAttempts.length; i++) {
+      const candidate = enabledAttempts[i]!;
+      try {
+        await candidate.send();
+        return { delivered: true, mode: candidate.mode };
+      } catch (err: any) {
+        lastErr = err;
+        const hasFallback = i < enabledAttempts.length - 1;
+        if (hasFallback) {
+          logger.warn(
+            `Mail provider "${candidate.mode}" failed (${err?.message || 'error'}); falling back to next configured provider.`
+          );
+        }
+      }
     }
 
-    if (this.getBrevoKey()) {
-      await this.sendViaBrevo(msg);
-      return { delivered: true, mode: 'brevo' };
-    }
-
-    if (this.transporter) {
-      await this.sendViaSmtpWithFallback(msg);
-      return { delivered: true, mode: 'smtp' };
-    }
-
-    return { delivered: false, mode: 'dev_preview' };
+    throw lastErr;
   }
 
   async sendPasswordResetEmail(to: string, resetToken: string): Promise<void> {
