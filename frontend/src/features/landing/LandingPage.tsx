@@ -90,13 +90,12 @@ export const LandingPage: React.FC = () => {
   const isMuted = true;
   const youtubeVideoId = 'dQw4w9WgXcQ';
 
-  // Automatic 5-second start timer for embedded demo video (muted for browser autoplay policies)
+  // Non-blocking backend warm-up ping on idle so Login/Pricing feels instant on free-tier cold starts
   useEffect(() => {
-    const autoplayTimer = setTimeout(() => {
-      setIsPlaying(true);
-    }, 5000);
-
-    return () => clearTimeout(autoplayTimer);
+    const warmTimer = setTimeout(() => {
+      fetch('/health', { method: 'GET', keepalive: true }).catch(() => undefined);
+    }, 1000);
+    return () => clearTimeout(warmTimer);
   }, []);
 
   // Section 3: How It Works Connected Workflow State
@@ -561,26 +560,9 @@ export const LandingPage: React.FC = () => {
         {/* SECTION 1 — HERO (Cashfree-Inspired Cream + Lime Soft)    */}
         {/* ========================================================= */}
         <section className="relative overflow-hidden bg-gradient-to-b from-cream via-cream to-lime-soft/70 text-ink-900 pt-16 sm:pt-24 pb-20 px-4 sm:px-6 w-full border-b border-line">
-          {/* Dynamic Video Background (bg1.mp4) with Crisp Gradient Wash */}
+          {/* Crisp Lightweight Ambient Cream Wash + Soft Lime Radial Glow (zero heavy hero video payload) */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden select-none">
-            <video
-              autoPlay
-              loop
-              muted
-              playsInline
-              poster="/hero-bg.jpg"
-              className="w-full h-full object-cover object-center opacity-15 animate-hero-bg scale-100 filter brightness-105 contrast-95"
-            >
-              <source src="/bg1.mp4" type="video/mp4" />
-              <img
-                src="/hero-bg.jpg"
-                alt="Indian Urban Real Estate Architecture"
-                className="w-full h-full object-cover object-center"
-              />
-            </video>
-
-            {/* Subtle Cream Wash + Soft Lime Ambient Radial Shape */}
-            <div className="absolute inset-0 bg-gradient-to-b from-cream/85 via-cream/75 to-lime-soft/85" />
+            <div className="absolute inset-0 bg-gradient-to-b from-cream via-cream/90 to-lime-soft/85" />
             <div
               aria-hidden="true"
               className="absolute left-1/2 top-10 -translate-x-1/2 w-[560px] sm:w-[760px] h-[340px] sm:h-[420px] rounded-full bg-lime/40 blur-[120px] pointer-events-none"
@@ -956,7 +938,7 @@ export const LandingPage: React.FC = () => {
                           <Play className="w-7 h-7 sm:w-8 sm:h-8 ml-1 transition-transform group-hover/btn:scale-110" />
                         </button>
                         <span className="mt-3 text-xs font-bold text-white bg-ink-black/70 px-3 py-1 rounded-[16px] border border-white/15">
-                          Plays directly in browser • Autostarts in 5s
+                          Click to preview broker workflow
                         </span>
                       </div>
                     </div>
@@ -2731,13 +2713,15 @@ export const LandingPage: React.FC = () => {
 
           {/* Footer Metadata & Legal Links */}
           <div className="mt-4 sm:mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#C9CCC6] font-medium">
-            <p>© {new Date().getFullYear()} LeadNivash Inc. · India's #1 Real Estate Broker Operating System</p>
+            <p>© {new Date().getFullYear()} leadNivash (Sole Proprietorship) · Real Estate Broker Operating System</p>
             <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-[11px]">
               <Link to="/privacy" className="hover:text-lime transition">Privacy Policy</Link>
               <span>·</span>
               <Link to="/terms" className="hover:text-lime transition">Terms of Service</Link>
               <span>·</span>
               <Link to="/refund" className="hover:text-lime transition">Refund Policy</Link>
+              <span>·</span>
+              <Link to="/disclaimer" className="hover:text-lime transition">Disclaimer</Link>
               <span>·</span>
               <Link to="/cookies" className="hover:text-lime transition">Cookie Policy</Link>
               <span>·</span>

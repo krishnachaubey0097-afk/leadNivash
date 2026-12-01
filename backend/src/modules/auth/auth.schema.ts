@@ -32,6 +32,14 @@ export const registerSchema = {
     .strict(),
 };
 
+const optionalConsentSchema = z
+  .object({
+    termsAccepted: z.boolean().default(true),
+    privacyVersion: z.string().max(40).default('2026-12-02'),
+  })
+  .strict()
+  .optional();
+
 export const loginSchema = {
   body: z
     .object({
@@ -43,6 +51,7 @@ export const loginSchema = {
         .string()
         .min(1, 'Password is required')
         .max(72, 'Password cannot exceed 72 bytes'),
+      consent: optionalConsentSchema,
     })
     .strict(),
 };
@@ -80,13 +89,7 @@ export const verifyOtpSchema = {
         })
         .strict()
         .optional(),
-      consent: z
-        .object({
-          termsAccepted: z.boolean(),
-          privacyVersion: z.string().default('1.0'),
-        })
-        .strict()
-        .optional(),
+      consent: optionalConsentSchema,
     })
     .strict()
     .refine((data) => Boolean(data.otp || data.verificationToken), {

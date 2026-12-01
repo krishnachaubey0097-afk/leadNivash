@@ -28,6 +28,7 @@ import {
   type AuthProvidersConfig,
 } from '../../lib/googleAuth';
 import { buildPaymentRedirectPath, readCheckoutIntent } from '../../lib/checkoutIntent';
+import { PolicyConsentCheckbox, POLICY_VERSION } from '../../components/shared/PolicyConsentCheckbox';
 import clsx from 'clsx';
 
 function resolveSafeRedirect(rawTarget: string | null | undefined): string {
@@ -206,7 +207,7 @@ export const RegisterPage: React.FC = () => {
         phone: formattedPhone,
         agencyName: googleAgency.trim() || (googleName ? `${googleName} Realty` : 'Prime Realty'),
         city: googleCity.trim() || 'Panipat',
-        consent: { termsAccepted: true, privacyVersion: '1.0' },
+        consent: { termsAccepted: true, privacyVersion: POLICY_VERSION },
       });
 
       navigate(redirectTo, { replace: true });
@@ -313,7 +314,7 @@ export const RegisterPage: React.FC = () => {
         agencyName: otpAgency.trim() || `${otpName.trim()} Realty`,
         city: otpCity.trim() || 'Panipat',
         password: otpPassword || undefined,
-        consent: { termsAccepted: true, privacyVersion: '1.0' },
+        consent: { termsAccepted: true, privacyVersion: POLICY_VERSION },
       });
       navigate(redirectTo, { replace: true });
     } catch (err: any) {
@@ -615,26 +616,12 @@ export const RegisterPage: React.FC = () => {
                     />
                   </div>
 
-                  <div className="flex items-start gap-2 pt-1 text-[11px] text-slate-600">
-                    <input
-                      type="checkbox"
-                      id="terms-google"
-                      checked={googleTermsAccepted}
-                      onChange={(e) => setGoogleTermsAccepted(e.target.checked)}
-                      className="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <label htmlFor="terms-google">
-                      I agree to the{' '}
-                      <Link to="/terms" className="text-emerald-700 underline font-semibold">
-                        Terms of Service
-                      </Link>{' '}
-                      and{' '}
-                      <Link to="/privacy" className="text-emerald-700 underline font-semibold">
-                        Privacy Policy
-                      </Link>
-                      , and confirm that I am 18 years of age or older.
-                    </label>
-                  </div>
+                  <PolicyConsentCheckbox
+                    id="terms-google"
+                    checked={googleTermsAccepted}
+                    onChange={setGoogleTermsAccepted}
+                    actionLabel="register"
+                  />
 
                   <Button
                     type="submit"
@@ -848,26 +835,12 @@ export const RegisterPage: React.FC = () => {
                     }
                   />
 
-                  <div className="flex items-start gap-2 pt-1 text-[11px] text-slate-600">
-                    <input
-                      type="checkbox"
-                      id="terms-otp"
-                      checked={otpTermsAccepted}
-                      onChange={(e) => setOtpTermsAccepted(e.target.checked)}
-                      className="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
-                    />
-                    <label htmlFor="terms-otp">
-                      I agree to the{' '}
-                      <Link to="/terms" className="text-emerald-700 underline font-semibold">
-                        Terms of Service
-                      </Link>{' '}
-                      and{' '}
-                      <Link to="/privacy" className="text-emerald-700 underline font-semibold">
-                        Privacy Policy
-                      </Link>
-                      , and confirm that I am 18 years of age or older.
-                    </label>
-                  </div>
+                  <PolicyConsentCheckbox
+                    id="terms-otp"
+                    checked={otpTermsAccepted}
+                    onChange={setOtpTermsAccepted}
+                    actionLabel="register"
+                  />
 
                   <Button
                     type="submit"
@@ -1000,26 +973,12 @@ export const RegisterPage: React.FC = () => {
                 />
               </div>
 
-              <div className="flex items-start gap-2 pt-1 text-[11px] text-slate-600">
-                <input
-                  type="checkbox"
-                  id="terms-direct"
-                  checked={formData.termsAccepted}
-                  onChange={(e) => setFormData({ ...formData, termsAccepted: e.target.checked })}
-                  className="mt-0.5 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
-                />
-                <label htmlFor="terms-direct">
-                  I agree to the{' '}
-                  <Link to="/terms" className="text-emerald-700 underline font-semibold">
-                    Terms of Service
-                  </Link>{' '}
-                  and{' '}
-                  <Link to="/privacy" className="text-emerald-700 underline font-semibold">
-                    Privacy Policy
-                  </Link>
-                  , and confirm that I am 18 years of age or older.
-                </label>
-              </div>
+              <PolicyConsentCheckbox
+                id="terms-direct"
+                checked={formData.termsAccepted}
+                onChange={(checked) => setFormData({ ...formData, termsAccepted: checked })}
+                actionLabel="create account"
+              />
 
               <Button
                 type="submit"

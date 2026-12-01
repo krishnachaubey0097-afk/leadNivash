@@ -35,15 +35,21 @@ const ROUTE_META = {
     ogType: 'website',
   },
   '/refund': {
-    title: 'Refund & Cancellation Policy | LeadNivash',
+    title: 'Refund and Cancellation Policy | leadNivash',
     description:
-      'Learn about LeadNivash 7-day money-back guarantee, free trial expiration rules, and subscription cancellation process.',
+      'Subscription billing, free trial rules, renewal cancellation, and refund request procedures for leadNivash.',
+    ogType: 'website',
+  },
+  '/disclaimer': {
+    title: 'Platform Disclaimer | leadNivash',
+    description:
+      'Important legal disclaimer regarding property verification, AI extraction, buyer matching, calculators, and business results on leadNivash.',
     ogType: 'website',
   },
   '/cookies': {
-    title: 'Cookie Policy & Web Storage | LeadNivash',
+    title: 'Cookie and Web Storage Policy | leadNivash',
     description:
-      'Details on strictly necessary session cookies and local preferences used by LeadNivash with zero third-party ad tracking.',
+      'Details on essential cookies, browser storage, and performance monitoring used by leadNivash.',
     ogType: 'website',
   },
   '/login': {

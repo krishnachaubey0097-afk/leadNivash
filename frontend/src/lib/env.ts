@@ -3,7 +3,7 @@ import { z } from 'zod';
 const envSchema = z.object({
   VITE_API_BASE_URL: z.string().default('/api/v1'),
   VITE_APP_NAME: z.string().default('LeadNivash'),
-  VITE_SUPPORT_EMAIL: z.string().email().default('leadnivash@gmail.com'),
+  VITE_SUPPORT_EMAIL: z.string().email().default('contact@leadnivash.com'),
   VITE_SITE_URL: z.string().optional(),
   VITE_GOOGLE_CLIENT_ID: z.string().optional().default(''),
   VITE_ENABLE_VOICE: z

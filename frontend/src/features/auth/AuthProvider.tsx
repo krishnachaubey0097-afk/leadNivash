@@ -82,7 +82,11 @@ interface AuthContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   isServerWaking: boolean;
-  login: (email: string, pass: string) => Promise<void>;
+  login: (
+    email: string,
+    pass: string,
+    consent?: { termsAccepted: boolean; privacyVersion: string }
+  ) => Promise<void>;
   googleLogin: (payload: GoogleLoginPayload) => Promise<{ requiresPhone?: boolean; user?: any }>;
   verifyEmailOtp: (
     payload: VerifyOtpPayload
@@ -214,10 +218,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, [fetchCurrentUser]);
 
-  const login = async (email: string, pass: string) => {
+  const login = async (
+    email: string,
+    pass: string,
+    consent?: { termsAccepted: boolean; privacyVersion: string }
+  ) => {
     clearLocalPropertiesCache();
     clearLocalBuyersCache();
-    const res = await apiClient.post('/auth/login', { email, password: pass });
+    const res = await apiClient.post('/auth/login', {
+      email,
+      password: pass,
+      ...(consent ? { consent } : {}),
+    });
     const { accessToken, user: authUser } = res as any;
     tokenStore.set(accessToken);
     setUser(authUser);
@@ -285,7 +297,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       },
       consent: {
         termsAccepted: true,
-        privacyVersion: '1.0',
+        privacyVersion: '2026-12-02',
       },
     };
 

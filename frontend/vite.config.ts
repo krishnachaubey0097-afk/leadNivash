@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => {
           changeOrigin: true,
           secure: false,
         },
-        '/p': {
+        '/p/': {
           target,
           changeOrigin: true,
           secure: false,
@@ -36,11 +36,17 @@ export default defineConfig(({ mode }) => {
             if (id.includes('node_modules/react') || id.includes('node_modules/react-dom') || id.includes('node_modules/react-router-dom')) {
               return 'react-vendor';
             }
+            if (id.includes('node_modules/@tanstack')) {
+              return 'query-vendor';
+            }
             if (id.includes('node_modules/@radix-ui')) {
               return 'radix-vendor';
             }
             if (id.includes('node_modules/lucide-react')) {
               return 'icons-vendor';
+            }
+            if (id.includes('node_modules/xlsx') || id.includes('node_modules/jspdf')) {
+              return 'export-vendor';
             }
           },
         },

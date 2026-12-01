@@ -12,7 +12,7 @@ try {
 
 export interface MailDeliveryResult {
   delivered: boolean;
-  mode: 'resend' | 'brevo' | 'smtp' | 'dev_preview';
+  mode: 'webhook' | 'resend' | 'brevo' | 'smtp' | 'dev_preview';
 }
 
 interface MailMessagePayload {
@@ -57,6 +57,14 @@ class MailService {
     return (raw || '').trim().replace(/^["']+|["']+$/g, '').trim();
   }
 
+  private getWebhookUrl(): string {
+    return this.sanitizeSecret(env.MAIL_WEBHOOK_URL);
+  }
+
+  private getWebhookSecret(): string {
+    return this.sanitizeSecret(env.MAIL_WEBHOOK_SECRET);
+  }
+
   private getResendKey(): string {
     return this.sanitizeSecret(env.RESEND_API_KEY);
   }
@@ -66,15 +74,16 @@ class MailService {
   }
 
   private hasHttpMailApi(): boolean {
-    return Boolean(this.getResendKey() || this.getBrevoKey());
+    return Boolean(this.getWebhookUrl() || this.getResendKey() || this.getBrevoKey());
   }
 
   isSmtpConfigured(): boolean {
     return Boolean(this.hasHttpMailApi() || this.transporter);
   }
 
-  getActiveProvider(): 'resend' | 'brevo' | 'smtp' | 'none' {
+  getActiveProvider(): 'webhook' | 'resend' | 'brevo' | 'smtp' | 'none' {
     if (this.getResendKey()) return 'resend';
+    if (this.getWebhookUrl()) return 'webhook';
     if (this.getBrevoKey()) return 'brevo';
     if (this.transporter) return 'smtp';
     return 'none';
@@ -231,9 +240,38 @@ class MailService {
     return 'Could not send verification email right now. Please try again or sign in with Google or Password.';
   }
 
+  private async sendViaWebhook(msg: MailMessagePayload): Promise<void> {
+    const url = this.getWebhookUrl();
+    const secret = this.getWebhookSecret();
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        secret: secret || undefined,
+        to: msg.to,
+        subject: msg.subject,
+        text: msg.text,
+        html: msg.html,
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+
+    if (!res.ok) {
+      const bodyText = await res.text().catch(() => '');
+      throw new Error(`Mail webhook error ${res.status}: ${bodyText.slice(0, 200)}`);
+    }
+
+    const payload = (await res.json().catch(() => null)) as any;
+    if (payload && payload.ok === false) {
+      throw new Error(`Mail webhook rejected: ${payload.error || 'unknown error'}`);
+    }
+  }
+
   /**
    * Dispatches transactional email using configured provider priority:
-   * 1) Resend HTTPS API, 2) Brevo HTTPS API, 3) Nodemailer SMTP.
+   * 1) Resend HTTPS API, 2) Google Apps Script HTTPS Webhook, 3) Brevo HTTPS API, 4) Nodemailer SMTP.
    */
   private async dispatchEmail(msg: MailMessagePayload): Promise<MailDeliveryResult> {
     if (env.NODE_ENV === 'test') {
@@ -243,6 +281,11 @@ class MailService {
     if (this.getResendKey()) {
       await this.sendViaResend(msg);
       return { delivered: true, mode: 'resend' };
+    }
+
+    if (this.getWebhookUrl()) {
+      await this.sendViaWebhook(msg);
+      return { delivered: true, mode: 'webhook' };
     }
 
     if (this.getBrevoKey()) {

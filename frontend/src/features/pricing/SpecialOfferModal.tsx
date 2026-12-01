@@ -58,7 +58,7 @@ const PLAN_DETAILS: Record<
       'Unlimited property listings and buyer requirements',
       'Instant WhatsApp AI parser and client match engine',
       'Owner Vault privacy isolation and watermarked flyers',
-      '7-day unconditional refund guarantee',
+      'Cancel future renewals anytime · Refund terms apply',
     ],
   },
   yearly_3999: {
@@ -71,7 +71,7 @@ const PLAN_DETAILS: Record<
       'Unlimited property listings and buyer requirements',
       'Instant WhatsApp AI parser and client match engine',
       'Owner Vault privacy isolation and watermarked flyers',
-      '7-day unconditional refund guarantee',
+      'Cancel future renewals anytime · Refund terms apply',
     ],
   },
 };

@@ -42,13 +42,15 @@ const envSchema = z.object({
   MEDIA_MAX_BYTES: z.string().default('2000000').transform(Number),
 
   // Optional Email & Alerts
+  MAIL_WEBHOOK_URL: z.string().optional(),
+  MAIL_WEBHOOK_SECRET: z.string().optional(),
   RESEND_API_KEY: z.string().optional(),
   BREVO_API_KEY: z.string().optional(),
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: z.string().optional().transform((val) => (val ? Number(val) : undefined)),
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
-  SMTP_FROM: z.string().default('LeadNivash <leadnivash@gmail.com>'),
+  SMTP_FROM: z.string().default('leadNivash <contact@leadnivash.com>'),
   EMAIL_FROM: z.string().optional(),
   FOUNDER_ALERT_EMAIL: z.string().optional(),
 

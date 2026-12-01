@@ -710,7 +710,7 @@ export const SettingsPage: React.FC = () => {
                     {PLAN_PRICING.priceLine}
                   </span>
                   <span className="text-xs text-white/70">
-                    Cashfree AutoPay &amp; UPI · 7-day refund guarantee
+                    Cashfree AutoPay &amp; UPI · Cancel future renewals anytime
                   </span>
                 </div>
               </GlassCard>

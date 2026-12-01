@@ -42,8 +42,9 @@ export function usePropertiesQuery() {
       const data = await fetchProperties();
       return Array.isArray(data) ? data : [];
     },
-    staleTime: 30_000,
-    refetchInterval: 30_000,
+    staleTime: 60_000,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: false,
   });
 }
 
@@ -54,8 +55,9 @@ export function useBuyersQuery() {
       const data = await fetchBuyers();
       return Array.isArray(data) ? data : [];
     },
-    staleTime: 30_000,
-    refetchInterval: 30_000,
+    staleTime: 60_000,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: false,
   });
 }
 
@@ -78,8 +80,9 @@ export function useInquiriesQuery() {
       const raw = res?.items || (Array.isArray(res) ? res : []);
       return Array.isArray(raw) ? raw : [];
     },
-    staleTime: 30_000,
-    refetchInterval: 30_000,
+    staleTime: 60_000,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: false,
   });
 }
 

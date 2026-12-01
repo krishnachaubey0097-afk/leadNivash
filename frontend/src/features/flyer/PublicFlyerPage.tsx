@@ -477,7 +477,7 @@ export const PublicFlyerPage: React.FC = () => {
         <footer className="text-center text-xs text-slate-400 space-y-1 pb-10">
           <p className="flex items-center justify-center gap-1.5 font-medium">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>Marketed exclusively via LeadNivash Broker OS · Direct Broker Contact Guaranteed</span>
+            <span>Shared via leadNivash · Independently verify property details before transacting</span>
           </p>
         </footer>
       </main>

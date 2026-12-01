@@ -11,6 +11,8 @@ export interface IAuthLoginLog extends Document {
   ip?: string;
   userAgent?: string;
   sessionId?: string;
+  consentAcceptedAt?: Date;
+  privacyVersion?: string;
   createdAt: Date;
 }
 
@@ -47,6 +49,12 @@ const AuthLoginLogSchema = new Schema<IAuthLoginLog>(
       type: String,
     },
     sessionId: {
+      type: String,
+    },
+    consentAcceptedAt: {
+      type: Date,
+    },
+    privacyVersion: {
       type: String,
     },
     createdAt: {

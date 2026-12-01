@@ -136,7 +136,9 @@ export class DealService {
    * - Pending: expected - received for finalized and paid deals
    */
   static async getSummary(userId: string) {
-    const deals = await Deal.find({ userId, isDeleted: false });
+    const deals = await Deal.find({ userId, isDeleted: false })
+      .select('stage commission.expectedPaise payments.amountPaise')
+      .lean();
 
     let expectedPipelinePaise = 0;
     let receivedPaise = 0;

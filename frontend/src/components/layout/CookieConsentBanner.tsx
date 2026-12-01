@@ -59,7 +59,7 @@ export const CookieConsentBanner: React.FC = () => {
         </div>
 
         <p className="text-[11px] text-slate-600 leading-relaxed">
-          We use essential cookies and secured local tokens to maintain your broker session, preserve your regional calculation standards, and protect private owner listings. We do not sell data or use third-party ad trackers.
+          We use essential cookies, browser storage, and privacy-respecting performance telemetry (Vercel Speed Insights) to keep you signed in, preserve settings, and monitor speed and reliability.
         </p>
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
@@ -76,6 +76,13 @@ export const CookieConsentBanner: React.FC = () => {
               className="text-emerald-700 hover:underline font-semibold"
             >
               Privacy Policy
+            </Link>
+            <span>·</span>
+            <Link
+              to="/disclaimer"
+              className="text-emerald-700 hover:underline font-semibold"
+            >
+              Disclaimer
             </Link>
           </div>
 

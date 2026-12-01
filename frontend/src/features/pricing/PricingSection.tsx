@@ -420,7 +420,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                   'Multi-Device Real-time Cloud Sync',
                   'Advanced Deal Pipeline & Payment Milestones',
                   'Priority 1-on-1 WhatsApp Support',
-                  '7-Day 100% Unconditional Money-Back Guarantee',
+                  'Transparent Cancellation & Refund Terms',
                 ].map((feat, i) => (
                   <div key={i} className="flex items-center gap-2">
                     <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
@@ -453,7 +453,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
               </button>
               <div className="flex items-center justify-center gap-1.5 text-[10px] text-ink-500 text-center">
                 <ShieldCheck className="w-3.5 h-3.5 text-brand-700 shrink-0" />
-                <span>7-Day 100% Money-Back Guarantee · Cancel anytime</span>
+                <span>Cancel future renewals anytime · Refund terms apply</span>
               </div>
             </div>
           </div>
@@ -467,7 +467,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
         <div className="flex items-center gap-2.5 text-slate-700">
           <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
           <span>
-            7-Day 100% Refund Guarantee. Review our transparent{' '}
+            Clear billing &amp; cancellation terms. Review our{' '}
             <Link to="/refund" className="underline font-bold text-emerald-700">
               Refund Policy
             </Link>

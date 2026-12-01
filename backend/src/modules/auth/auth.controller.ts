@@ -51,7 +51,13 @@ export class AuthController {
     try {
       const ip = req.ip || req.socket.remoteAddress || '127.0.0.1';
       const deviceLabel = req.headers['user-agent'] || 'Web Browser';
-      const result = await AuthService.login(req.body.email, req.body.password, ip, deviceLabel);
+      const result = await AuthService.login(
+        req.body.email,
+        req.body.password,
+        ip,
+        deviceLabel,
+        req.body.consent
+      );
 
       setRefreshCookie(res, result.refreshCookieValue);
 

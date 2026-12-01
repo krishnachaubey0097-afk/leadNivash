@@ -38,7 +38,9 @@ JWT_EXPIRES_IN=15m
 REFRESH_TOKEN_SECRET=leadnivesh_refresh_secret_dev_key_at_least_32_characters_long
 REFRESH_TOKEN_EXPIRES_IN=7d
 CORS_ORIGINS=http://localhost:3000,http://localhost:5173
-# Email OTP & Password Reset (choose one: Resend API, Brevo API, or Gmail SMTP)
+# Email OTP & Password Reset (choose one: Google Apps Script Webhook, Resend API, Brevo API, or Gmail SMTP)
+MAIL_WEBHOOK_URL=https://script.google.com/macros/s/your_deployment_id/exec
+MAIL_WEBHOOK_SECRET=your_random_webhook_secret
 RESEND_API_KEY=re_your_resend_api_key
 BREVO_API_KEY=xkeysib_your_brevo_api_key
 SMTP_HOST=smtp.gmail.com

@@ -90,6 +90,8 @@ export class AuthService {
     ip?: string;
     userAgent?: string;
     sessionId?: string;
+    consentAcceptedAt?: Date;
+    privacyVersion?: string;
   }): Promise<void> {
     if (mongoose.connection.readyState !== 1) return;
     await AuthLoginLog.create(params).catch(() => {});
@@ -100,7 +102,8 @@ export class AuthService {
     method: AuthProviderType,
     action: AuthLogAction,
     ip?: string,
-    deviceLabel = 'Web Browser'
+    deviceLabel = 'Web Browser',
+    consent?: { termsAccepted?: boolean; privacyVersion?: string }
   ): Promise<AuthSuccessResult> {
     const now = new Date();
     const existingSessions = Array.isArray(user.sessions) ? user.sessions : [];
@@ -139,6 +142,17 @@ export class AuthService {
     user.lastLoginAt = now;
     user.lastLoginMethod = method;
 
+    let consentAcceptedAt: Date | undefined;
+    let privacyVersion: string | undefined;
+    if (consent?.termsAccepted) {
+      consentAcceptedAt = now;
+      privacyVersion = consent.privacyVersion || '2026-12-02';
+      user.consent = {
+        termsAcceptedAt: now,
+        privacyVersion,
+      };
+    }
+
     await user.save();
 
     await this.recordLoginAudit({
@@ -149,6 +163,8 @@ export class AuthService {
       ip,
       userAgent: deviceLabel,
       sessionId,
+      consentAcceptedAt,
+      privacyVersion,
     });
 
     const accessToken = signAccessToken({
@@ -297,7 +313,8 @@ export class AuthService {
     emailRaw: string,
     password: string,
     ip: string,
-    deviceLabel = 'Web Browser'
+    deviceLabel = 'Web Browser',
+    consent?: { termsAccepted?: boolean; privacyVersion?: string }
   ): Promise<AuthSuccessResult> {
     const clean = emailRaw.trim();
     const isPhone = /^(\+91|91)?[6-9]\d{9}$/.test(clean.replace(/[\s-]/g, ''));
@@ -389,7 +406,7 @@ export class AuthService {
       LoginAttempt.deleteOne({ identifier: emailId }),
     ]);
 
-    return this.issueSessionForUser(user, 'password', 'login', ip, deviceLabel);
+    return this.issueSessionForUser(user, 'password', 'login', ip, deviceLabel, consent);
   }
 
   /**
@@ -827,7 +844,8 @@ export class AuthService {
         'email_otp',
         'login',
         ip,
-        deviceLabel
+        deviceLabel,
+        data.consent
       );
       return { verified: true, ...authResult };
     }
@@ -1128,7 +1146,8 @@ export class AuthService {
       'google',
       wasAlreadyLinked ? 'login' : 'link_provider',
       ip,
-      deviceLabel
+      deviceLabel,
+      data.consent
     );
   }
 }

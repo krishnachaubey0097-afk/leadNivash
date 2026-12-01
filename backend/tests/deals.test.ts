@@ -60,7 +60,11 @@ describe('Deals Module & Commission Math', () => {
         },
       ];
 
-      vi.spyOn(Deal, 'find').mockResolvedValue(mockDeals as any);
+      vi.spyOn(Deal, 'find').mockReturnValue({
+        select: vi.fn().mockReturnValue({
+          lean: vi.fn().mockResolvedValue(mockDeals),
+        }),
+      } as any);
 
       const summary = await DealService.getSummary(userId);
 

@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/:path(pricing|contact|privacy|terms|refund|cookies|login|register)",
+      "source": "/:path(pricing|contact|privacy|terms|refund|disclaimer|cookies|login|register)",
       "has": [
         {
           "type": "header",

@@ -216,5 +216,25 @@ describe('Cashfree Payments, AutoPay Subscriptions & MongoDB Plan Sync', () => {
     const upgradedUser = await User.findById(user._id);
     expect(upgradedUser!.plan.tier).toBe('pro');
     expect(upgradedUser!.plan.limits.maxListings).toBe(10000);
+    const firstExpiryMs = new Date(upgradedUser!.plan.expiresAt!).getTime();
+
+    // 3. Re-verifying the same PAID order or receiving duplicate webhook must NEVER double-extend expiry
+    const dupVerifyRes = await request(app)
+      .post('/api/v1/payments/cashfree/verify')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ orderId });
+    expect(dupVerifyRes.status).toBe(200);
+    expect(dupVerifyRes.body.data.activated).toBe(true);
+
+    const dupWebhookRes = await request(app)
+      .post('/api/v1/payments/cashfree/webhook')
+      .set('Content-Type', 'application/json')
+      .set('x-webhook-timestamp', timestamp)
+      .set('x-webhook-signature', sig)
+      .send(rawBody);
+    expect(dupWebhookRes.status).toBe(200);
+
+    const userAfterReplay = await User.findById(user._id);
+    expect(new Date(userAfterReplay!.plan.expiresAt!).getTime()).toBe(firstExpiryMs);
   });
 });

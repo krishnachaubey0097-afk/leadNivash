@@ -242,4 +242,37 @@ describe('Multi-Method Auth (Google OAuth, Email OTP & Existing Account Linking)
     const lingering = await EmailOtp.findOne({ email: 'retry.otp@example.com', purpose: 'register' });
     expect(lingering).toBeNull();
   });
+
+  it('persists explicit login policy consent timestamps and policy version onto User and AuthLoginLog', async () => {
+    const email = 'consent.broker@example.com';
+    const regRes = await request(app)
+      .post('/api/v1/auth/register')
+      .send({
+        name: 'Consent Broker',
+        email,
+        phone: '+919811122233',
+        password: 'StrongPassword123!',
+        consent: { termsAccepted: true, privacyVersion: '1.0' },
+      });
+    expect(regRes.status).toBe(201);
+
+    const loginRes = await request(app)
+      .post('/api/v1/auth/login')
+      .send({
+        email,
+        password: 'StrongPassword123!',
+        consent: { termsAccepted: true, privacyVersion: '2026-12-02' },
+      });
+    expect(loginRes.status).toBe(200);
+
+    const dbUser = await User.findOne({ email });
+    expect(dbUser).not.toBeNull();
+    expect(dbUser!.consent?.privacyVersion).toBe('2026-12-02');
+    expect(dbUser!.consent?.termsAcceptedAt).toBeInstanceOf(Date);
+
+    const logEntry = await AuthLoginLog.findOne({ userId: dbUser!._id, method: 'password' }).sort({ createdAt: -1 });
+    expect(logEntry).not.toBeNull();
+    expect(logEntry!.privacyVersion).toBe('2026-12-02');
+    expect(logEntry!.consentAcceptedAt).toBeInstanceOf(Date);
+  });
 });

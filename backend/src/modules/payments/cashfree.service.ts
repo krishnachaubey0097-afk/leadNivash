@@ -326,6 +326,18 @@ export class CashfreeService {
     const user = await User.findById(record.userId);
     if (!user) return null;
 
+    const alreadyProcessedIds: string[] = Array.isArray(record.processedPaymentIds)
+      ? record.processedPaymentIds
+      : [];
+
+    // Strict financial idempotency guard: never extend expiry twice for the same payment or initial verification
+    if (paymentId && (record.lastPaymentId === paymentId || alreadyProcessedIds.includes(paymentId))) {
+      return { record, user, duplicate: true };
+    }
+    if (!paymentId && (record.status === 'PAID' || record.status === 'ACTIVE')) {
+      return { record, user, duplicate: true };
+    }
+
     const currentExpiry = user.plan?.expiresAt ? new Date(user.plan.expiresAt) : null;
     const baseDate = currentExpiry && currentExpiry > now ? currentExpiry : now;
     const periodEnd = new Date(baseDate.getTime() + planMeta.durationDays * 24 * 60 * 60 * 1000);
@@ -339,6 +351,9 @@ export class CashfreeService {
     }
     if (paymentId) {
       record.lastPaymentId = paymentId;
+      if (!alreadyProcessedIds.includes(paymentId)) {
+        record.processedPaymentIds = [...alreadyProcessedIds, paymentId];
+      }
     }
     await record.save();
 
@@ -350,7 +365,7 @@ export class CashfreeService {
     };
     await user.save();
 
-    return { record, user };
+    return { record, user, duplicate: false };
   }
 
   static async verifyCheckoutReturn(
@@ -364,6 +379,17 @@ export class CashfreeService {
       err.statusCode = 404;
       err.code = 'NOT_FOUND';
       throw err;
+    }
+
+    // Fast idempotent return if already activated
+    if (record.status === 'PAID' || record.status === 'ACTIVE') {
+      return {
+        activated: true,
+        status: record.status,
+        planTier: record.planTier,
+        autopayEnabled: record.autopayEnabled,
+        expiresAt: record.periodEnd,
+      };
     }
 
     if (params.subscriptionId || record.mode === 'autopay') {

@@ -35,6 +35,7 @@ export interface IPaymentRecord extends Document {
   periodEnd?: Date;
   nextBillingAt?: Date;
   lastPaymentId?: string;
+  processedPaymentIds: string[];
   failureReason?: string;
   webhookEvents: IWebhookEventLog[];
   createdAt: Date;
@@ -117,6 +118,7 @@ const PaymentRecordSchema = new Schema<IPaymentRecord>(
     periodEnd: { type: Date },
     nextBillingAt: { type: Date },
     lastPaymentId: { type: String },
+    processedPaymentIds: { type: [String], default: [] },
     failureReason: { type: String },
     webhookEvents: {
       type: [WebhookEventLogSchema],

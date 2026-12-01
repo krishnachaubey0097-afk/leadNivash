@@ -26,6 +26,7 @@ import {
   type AuthProvidersConfig,
 } from '../../lib/googleAuth';
 import { buildPaymentRedirectPath, readCheckoutIntent } from '../../lib/checkoutIntent';
+import { PolicyConsentCheckbox, POLICY_VERSION } from '../../components/shared/PolicyConsentCheckbox';
 import clsx from 'clsx';
 
 function resolveSafeRedirect(rawTarget: string | null | undefined): string {
@@ -109,12 +110,22 @@ export const LoginPage: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [loadingStatus, setLoadingStatus] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [consentAccepted, setConsentAccepted] = useState(false);
 
   const googleClientId = providers.googleClientId;
+
+  const requireLoginConsent = (): boolean => {
+    if (!consentAccepted) {
+      setErrorMsg('Please tick the agreement checkbox to accept our Terms, Privacy Policy, Refund Policy, and Disclaimer before signing in.');
+      return false;
+    }
+    return true;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
+    if (!requireLoginConsent()) return;
     setLoading(true);
     setLoadingStatus('Verifying credentials...');
 
@@ -123,7 +134,10 @@ export const LoginPage: React.FC = () => {
     }, 1800);
 
     try {
-      await login(email.trim(), password);
+      await login(email.trim(), password, {
+        termsAccepted: true,
+        privacyVersion: POLICY_VERSION,
+      });
       navigate(from, { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
@@ -150,6 +164,8 @@ export const LoginPage: React.FC = () => {
     setOtpInfoMsg(null);
     setDevOtpHint(null);
     setAccountNotFoundForOtp(false);
+
+    if (!requireLoginConsent()) return;
 
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
@@ -190,12 +206,15 @@ export const LoginPage: React.FC = () => {
       return;
     }
 
+    if (!requireLoginConsent()) return;
+
     setLoading(true);
     try {
       const res = await verifyEmailOtp({
         email: email.trim().toLowerCase(),
         otp: cleanCode,
         purpose: 'login',
+        consent: { termsAccepted: true, privacyVersion: POLICY_VERSION },
       });
       if (res.requiresOnboarding) {
         const redirectPart = from !== '/app' ? `&redirect=${encodeURIComponent(from)}` : '';
@@ -239,6 +258,7 @@ export const LoginPage: React.FC = () => {
   // Real Google OAuth Sign-In Handler
   const handleGoogleSignIn = async () => {
     setErrorMsg(null);
+    if (!requireLoginConsent()) return;
     if (!googleClientId) {
       setErrorMsg('Google Sign-In is not configured yet. Please sign in with Email OTP or Password.');
       return;
@@ -249,7 +269,10 @@ export const LoginPage: React.FC = () => {
       const token = await requestGoogleAccessToken(googleClientId);
       setGoogleAccessToken(token);
 
-      const res = await googleLogin({ accessToken: token });
+      const res = await googleLogin({
+        accessToken: token,
+        consent: { termsAccepted: true, privacyVersion: POLICY_VERSION },
+      });
       if (res?.requiresPhone) {
         setAuthMethod('google');
         setGoogleProfile({
@@ -290,7 +313,7 @@ export const LoginPage: React.FC = () => {
         name: googleProfile.name,
         phone: `+91${clean}`,
         agencyName: googleAgencyName.trim() || undefined,
-        consent: { termsAccepted: true, privacyVersion: '1.0' },
+        consent: { termsAccepted: true, privacyVersion: POLICY_VERSION },
       });
       navigate(from, { replace: true });
     } catch (err: any) {
@@ -914,8 +937,23 @@ export const LoginPage: React.FC = () => {
             </div>
           )}
 
+          {/* Persistent Legal Consent Checkbox before Login Actions */}
+          {loginMode !== 'forgot' && (
+            <div className="mt-5">
+              <PolicyConsentCheckbox
+                id="login-legal-consent"
+                checked={consentAccepted}
+                onChange={(checked) => {
+                  setConsentAccepted(checked);
+                  if (checked && errorMsg?.includes('checkbox')) setErrorMsg(null);
+                }}
+                actionLabel="sign in"
+              />
+            </div>
+          )}
+
           {/* Create Account Link */}
-          <div className="mt-6 pt-4 border-t border-slate-100 text-center">
+          <div className="mt-5 pt-4 border-t border-slate-100 text-center">
             <p className="text-xs text-slate-600">
               New to LeadNivash?{' '}
               <Link to={`/register${registerSuffix}`} className="font-bold text-emerald-700 hover:underline">
@@ -928,7 +966,7 @@ export const LoginPage: React.FC = () => {
         {/* Security badge */}
         <div className="mt-4 flex items-center justify-center gap-2 text-xs text-slate-500">
           <ShieldCheck className="w-4 h-4 text-emerald-600" />
-          <span>Encrypted Owner Vault • ISO-Aligned Client Confidentiality</span>
+          <span>Tenant-Isolated Owner Vault • Encrypted Backups</span>
         </div>
       </div>
     </main>

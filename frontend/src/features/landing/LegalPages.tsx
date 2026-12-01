@@ -14,12 +14,92 @@ import {
   Cookie,
   RefreshCw,
   Scale,
-  AlertCircle,
+  AlertTriangle,
 } from 'lucide-react';
 import { PricingSection } from '../pricing/PricingSection';
 import { SEO, SITE_URL, DEFAULT_OG_IMAGE } from '../../components/common/SEO';
 import { BRAND_CONTACT, PLAN_PRICING } from '../../config/constants';
 import { SocialLinks } from '../../components/ui/SocialLinks';
+
+const LEGAL_TABS = [
+  { to: '/privacy', label: 'Privacy Policy' },
+  { to: '/terms', label: 'Terms of Service' },
+  { to: '/refund', label: 'Refund Policy' },
+  { to: '/disclaimer', label: 'Disclaimer' },
+  { to: '/cookies', label: 'Cookie Policy' },
+] as const;
+
+interface LegalLayoutProps {
+  title: string;
+  seoDescription: string;
+  canonicalPath: string;
+  badgeIcon: React.ReactNode;
+  badgeText: string;
+  children: React.ReactNode;
+}
+
+const LegalDocumentLayout: React.FC<LegalLayoutProps> = ({
+  title,
+  seoDescription,
+  canonicalPath,
+  badgeIcon,
+  badgeText,
+  children,
+}) => (
+  <main className="min-h-screen bg-bg text-text p-4 sm:p-6 max-w-4xl mx-auto space-y-6 text-xs leading-relaxed text-left">
+    <SEO title={title} description={seoDescription} canonicalPath={canonicalPath} />
+
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <Link
+        to="/"
+        className="inline-flex items-center gap-1.5 font-bold text-emerald-700 hover:underline"
+      >
+        <ArrowLeft className="w-4 h-4" /> Back to Home
+      </Link>
+
+      <nav aria-label="Legal policies navigation" className="flex flex-wrap items-center gap-1.5">
+        {LEGAL_TABS.map((tab) => {
+          const active = tab.to === canonicalPath;
+          return (
+            <Link
+              key={tab.to}
+              to={tab.to}
+              className={
+                active
+                  ? 'px-2.5 py-1 rounded-full bg-ink-black text-white font-bold text-[11px]'
+                  : 'px-2.5 py-1 rounded-full bg-surface border border-border text-muted hover:text-ink font-medium text-[11px]'
+              }
+            >
+              {tab.label}
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+
+    <div className="space-y-1.5">
+      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 font-bold text-[11px] border border-emerald-500/30">
+        {badgeIcon}
+        <span>{badgeText}</span>
+      </div>
+      <h1 className="text-2xl sm:text-3xl font-black text-ink font-heading tracking-tight">
+        {title}
+      </h1>
+      <p className="text-muted">
+        Business Name: <strong>{BRAND_CONTACT.businessName}</strong> ({BRAND_CONTACT.businessStructure}) · Website:{' '}
+        <span className="font-semibold text-ink">{BRAND_CONTACT.website}</span> · Effective Date:{' '}
+        <strong className="text-ink">{BRAND_CONTACT.effectiveDate}</strong> · Official Contact:{' '}
+        <a href={`mailto:${BRAND_CONTACT.email}`} className="font-bold text-emerald-700 hover:underline">
+          {BRAND_CONTACT.email}
+        </a>
+      </p>
+    </div>
+
+    <div className="space-y-6 bg-surface p-6 sm:p-8 rounded-3xl border border-border">
+      {children}
+    </div>
+  </main>
+);
 
 /* =========================================================================
    1. PRICING PAGE
@@ -34,7 +114,7 @@ export const PricingPage: React.FC = () => {
     image: DEFAULT_OG_IMAGE,
     brand: {
       '@type': 'Brand',
-      name: 'LeadNivash',
+      name: 'leadNivash',
     },
     offers: [
       {
@@ -76,7 +156,7 @@ export const PricingPage: React.FC = () => {
     <main className="min-h-screen bg-cream text-ink-700 p-4 sm:p-6 max-w-5xl mx-auto space-y-6 text-left">
       <SEO
         title="Pricing Plans & High-ROI Subscriptions"
-        description="Start your 14-day free LeadNivash trial. Transparent pricing at ₹399/month or ₹3,299/year for Indian real estate brokers and property agencies."
+        description="Start your 14-day free leadNivash trial. Transparent pricing at ₹399/month or ₹3,299/year for Indian real estate brokers and property agencies."
         canonicalPath="/pricing"
         ogType="product"
         jsonLd={pricingJsonLd}
@@ -94,426 +174,492 @@ export const PricingPage: React.FC = () => {
 };
 
 /* =========================================================================
-   2. PRIVACY POLICY PAGE (DPDPA 2023 & IT ACT COMPLIANT)
+   2. PRIVACY POLICY PAGE
    ========================================================================= */
-export const PrivacyPage: React.FC = () => {
-  return (
-    <main className="min-h-screen bg-bg text-text p-4 sm:p-6 max-w-4xl mx-auto space-y-6 text-xs leading-relaxed text-left">
-      <SEO
-        title="Privacy Policy & Owner Vault Isolation"
-        description="Read how LeadNivash protects private owner phone numbers, broker client leads, and encrypted data under India DPDPA 2023 guidelines."
-        canonicalPath="/privacy"
-      />
-      <Link
-        to="/"
-        className="inline-flex items-center gap-1.5 font-bold text-emerald-700 hover:underline mb-2"
-      >
-        <ArrowLeft className="w-4 h-4" /> Back to Home
-      </Link>
+const SUBPROCESSORS = [
+  {
+    provider: 'Vercel Inc.',
+    purpose: 'Frontend hosting, global CDN delivery, and anonymous performance monitoring (Vercel Speed Insights)',
+    scope: 'HTTP request telemetry, performance metrics, IP/browser metadata',
+  },
+  {
+    provider: 'Render Services, Inc.',
+    purpose: 'Backend API application server hosting',
+    scope: 'Authenticated API requests and operational diagnostic logs',
+  },
+  {
+    provider: 'MongoDB, Inc. (MongoDB Atlas)',
+    purpose: 'Primary database storage, tenant records, and encrypted backups',
+    scope: 'Account, property, buyer, inquiry, consent, and payment reference records',
+  },
+  {
+    provider: 'Cloudinary Ltd.',
+    purpose: 'Property image and video hosting (when media uploads are used)',
+    scope: 'Uploaded property photographs and walkthrough videos',
+  },
+  {
+    provider: 'Cashfree Payments India Pvt. Ltd.',
+    purpose: 'Subscription checkout, UPI/Card processing, and AutoPay recurring mandates',
+    scope: 'Order IDs, payment status, billing details, and mandate references',
+  },
+  {
+    provider: 'Google LLC',
+    purpose: 'Optional Google Sign-In authentication and optional Workspace/Apps Script OTP delivery',
+    scope: 'Verified Google account profile (on OAuth sign-in) and verification emails',
+  },
+  {
+    provider: 'Brevo / Resend / Configured SMTP Provider',
+    purpose: 'Transactional account verification OTP and password reset emails',
+    scope: 'Recipient email address and verification/reset notification content',
+  },
+  {
+    provider: 'AI Extraction Providers (e.g., Google Gemini / OpenAI, when enabled)',
+    purpose: 'Automated parsing of user-pasted property and buyer messages',
+    scope: 'Message text explicitly submitted to extraction tools',
+  },
+] as const;
 
-      <div className="space-y-1">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 font-bold text-[11px] border border-emerald-500/30">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-          <span>DPDPA 2023 Compliant · Owner Vault Isolation</span>
+export const PrivacyPage: React.FC = () => (
+  <LegalDocumentLayout
+    title="1. Privacy Policy"
+    seoDescription="Learn how leadNivash collects, uses, protects, and retains real-estate broker, property, buyer, and payment information."
+    canonicalPath="/privacy"
+    badgeIcon={<Lock className="w-3.5 h-3.5 text-emerald-600" />}
+    badgeText="Effective Date: 2 Dec 2026 · Privacy & Workspace Protection"
+  >
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">1.1 Introduction</h2>
+      <p className="text-muted">
+        Welcome to leadNivash, a software-as-a-service (SaaS) platform designed to help real-estate brokers and property consultants manage property listings, buyer requirements, client information and related business activities.
+      </p>
+      <p className="text-muted">
+        This Privacy Policy explains what information may be collected, how it is used, how it is protected and when it may be shared. By using leadNivash, you acknowledge that you have read this Privacy Policy.
+      </p>
+    </section>
+
+    <section className="space-y-3">
+      <h2 className="text-sm font-bold text-ink">1.2 Information We Collect</h2>
+      <p className="text-muted">Depending on the features you use, we may collect:</p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <strong className="text-ink block">Account Information</strong>
+          <ul className="list-disc pl-4 space-y-1 text-slate-700">
+            <li>Name and contact details.</li>
+            <li>Email address and mobile number.</li>
+            <li>Authentication and account information.</li>
+            <li>Agency or business details voluntarily provided.</li>
+          </ul>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-black text-ink font-heading tracking-tight">
-          Privacy Policy
-        </h1>
-        <p className="text-muted">Last Updated: November 2026 · Effective Date: November 2026</p>
+        <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <strong className="text-ink block">Property Information</strong>
+          <ul className="list-disc pl-4 space-y-1 text-slate-700">
+            <li>Property descriptions, prices, locations and specifications.</li>
+            <li>Property photographs and videos.</li>
+            <li>Owner contact information entered into your private workspace.</li>
+          </ul>
+        </div>
+        <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <strong className="text-ink block">Buyer &amp; Client Information</strong>
+          <ul className="list-disc pl-4 space-y-1 text-slate-700">
+            <li>Buyer names and contact numbers.</li>
+            <li>Budgets, property preferences and requirements.</li>
+            <li>Inquiry messages and notes.</li>
+            <li>Information submitted through lead forms.</li>
+          </ul>
+        </div>
+        <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <strong className="text-ink block">Technical, Security &amp; Payment Information</strong>
+          <ul className="list-disc pl-4 space-y-1 text-slate-700">
+            <li>Login records and session information.</li>
+            <li>Device, browser and IP information where collected.</li>
+            <li>Consent records and policy versions.</li>
+            <li>Error, diagnostic and service-usage information.</li>
+            <li>Payment references, subscription status and transaction identifiers (raw card details or UPI PIN are never stored).</li>
+          </ul>
+        </div>
       </div>
+    </section>
 
-      {/* Owner Vault Isolation Highlight */}
-      <div className="p-5 rounded-3xl bg-emerald-50 border border-emerald-500/30 space-y-2">
-        <div className="flex items-center gap-2">
-          <Lock className="w-5 h-5 text-emerald-600 shrink-0" />
-          <h2 className="text-sm font-bold text-ink">The Owner Vault Isolation Guarantee</h2>
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">1.3 How We Use Information</h2>
+      <ul className="list-disc pl-5 space-y-1 text-slate-700">
+        <li>Create and manage user accounts.</li>
+        <li>Provide property and buyer management features.</li>
+        <li>Process and organize broker inquiries.</li>
+        <li>Generate property summaries, exports and flyers.</li>
+        <li>Provide matching and calculation tools.</li>
+        <li>Process subscriptions and payments.</li>
+        <li>Send account verification and security messages.</li>
+        <li>Prevent fraud, unauthorized access and misuse.</li>
+        <li>Improve platform reliability and performance.</li>
+        <li>Respond to support and privacy requests.</li>
+      </ul>
+    </section>
+
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">1.4 Broker Responsibility for Uploaded Data</h2>
+      <p className="text-muted">
+        Brokers are responsible for ensuring they have the necessary lawful authority to upload and use buyer, owner and other third-party personal information. You must not upload information unlawfully or use leadNivash to send unsolicited or unauthorized communications.
+      </p>
+    </section>
+
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">1.5 Private Workspace and Owner Information</h2>
+      <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-500/30 space-y-1.5">
+        <div className="flex items-center gap-2 text-emerald-800 font-bold">
+          <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-600" />
+          <span>Tenant-Isolated Workspace Design</span>
         </div>
-        <p className="text-muted text-[11px] leading-relaxed">
-          At LeadNivash, we recognize that your property listings, owner contact numbers, commission agreements, and buyer requirements are the lifeblood of your brokerage business. Under our <strong>Owner Vault Data Isolation architecture</strong>, all private owner details and internal notes are encrypted at rest and logically separated by tenant account boundaries. They are <strong>never indexed publicly, never accessible to other brokers, and never shared or sold to third parties</strong>.
+        <p className="text-[11px] text-emerald-900 leading-relaxed">
+          Property owner contact details and other confidential information entered into a broker&apos;s private workspace are intended for that broker&apos;s authorized use. We design the platform to restrict access to another user&apos;s private workspace. However, we do not promise absolute security or that unauthorized access is impossible. Users must protect their login credentials and report suspected unauthorized access promptly.
         </p>
       </div>
+    </section>
 
-      {/* Structured Policy Body */}
-      <div className="space-y-6 bg-surface p-6 sm:p-8 rounded-3xl border border-border">
-        {/* Section 1 */}
-        <section className="space-y-2">
-          <h2 className="text-sm font-bold text-ink flex items-center gap-2">
-            <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black flex items-center justify-center">1</span>
-            Data We Collect & Data Minimization
-          </h2>
-          <p className="text-muted">
-            We adhere strictly to the principle of data minimization—we only collect data that is necessary to provide real estate brokerage management services:
-          </p>
-          <ul className="list-disc pl-5 space-y-1 text-slate-700">
-            <li><strong>Broker Account Information:</strong> Full name, phone number, agency name, city/hub, and optional RERA registration number.</li>
-            <li><strong>Property Inventory (Owner Vault):</strong> Property type, location/colony, bedrooms, demand price, and private owner contact details (for your exclusive use).</li>
-            <li><strong>Buyer Requirements:</strong> Client budget, preferred localities, bedroom preferences, and contact phone number.</li>
-            <li><strong>Calculations & Usage Logs:</strong> Stamp duty, EMI, and land unit conversions saved locally or synchronized to your account.</li>
-            <li><strong>Technical Diagnostics:</strong> IP address, browser user-agent, and session timestamps used solely for session fraud prevention and multi-device synchronization.</li>
-          </ul>
-        </section>
-
-        {/* Section 2 */}
-        <section className="space-y-2">
-          <h2 className="text-sm font-bold text-ink flex items-center gap-2">
-            <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black flex items-center justify-center">2</span>
-            Lawful Basis & How Data Is Used
-          </h2>
-          <p className="text-muted">
-            Your data is processed in accordance with the Digital Personal Data Protection Act (DPDPA 2023) and the Information Technology (SPDI) Rules 2011 on the following lawful bases:
-          </p>
-          <ul className="list-disc pl-5 space-y-1 text-slate-700">
-            <li><strong>Contractual Performance:</strong> Providing Quick Chat requirement matching, deal pipeline tracking, and masked flyer creation.</li>
-            <li><strong>Broker-Directed Disclosures:</strong> When you generate a shareable property flyer, LeadNivash generates a masked marketing card that hides the owner’s private phone number and address, displaying only your agency’s contact details.</li>
-            <li><strong>Consent:</strong> Sending onboarding walk-throughs and customer support communications over WhatsApp.</li>
-          </ul>
-        </section>
-
-        {/* Section 3 */}
-        <section className="space-y-2">
-          <h2 className="text-sm font-bold text-ink flex items-center gap-2">
-            <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black flex items-center justify-center">3</span>
-            Third-Party Sub-Processors & Infrastructure
-          </h2>
-          <p className="text-muted">
-            We partner only with vetted cloud infrastructure providers who comply with industry-standard encryption protocols:
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-            <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-              <h3 className="font-bold text-ink">MongoDB Atlas</h3>
-              <p className="text-[11px] text-muted mt-0.5">Encrypted cloud database storage with TLS 1.3 in-transit and AES-256 at-rest encryption.</p>
-            </div>
-            <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-              <h3 className="font-bold text-ink">Cloudinary Media</h3>
-              <p className="text-[11px] text-muted mt-0.5">Secure, signed property photo uploads with automated watermark protection.</p>
-            </div>
-            <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-              <h3 className="font-bold text-ink">Vercel Edge Network</h3>
-              <p className="text-[11px] text-muted mt-0.5">Global edge hosting and SSL termination with automated DDoS defense.</p>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 4 */}
-        <section className="space-y-2">
-          <h2 className="text-sm font-bold text-ink flex items-center gap-2">
-            <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black flex items-center justify-center">4</span>
-            Your Rights: Data Export, Correction & Deletion
-          </h2>
-          <p className="text-muted">
-            Under applicable data protection laws, you retain full ownership of your data and have the following rights:
-          </p>
-          <ul className="list-disc pl-5 space-y-1 text-slate-700">
-            <li><strong>Right to Access & Export:</strong> You can export all your properties, buyers, and deals in JSON or CSV format directly from the <Link to="/app/settings" className="underline font-bold text-emerald-700">Settings</Link> page at any time.</li>
-            <li><strong>Right to Rectification:</strong> You can edit and update property listings, buyer criteria, and profile details directly within the app.</li>
-            <li><strong>Right to Erasure (Account Deletion):</strong> You can request permanent account and data deletion by clicking "Request Account Deletion" in Settings or by emailing <a href={`mailto:${BRAND_CONTACT.email}`} className="underline font-bold text-emerald-700">{BRAND_CONTACT.email}</a>. Upon verification, all your data will be permanently purged within 30 days.</li>
-          </ul>
-        </section>
-
-        {/* Section 5 */}
-        <section className="space-y-2">
-          <h2 className="text-sm font-bold text-ink flex items-center gap-2">
-            <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black flex items-center justify-center">5</span>
-            Protection of Minors
-          </h2>
-          <p className="text-muted">
-            LeadNivash is a B2B platform exclusively designed for practicing adult real estate brokers and agency owners aged 18 and older. We do not knowingly solicit or collect personal information from individuals under the age of 18. If we discover that personal data of a minor has been collected, it is immediately deleted.
-          </p>
-        </section>
-
-        {/* Section 6 */}
-        <section className="space-y-2">
-          <h2 className="text-sm font-bold text-ink flex items-center gap-2">
-            <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black flex items-center justify-center">6</span>
-            Grievance Officer & Inquiries
-          </h2>
-          <p className="text-muted">
-            For any inquiries, privacy concerns, or data erasure requests, please contact our Data Protection Officer:
-          </p>
-          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1 text-[11px]">
-            <p><strong>Grievance & Privacy Officer:</strong> LeadNivash Legal & Compliance Team</p>
-            <p><strong>Email:</strong> <a href={`mailto:${BRAND_CONTACT.email}`} className="underline font-bold text-emerald-700">{BRAND_CONTACT.email}</a></p>
-            <p><strong>Helpdesk Portal:</strong> <Link to="/contact" className="underline font-bold text-emerald-700">Submit a Compliance Request</Link></p>
-            <p><strong>Operating Territory:</strong> Panipat & Gurugram, Haryana, India</p>
-          </div>
-        </section>
+    <section className="space-y-3">
+      <h2 className="text-sm font-bold text-ink">1.6 Third-Party Service Providers &amp; Current Subprocessor Register</h2>
+      <p className="text-muted">
+        We use trusted third-party service providers for cloud hosting, database storage and backups, property media storage, payment processing, authentication, email delivery, and analytics/performance monitoring. Third-party providers process information according to their own terms and privacy policies.
+      </p>
+      <div className="overflow-x-auto rounded-2xl border border-slate-200">
+        <table className="w-full text-left border-collapse text-[11px]">
+          <thead className="bg-slate-50 text-ink font-bold">
+            <tr>
+              <th className="p-2.5 border-b border-slate-200">Subprocessor</th>
+              <th className="p-2.5 border-b border-slate-200">Service Role</th>
+              <th className="p-2.5 border-b border-slate-200">Data Scope</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 text-slate-700">
+            {SUBPROCESSORS.map((sub) => (
+              <tr key={sub.provider}>
+                <td className="p-2.5 font-semibold text-ink align-top whitespace-nowrap">{sub.provider}</td>
+                <td className="p-2.5 align-top">{sub.purpose}</td>
+                <td className="p-2.5 align-top">{sub.scope}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-    </main>
-  );
-};
+    </section>
+
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">1.7 Data Retention</h2>
+      <p className="text-muted">
+        We retain information for as long as reasonably necessary to provide the service, maintain accounts, meet legal obligations, resolve disputes, prevent fraud and maintain security. When an account is deleted, information will be deleted or anonymized according to the applicable retention process and legal requirements. Backup copies may remain temporarily until their scheduled deletion or rotation.
+      </p>
+    </section>
+
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">1.8 Your Privacy Requests</h2>
+      <p className="text-muted">
+        You may contact us at{' '}
+        <a href={`mailto:${BRAND_CONTACT.email}`} className="font-bold text-emerald-700 hover:underline">
+          {BRAND_CONTACT.email}
+        </a>{' '}
+        to request access to personal information, correction of inaccurate information, deletion of information, information about processing and sharing, or assistance with account-related privacy requests. We may need to verify your identity before processing a request.
+      </p>
+    </section>
+
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">1.9 Security</h2>
+      <p className="text-muted">
+        We use appropriate technical and organizational safeguards intended to protect information against unauthorized access, alteration, disclosure and destruction. No online service can guarantee complete security. Users should use strong passwords and protect their devices and accounts.
+      </p>
+    </section>
+
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">1.10 Children&apos;s Privacy</h2>
+      <p className="text-muted">
+        leadNivash is intended for adults aged 18 and above and is not designed for children.
+      </p>
+    </section>
+
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">1.11 Changes to This Policy &amp; 1.12 Contact</h2>
+      <p className="text-muted">
+        We may update this Privacy Policy when our services, legal obligations or data practices change. Material changes will be communicated through appropriate platform notices. For privacy questions or requests, email{' '}
+        <a href={`mailto:${BRAND_CONTACT.email}`} className="font-bold text-emerald-700 hover:underline">
+          {BRAND_CONTACT.email}
+        </a>.
+      </p>
+    </section>
+  </LegalDocumentLayout>
+);
 
 /* =========================================================================
    3. TERMS OF SERVICE PAGE
    ========================================================================= */
-export const TermsPage: React.FC = () => {
-  return (
-    <main className="min-h-screen bg-bg text-text p-4 sm:p-6 max-w-4xl mx-auto space-y-6 text-xs leading-relaxed text-left">
-      <SEO
-        title="Terms of Service"
-        description="Commercial broker agreement, acceptable use terms, and workspace rules for using LeadNivash real estate SaaS in India."
-        canonicalPath="/terms"
-      />
-      <Link
-        to="/"
-        className="inline-flex items-center gap-1.5 font-bold text-emerald-700 hover:underline mb-2"
-      >
-        <ArrowLeft className="w-4 h-4" /> Back to Home
-      </Link>
+export const TermsPage: React.FC = () => (
+  <LegalDocumentLayout
+    title="2. Terms of Service"
+    seoDescription="Commercial SaaS agreement, acceptable use rules, liability terms, and Indian governing law for leadNivash."
+    canonicalPath="/terms"
+    badgeIcon={<Scale className="w-3.5 h-3.5 text-emerald-600" />}
+    badgeText="Effective Date: 2 Dec 2026 · Commercial SaaS Terms"
+  >
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">2.1 Acceptance</h2>
+      <p className="text-muted">
+        These Terms govern your use of leadNivash. By registering for or using the platform, you agree to these Terms and the applicable Privacy Policy. You must be at least 18 years old and legally capable of entering into a binding agreement.
+      </p>
+    </section>
 
-      <div className="space-y-1">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 font-bold text-[11px] border border-emerald-500/30">
-          <Scale className="w-3.5 h-3.5 text-emerald-600" />
-          <span>Commercial Broker Agreement · India Jurisdiction</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-black text-ink font-heading tracking-tight">
-          Terms of Service
-        </h1>
-        <p className="text-muted">Last Updated: November 2026 · Effective Date: November 2026</p>
-      </div>
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">2.2 Nature of the Service</h2>
+      <p className="text-muted">
+        leadNivash provides software tools for real-estate brokers and property consultants, including property inventory management, buyer and client management, inquiry organization, message extraction and processing tools, property matching assistance, property flyer generation, and business calculators and related utilities. leadNivash is a software provider; it is not itself a real-estate broker, property owner, buyer, seller, legal adviser or title-verification agency.
+      </p>
+    </section>
 
-      <div className="space-y-6 bg-surface p-6 sm:p-8 rounded-3xl border border-border">
-        {/* Section 1 */}
-        <section className="space-y-2">
-          <h2 className="text-sm font-bold text-ink">1. Acceptance of Terms & Eligibility</h2>
-          <p className="text-muted">
-            By creating an account, accessing, or using the LeadNivash platform, you acknowledge that you have read, understood, and agreed to be bound by these Terms of Service. This platform is strictly intended for licensed real estate brokers, property dealers, consultants, and real estate agencies aged 18 years or older.
-          </p>
-        </section>
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">2.3 No Property Verification Guarantee</h2>
+      <p className="text-muted">
+        leadNivash does not independently guarantee property ownership or title, legal validity of property documents, RERA registration or broker credentials, accuracy of property descriptions, absence of disputes, liens or encumbrances, or accuracy of information uploaded by users. Users must independently verify property and transaction information before relying on it.
+      </p>
+    </section>
 
-        {/* Section 2 */}
-        <section className="space-y-2">
-          <h2 className="text-sm font-bold text-ink">2. Calculations, Stamp Duty & Circle Rate Disclaimer</h2>
-          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 space-y-1.5">
-            <div className="flex items-center gap-2 text-amber-900 font-bold">
-              <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
-              <span>Important Regulatory Disclaimer</span>
-            </div>
-            <p className="text-[11px] text-amber-800 leading-relaxed">
-              The Circle Rate, Tehsil Stamp Duty, Loan EMI, and Land Unit Conversion (Gaj, Marla, Kanal, Bigha) tools provided on LeadNivash are automated calculation engines based on published municipal notifications and general sub-registrar guidelines. Because circle rates and registration charges may vary based on colony classifications, collector rate updates, and sub-registrar discretionary verification, <strong>all calculations must be verified with the competent Tehsil or Sub-Registrar office prior to deed execution</strong>. LeadNivash shall not be held liable for any registry discrepancy or financial loss arising from reliance on automated estimates.
-            </p>
-          </div>
-        </section>
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">2.4 User Responsibilities</h2>
+      <ul className="list-disc pl-5 space-y-1 text-slate-700">
+        <li>Provide accurate account information and protect your login credentials.</li>
+        <li>Upload information only when you have the lawful authority to do so.</li>
+        <li>Respect the privacy rights of buyers, owners and other individuals.</li>
+        <li>Avoid fraudulent, misleading or unlawful listings, spam, harassment and unauthorized communications.</li>
+        <li>Not attempt to access another user&apos;s account or data, or interfere with platform security or infrastructure.</li>
+      </ul>
+    </section>
 
-        {/* Section 3 */}
-        <section className="space-y-2">
-          <h2 className="text-sm font-bold text-ink">3. Data Ownership & Marketing Flyers</h2>
-          <p className="text-muted">
-            You retain 100% intellectual property ownership of all property listings, photos, client contact lists, and notes entered into your account. By uploading property details, you grant LeadNivash a non-exclusive, limited license solely to host, process, and generate masked flyers and AI matches on your behalf. LeadNivash does not sell, share, or broker your listings to other platform users.
-          </p>
-        </section>
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">2.5 Data Ownership</h2>
+      <p className="text-muted">
+        You retain your rights in the information and content you upload. You grant leadNivash a limited permission to host, process, store, back up and display that content as necessary to provide the service and perform actions you request. This permission does not transfer ownership of your data to leadNivash.
+      </p>
+    </section>
 
-        {/* Section 4 */}
-        <section className="space-y-2">
-          <h2 className="text-sm font-bold text-ink">4. Subscription Billing, Free Trial & Cancellations</h2>
-          <p className="text-muted">
-            LeadNivash provides a 14-day free trial on initial registration without requiring payment information. Subscriptions are offered as a Monthly Plan (₹399/month) or a Yearly Plan (₹3,999/year, with an exclusive special offer of ₹3,299/year available during your active 14-day free trial). Subscriptions grant unrestricted access to multi-device sync, cloud storage, and priority support. Subscriptions may be cancelled anytime from your Settings. For refund guidelines, please review our <Link to="/refund" className="underline font-bold text-emerald-700">Refund Policy</Link>.
-          </p>
-        </section>
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">2.6 AI and Automated Features</h2>
+      <p className="text-muted">
+        Automated extraction, matching and calculation features may produce incomplete or inaccurate results. You must review extracted information and matching results before saving, sharing or relying on them. A matching score is an algorithmic indication, not a guarantee that a property is suitable for a buyer.
+      </p>
+    </section>
 
-        {/* Section 5 */}
-        <section className="space-y-2">
-          <h2 className="text-sm font-bold text-ink">5. Acceptable Use Policy</h2>
-          <p className="text-muted">
-            You agree not to use LeadNivash to:
-          </p>
-          <ul className="list-disc pl-5 space-y-1 text-slate-700">
-            <li>Post fraudulent, deceptive, or non-existent property listings.</li>
-            <li>Interfere with, reverse-engineer, or breach tenant isolation boundaries.</li>
-            <li>Send unsolicited, spam, or harassing communications to buyers or brokers.</li>
-            <li>Scrape platform data or extract proprietary calculation engines.</li>
-          </ul>
-        </section>
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">2.7 Subscription and Payments</h2>
+      <p className="text-muted">
+        Available plans, prices, taxes, billing intervals and applicable promotional offers will be displayed at checkout. Where recurring billing or AutoPay is offered, the applicable renewal terms and authorization requirements will be disclosed during the payment process. Users may cancel future renewals through the available account settings or applicable payment-provider process. Cancellation does not automatically mean that an already completed payment will be refunded. See our{' '}
+        <Link to="/refund" className="underline font-bold text-emerald-700">Refund and Cancellation Policy</Link>.
+      </p>
+    </section>
 
-        {/* Section 6 */}
-        <section className="space-y-2">
-          <h2 className="text-sm font-bold text-ink">6. Limitation of Liability</h2>
-          <p className="text-muted">
-            To the maximum extent permitted under applicable law, LeadNivash and its operators shall not be liable for any indirect, incidental, punitive, or consequential damages, including loss of profits, deal commissions, or business goodwill, arising from platform downtime, network latency, or third-party service interruptions.
-          </p>
-        </section>
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">2.8 Suspension and Termination</h2>
+      <p className="text-muted">
+        We may restrict or suspend accounts where reasonably necessary to address fraud, unlawful activity, security risks, abuse, payment issues or material violations of these Terms. Where appropriate and legally permitted, we will provide notice and an opportunity to resolve the issue.
+      </p>
+    </section>
 
-        {/* Section 7 */}
-        <section className="space-y-2">
-          <h2 className="text-sm font-bold text-ink">7. Governing Law & Dispute Resolution</h2>
-          <p className="text-muted">
-            These Terms shall be governed by and construed in accordance with the laws of the Republic of India. Any disputes or claims arising out of or in connection with these Terms shall be subject to the exclusive jurisdiction of the competent courts in Panipat / Gurugram, Haryana.
-          </p>
-        </section>
-      </div>
-    </main>
-  );
-};
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">2.9 Third-Party Services</h2>
+      <p className="text-muted">
+        Some features depend on external providers, including hosting, authentication, payment and communication services. Their availability and performance may be outside our direct control.
+      </p>
+    </section>
+
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">2.10 Limitation of Liability &amp; 2.11 Indemnification</h2>
+      <p className="text-muted">
+        The platform is provided on an &ldquo;as available&rdquo; basis. To the maximum extent permitted by applicable law, leadNivash will not be liable for indirect or consequential losses, lost commissions, lost business opportunities, inaccurate user-uploaded information or third-party service interruptions. Nothing in these Terms excludes liability that cannot legally be excluded or restricted, and any financial limitation of liability is subject to applicable mandatory law. You are responsible for claims arising from your unlawful use of the platform, unauthorized uploads, misleading listings or violation of another person&apos;s rights, subject to applicable law.
+      </p>
+    </section>
+
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">2.12 Governing Law &amp; Jurisdiction · 2.13 Contact</h2>
+      <p className="text-muted">
+        These Terms are governed by the laws of India. Subject to applicable mandatory consumer-protection and statutory jurisdiction rules, any dispute arising out of or in connection with these Terms shall be subject to the competent courts in Haryana, India. For questions about these Terms, contact{' '}
+        <a href={`mailto:${BRAND_CONTACT.email}`} className="font-bold text-emerald-700 hover:underline">
+          {BRAND_CONTACT.email}
+        </a>.
+      </p>
+    </section>
+  </LegalDocumentLayout>
+);
 
 /* =========================================================================
-   4. REFUND & CANCELLATION POLICY PAGE
+   4. REFUND AND CANCELLATION POLICY PAGE
    ========================================================================= */
-export const RefundPolicyPage: React.FC = () => {
-  return (
-    <main className="min-h-screen bg-bg text-text p-4 sm:p-6 max-w-4xl mx-auto space-y-6 text-xs leading-relaxed text-left">
-      <SEO
-        title="Refund & Cancellation Policy"
-        description="Learn about LeadNivash 7-day money-back guarantee, free trial expiration rules, and subscription cancellation process."
-        canonicalPath="/refund"
-      />
-      <Link
-        to="/"
-        className="inline-flex items-center gap-1.5 font-bold text-emerald-700 hover:underline mb-2"
-      >
-        <ArrowLeft className="w-4 h-4" /> Back to Home
-      </Link>
+export const RefundPolicyPage: React.FC = () => (
+  <LegalDocumentLayout
+    title="3. Refund and Cancellation Policy"
+    seoDescription="Clear subscription billing, free trial rules, renewal cancellation, and refund request procedures for leadNivash."
+    canonicalPath="/refund"
+    badgeIcon={<RefreshCw className="w-3.5 h-3.5 text-emerald-600" />}
+    badgeText="Effective Date: 2 Dec 2026 · Transparent Billing & Cancellation"
+  >
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">3.1 Subscription Information &amp; 3.2 Free Trial</h2>
+      <p className="text-muted">
+        Subscription plans, prices, billing intervals and applicable taxes are displayed before payment. Please review the checkout details carefully before completing a purchase. Where a free trial is offered, its duration, eligibility and any conditions will be displayed during registration or activation. A free trial does not automatically mean that a paid subscription has started.
+      </p>
+    </section>
 
-      <div className="space-y-1">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 font-bold text-[11px] border border-emerald-500/30">
-          <RefreshCw className="w-3.5 h-3.5 text-emerald-600" />
-          <span>7-Day Money-Back Guarantee · Zero Risk</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-black text-ink font-heading tracking-tight">
-          Refund & Cancellation Policy
-        </h1>
-        <p className="text-muted">Last Updated: November 2026 · Effective Date: November 2026</p>
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">3.3 Subscription Renewal &amp; 3.4 Cancellation</h2>
+      <p className="text-muted">
+        If a plan includes automatic renewal, the renewal frequency, amount and authorization conditions will be disclosed before payment authorization. You are responsible for cancelling future renewals before the applicable renewal date if you do not wish to continue.
+      </p>
+      <p className="text-muted">
+        You may cancel future subscription renewals through the available account settings or applicable payment-provider mechanism. Unless otherwise stated, cancellation stops future renewals and does not automatically reverse an already completed billing transaction. Access to paid features continues until the end of the current paid subscription period, subject to applicable plan terms.
+      </p>
+    </section>
+
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">3.5 Refund Requests</h2>
+      <p className="text-muted">Refund requests are evaluated fairly according to:</p>
+      <ul className="list-disc pl-5 space-y-1 text-slate-700">
+        <li>The plan purchased and date of purchase.</li>
+        <li>The reason for the request and any applicable promotional conditions.</li>
+        <li>Applicable consumer-protection and other mandatory laws.</li>
+      </ul>
+      <p className="text-muted">
+        We do not promise that every completed payment is automatically refundable. However, duplicate charges, verified payment-processing errors and other legally refundable transactions will be addressed appropriately.
+      </p>
+    </section>
+
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">3.6 How to Request a Refund</h2>
+      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5 text-slate-700">
+        <p>
+          Email:{' '}
+          <a href={`mailto:${BRAND_CONTACT.email}`} className="font-bold text-emerald-700 hover:underline">
+            {BRAND_CONTACT.email}
+          </a>
+        </p>
+        <p>Please include: registered email address, transaction or payment reference, subscription plan, date of payment, and reason for the request.</p>
+        <p className="font-semibold text-amber-800">
+          Security reminder: Never send passwords, OTPs, full card numbers or UPI PINs.
+        </p>
       </div>
+    </section>
 
-      <div className="space-y-6 bg-surface p-6 sm:p-8 rounded-3xl border border-border">
-        <section className="space-y-2">
-          <h2 className="text-sm font-bold text-ink">1. 14-Day Free Pilot (No Payment Needed)</h2>
-          <p className="text-muted">
-            Every new broker is entitled to a 14-day zero-risk trial of LeadNivash. No credit card or upfront deposit is required to start your pilot. You can explore all premium features, test Quick Chat voice matching, and evaluate the platform before making any financial commitment.
-          </p>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="text-sm font-bold text-ink">2. 7-Day Unconditional Refund Window</h2>
-          <p className="text-muted">
-            If you upgrade to our Yearly Plan (standard ₹3,999/year or trial special offer ₹3,299/year) and find that the platform does not meet your agency’s operational expectations, you may request a <strong>100% full refund within 7 calendar days</strong> of your initial payment date.
-          </p>
-          <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-500/30 text-[11px] text-slate-700">
-            <strong>Fair Use Condition:</strong> The refund will be granted in full provided the account has not exported bulk proprietary database reports exceeding normal trial usage.
-          </div>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="text-sm font-bold text-ink">3. How to Request a Refund</h2>
-          <p className="text-muted">
-            To initiate a refund, simply send an email to <a href={`mailto:${BRAND_CONTACT.email}`} className="underline font-bold text-emerald-700">{BRAND_CONTACT.email}</a> or submit a request via our <Link to="/contact" className="underline font-bold text-emerald-700">Contact & Support Desk</Link> with:
-          </p>
-          <ul className="list-disc pl-5 space-y-1 text-slate-700">
-            <li>Your registered broker mobile number or login email.</li>
-            <li>Payment transaction ID / invoice reference.</li>
-            <li>A brief description of why the platform was not a fit (for our engineering improvement).</li>
-          </ul>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="text-sm font-bold text-ink">4. Processing Timelines</h2>
-          <p className="text-muted">
-            Once approved, refunds are credited back to the original payment source (UPI, Debit Card, Credit Card, or Net Banking) within <strong>5 to 7 business days</strong>, depending on your bank's clearing cycle.
-          </p>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="text-sm font-bold text-ink">5. Subscription Cancellation</h2>
-          <p className="text-muted">
-            You may cancel future renewals of your subscription at any time via your <Link to="/app/settings" className="underline font-bold text-emerald-700">Settings</Link> portal. Upon cancellation, your account will remain active until the end of the paid annual term, after which it will safely downgrade to read-only access.
-          </p>
-        </section>
-      </div>
-    </main>
-  );
-};
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">3.7 Refund Processing &amp; 3.8 Policy Changes</h2>
+      <p className="text-muted">
+        Approved refunds are initiated through the original payment method or applicable payment provider; actual credit timelines depend on the bank or payment provider. Changes to subscription and refund conditions will be communicated through the platform or relevant checkout disclosures.
+      </p>
+    </section>
+  </LegalDocumentLayout>
+);
 
 /* =========================================================================
-   5. COOKIE & TRACKING POLICY PAGE
+   5. DISCLAIMER PAGE
    ========================================================================= */
-export const CookiePolicyPage: React.FC = () => {
-  return (
-    <main className="min-h-screen bg-bg text-text p-4 sm:p-6 max-w-4xl mx-auto space-y-6 text-xs leading-relaxed text-left">
-      <SEO
-        title="Cookie Policy & Web Storage"
-        description="Details on strictly necessary session cookies and local preferences used by LeadNivash with zero third-party ad tracking."
-        canonicalPath="/cookies"
-      />
-      <Link
-        to="/"
-        className="inline-flex items-center gap-1.5 font-bold text-emerald-700 hover:underline mb-2"
-      >
-        <ArrowLeft className="w-4 h-4" /> Back to Home
-      </Link>
+export const DisclaimerPage: React.FC = () => (
+  <LegalDocumentLayout
+    title="4. Platform Disclaimer"
+    seoDescription="Important legal disclaimer regarding property information, AI extraction, property matching, calculators, and business outcomes on leadNivash."
+    canonicalPath="/disclaimer"
+    badgeIcon={<AlertTriangle className="w-3.5 h-3.5 text-amber-600" />}
+    badgeText="Effective Date: 2 Dec 2026 · Important Service & Regulatory Notice"
+  >
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">4.1 Software Service Only</h2>
+      <p className="text-muted">
+        leadNivash is a software platform designed to support real-estate brokers and property consultants. It does not act as a real-estate agent, legal adviser, financial adviser, property valuer or title-verification service.
+      </p>
+    </section>
 
-      <div className="space-y-1">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 font-bold text-[11px] border border-emerald-500/30">
-          <Cookie className="w-3.5 h-3.5 text-emerald-600" />
-          <span>Zero Third-Party Ad Trackers</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-black text-ink font-heading tracking-tight">
-          Cookie & Web Storage Policy
-        </h1>
-        <p className="text-muted">Last Updated: November 2026 · Effective Date: November 2026</p>
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">4.2 Property Information</h2>
+      <p className="text-muted">
+        Property details, prices, descriptions, owner information and documents are generally supplied by users or other sources. Users must independently verify information before making business or transaction decisions.
+      </p>
+    </section>
+
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">4.3 AI and Message Extraction &amp; 4.4 Property Matching</h2>
+      <p className="text-muted">
+        Automated tools may extract names, prices, locations, budgets and requirements from text or voice content, which may contain errors, omissions or incorrect interpretations. Users must review and correct extracted information before relying on it. Buyer-property matching results are generated using available information and platform logic and are not professional property recommendations, appraisals or guarantees of a successful transaction.
+      </p>
+    </section>
+
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">4.5 Calculators and Estimates</h2>
+      <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 space-y-1.5">
+        <p className="text-[11px] text-amber-900 leading-relaxed">
+          Stamp duty, registration charges, EMI, land-unit conversions and similar tools provide estimates or informational calculations. Actual amounts may vary based on government notifications, local rules, property characteristics, lender terms and other circumstances. Always verify official amounts with the relevant authority or financial institution.
+        </p>
       </div>
+    </section>
 
-      <div className="space-y-6 bg-surface p-6 sm:p-8 rounded-3xl border border-border">
-        <section className="space-y-2">
-          <h2 className="text-sm font-bold text-ink">1. What Are Cookies and Local Storage?</h2>
-          <p className="text-muted">
-            Cookies and web storage tokens are small text records stored on your browser or device when you navigate a website. LeadNivash utilizes essential session storage to authenticate brokers, maintain state across page transitions, and store user preferences.
-          </p>
-        </section>
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">4.6 Third-Party Availability &amp; 4.7 No Guarantee of Business Results</h2>
+      <p className="text-muted">
+        Some platform functions depend on external infrastructure, internet connectivity, payment providers and other services whose uninterrupted availability cannot be guaranteed. leadNivash does not guarantee property sales, rentals, commissions, buyer conversions, revenue or any particular commercial outcome. Users remain responsible for their business decisions and transactions.
+      </p>
+    </section>
 
-        <section className="space-y-3">
-          <h2 className="text-sm font-bold text-ink">2. Categories of Cookies We Use</h2>
-          
-          <div className="space-y-3">
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-              <h3 className="font-bold text-ink flex items-center justify-between">
-                <span>Strictly Essential Tokens</span>
-                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Mandatory</span>
-              </h3>
-              <p className="text-[11px] text-muted mt-1">
-                Required for core authentication and security. Includes JWT authentication headers, cross-site request forgery defenses, and multi-device session continuity. These tokens cannot be deactivated without logging you out.
-              </p>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-              <h3 className="font-bold text-ink flex items-center justify-between">
-                <span>Functional & Preference Tokens</span>
-                <span className="text-[10px] font-bold text-brand-700 bg-brand-100 px-2 py-0.5 rounded-full">Functional</span>
-              </h3>
-              <p className="text-[11px] text-muted mt-1">
-                Remembers your regional calculation preferences (e.g., 25 Gaj vs 30.25 Gaj per Marla for Panipat/Haryana), UI theme (Dark/Light mode), and cookie consent state.
-              </p>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-              <h3 className="font-bold text-ink flex items-center justify-between">
-                <span>Performance & Speed Telemetry</span>
-                <span className="text-[10px] font-bold text-slate-700 bg-slate-200 px-2 py-0.5 rounded-full">Anonymized</span>
-              </h3>
-              <p className="text-[11px] text-muted mt-1">
-                Powered by Vercel Speed Insights to monitor Core Web Vitals and page render latency. All metrics are aggregated and anonymous.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="text-sm font-bold text-ink">3. Zero Advertising or Cross-Site Tracking</h2>
-          <p className="text-muted">
-            LeadNivash <strong>never uses third-party advertising tracking cookies, retargeting pixels, or behavioral marketing beacons</strong>. Your activity on our platform is never sold or made available to commercial data brokers.
-          </p>
-        </section>
-
-        <section className="space-y-2">
-          <h2 className="text-sm font-bold text-ink">4. How to Control and Clear Cookies</h2>
-          <p className="text-muted">
-            You can configure your browser (Google Chrome, Apple Safari, Mozilla Firefox, Microsoft Edge) to reject or delete cookies at any time. Note that clearing essential authentication cookies will terminate your active session and require you to log in again.
-          </p>
-        </section>
-      </div>
-    </main>
-  );
-};
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">4.8 Contact</h2>
+      <p className="text-muted">
+        For questions about this Disclaimer, contact{' '}
+        <a href={`mailto:${BRAND_CONTACT.email}`} className="font-bold text-emerald-700 hover:underline">
+          {BRAND_CONTACT.email}
+        </a>.
+      </p>
+    </section>
+  </LegalDocumentLayout>
+);
 
 /* =========================================================================
-   6. CONTACT FOUNDER & SUPPORT PAGE
+   6. COOKIE AND WEB STORAGE POLICY PAGE
+   ========================================================================= */
+export const CookiePolicyPage: React.FC = () => (
+  <LegalDocumentLayout
+    title="5. Cookie and Web Storage Policy"
+    seoDescription="Disclosure of essential cookies, browser storage, and Vercel Speed Insights performance telemetry used by leadNivash."
+    canonicalPath="/cookies"
+    badgeIcon={<Cookie className="w-3.5 h-3.5 text-emerald-600" />}
+    badgeText="Effective Date: 2 Dec 2026 · Cookies, Web Storage & Performance"
+  >
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">5.1 Introduction &amp; 5.2 Essential Technologies</h2>
+      <p className="text-muted">
+        leadNivash may use cookies, browser storage and similar technologies to operate the platform, maintain sessions, remember preferences and improve reliability, including authentication and session management, security and fraud prevention, remembering user preferences, maintaining selected display settings, recording consent and policy versions, and supporting essential application functions.
+      </p>
+    </section>
+
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">5.3 Browser Storage</h2>
+      <p className="text-muted">
+        The platform may use local storage or session storage for selected preferences and application functions. Clearing browser storage may remove saved preferences or sign you out.
+      </p>
+    </section>
+
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">5.4 Performance Monitoring</h2>
+      <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1 text-slate-700">
+        <strong className="text-ink block">Vercel Speed Insights</strong>
+        <p>
+          We use <strong>Vercel Speed Insights</strong> (provided by Vercel Inc.) to measure application speed, Core Web Vitals, route latency, and technical performance across devices and browsers so we can diagnose slowdowns and errors. We do not use third-party advertising cookies or sell visitor browsing profiles.
+        </p>
+      </div>
+    </section>
+
+    <section className="space-y-2">
+      <h2 className="text-sm font-bold text-ink">5.5 Managing Cookies, 5.6 Changes &amp; 5.7 Contact</h2>
+      <p className="text-muted">
+        Users can manage or delete cookies through their browser settings; disabling essential cookies or browser storage may affect login and other platform functionality. This Policy may be updated as our technical implementation changes. For questions about cookies and browser storage, contact{' '}
+        <a href={`mailto:${BRAND_CONTACT.email}`} className="font-bold text-emerald-700 hover:underline">
+          {BRAND_CONTACT.email}
+        </a>.
+      </p>
+    </section>
+  </LegalDocumentLayout>
+);
+
+/* =========================================================================
+   7. CONTACT FOUNDER & SUPPORT PAGE
    ========================================================================= */
 export const ContactPage: React.FC = () => {
   const [name, setName] = useState('');
@@ -564,7 +710,7 @@ export const ContactPage: React.FC = () => {
     <main className="min-h-screen bg-bg text-text p-4 sm:p-6 max-w-xl mx-auto space-y-6 text-left">
       <SEO
         title="Contact Support & Helpdesk"
-        description="Connect with the LeadNivash onboarding and support team via WhatsApp, phone, or email for real estate broker workspace setup."
+        description="Connect with the leadNivash onboarding and support team via email or inquiry form for real estate broker workspace setup."
         canonicalPath="/contact"
       />
       <Link
@@ -576,10 +722,10 @@ export const ContactPage: React.FC = () => {
 
       <div>
         <h1 className="text-2xl font-black text-ink font-heading tracking-tight">
-          Contact Founder & Support
+          Contact Founder &amp; Support
         </h1>
         <p className="text-xs text-muted mt-1">
-          Have questions about the platform, onboarding, or custom agency setups? Connect with our team directly.
+          Have questions about the platform, onboarding, billing, or custom agency setups? Connect with our team directly.
         </p>
       </div>
 
@@ -606,7 +752,7 @@ export const ContactPage: React.FC = () => {
             <MessageCircle className="w-4 h-4" />
           </div>
           <div>
-            <span className="text-[10px] text-muted block uppercase font-bold">Support & Demo Desk</span>
+            <span className="text-[10px] text-muted block uppercase font-bold">Support &amp; Demo Desk</span>
             <span>Request Callback Below</span>
           </div>
         </a>
@@ -619,7 +765,7 @@ export const ContactPage: React.FC = () => {
             Connect With Us
           </span>
           <span className="text-xs text-slate-600">
-            Follow product updates, broker tips & releases on official channels
+            Follow product updates, broker tips &amp; releases on official channels
           </span>
         </div>
         <SocialLinks variant="light" showLabels />
@@ -636,7 +782,7 @@ export const ContactPage: React.FC = () => {
           <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto mb-2" />
           <h2 className="text-base font-black text-ink font-heading">Message Received</h2>
           <p className="text-muted max-w-sm mx-auto">
-            Thank you for reaching out! A LeadNivash specialist will connect with you on WhatsApp within 1 business hour.
+            Thank you for reaching out! Our team will review your inquiry and follow up promptly.
           </p>
         </div>
       ) : (
