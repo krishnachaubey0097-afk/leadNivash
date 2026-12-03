@@ -153,7 +153,7 @@ export class CashfreeService {
       plan_max_amount: plan.amountINR,
       plan_intervals: plan.intervals,
       plan_interval_type: plan.intervalType,
-      plan_note: `LeadNivash ${plan.name} (AutoPay)`,
+      plan_note: `LeadNivash ${plan.name} AutoPay`,
     });
 
     if (createRes.ok || createRes.status === 409) {
@@ -289,7 +289,7 @@ export class CashfreeService {
         return_url: `${origin}/app/settings?section=subscription&cf_order_id=${encodeURIComponent(orderId)}`,
         notify_url: `${backendBase}/api/v1/payments/cashfree/webhook`,
       },
-      order_note: `${plan.name} (${plan.planCode})`,
+      order_note: `${plan.name} - ${plan.planCode}`,
     });
 
     if (!orderRes.ok || !orderRes.data?.payment_session_id) {
