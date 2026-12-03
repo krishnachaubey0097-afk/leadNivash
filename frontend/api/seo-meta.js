@@ -172,6 +172,39 @@ export default async function handler(req, res) {
   const imageEsc = escapeHtml(image);
   const canonicalEsc = escapeHtml(canonicalUrl);
 
+  const structuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: 'leadNivash',
+      url: `${SITE_URL}/`,
+      logo: `${SITE_URL}/logo-icon.png`,
+      email: 'contact@leadnivash.com',
+      sameAs: [
+        'https://x.com/leadnivassh',
+        'https://www.instagram.com/leadnivash',
+        'https://www.linkedin.com/in/leadnivash',
+      ],
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: 'leadNivash Broker OS',
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web',
+      url: `${SITE_URL}/`,
+      description:
+        'AI-powered WhatsApp real estate broker CRM for property listings, instant buyer matching, branded flyers, and Pan-India property calculators.',
+      offers: {
+        '@type': 'AggregateOffer',
+        priceCurrency: 'INR',
+        lowPrice: '0',
+        highPrice: '3999',
+        offerCount: '4',
+      },
+    },
+  ];
+
   const html = `<!doctype html>
 <html lang="en">
   <head>
@@ -179,7 +212,8 @@ export default async function handler(req, res) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${titleEsc}</title>
     <meta name="description" content="${descEsc}" />
-    <meta name="robots" content="index, follow" />
+    <meta name="keywords" content="real estate broker CRM India, WhatsApp property parser, buyer matching software, stamp duty calculator India, leadNivash" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="${canonicalEsc}" />
     <meta property="og:type" content="${escapeHtml(meta.ogType)}" />
     <meta property="og:locale" content="en_IN" />
@@ -190,6 +224,7 @@ export default async function handler(req, res) {
     <meta property="og:image" content="${imageEsc}" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="${titleEsc}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@leadnivassh" />
     <meta name="twitter:creator" content="@leadnivassh" />
@@ -197,8 +232,21 @@ export default async function handler(req, res) {
     <meta name="twitter:title" content="${titleEsc}" />
     <meta name="twitter:description" content="${descEsc}" />
     <meta name="twitter:image" content="${imageEsc}" />
+    <script type="application/ld+json">${JSON.stringify(structuredData)}</script>
   </head>
   <body>
+    <header>
+      <nav aria-label="Primary">
+        <a href="${SITE_URL}/">Home</a> |
+        <a href="${SITE_URL}/pricing">Pricing</a> |
+        <a href="${SITE_URL}/contact">Contact</a> |
+        <a href="${SITE_URL}/privacy">Privacy Policy</a> |
+        <a href="${SITE_URL}/terms">Terms of Service</a> |
+        <a href="${SITE_URL}/refund">Refund Policy</a> |
+        <a href="${SITE_URL}/disclaimer">Disclaimer</a> |
+        <a href="${SITE_URL}/cookies">Cookie Policy</a>
+      </nav>
+    </header>
     <main>
       <h1>${titleEsc}</h1>
       <p>${descEsc}</p>

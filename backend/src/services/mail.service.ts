@@ -93,8 +93,67 @@ class MailService {
     return (
       env.EMAIL_FROM?.trim() ||
       env.SMTP_FROM?.trim() ||
-      (env.SMTP_USER?.trim() ? `LeadNivash <${env.SMTP_USER.trim()}>` : 'LeadNivash <leadnivash@gmail.com>')
+      (env.SMTP_USER?.trim() ? `leadNivash <${env.SMTP_USER.trim()}>` : 'leadNivash <contact@leadnivash.com>')
     );
+  }
+
+  private getReplyToAddress(): string {
+    return 'contact@leadnivash.com';
+  }
+
+  private renderBrandedEmail(opts: {
+    badge: string;
+    title: string;
+    subtitle: string;
+    bodyHtml: string;
+    footerNote?: string;
+  }): string {
+    const { badge, title, subtitle, bodyHtml, footerNote } = opts;
+    return `
+      <!doctype html>
+      <html lang="en">
+      <body style="margin:0;padding:24px 12px;background-color:#F5F7F4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#12140F;">
+        <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:18px;border:1px solid #E2E8DF;overflow:hidden;">
+          <tr>
+            <td style="background:#12140F;padding:20px 26px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td style="font-size:19px;font-weight:800;color:#ffffff;letter-spacing:-0.02em;">
+                    lead<span style="color:#D7F79A;">Nivash</span>
+                  </td>
+                  <td align="right">
+                    <span style="display:inline-block;padding:4px 10px;border-radius:999px;background:#D7F79A;color:#12140F;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;">
+                      ${badge}
+                    </span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:28px 26px 22px;">
+              <h1 style="margin:0 0 8px;font-size:21px;line-height:1.3;font-weight:800;color:#12140F;">
+                ${title}
+              </h1>
+              <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#475569;">
+                ${subtitle}
+              </p>
+              ${bodyHtml}
+            </td>
+          </tr>
+          <tr>
+            <td style="background:#F8FAF7;padding:16px 26px;border-top:1px solid #E2E8DF;font-size:11px;line-height:1.6;color:#64748B;">
+              ${footerNote ? `<p style="margin:0 0 8px;color:#475569;">${footerNote}</p>` : ''}
+              <p style="margin:0;">
+                <strong>leadNivash</strong> · Real Estate Broker Operating System<br />
+                Website: <a href="https://leadnivash.com" style="color:#018E45;text-decoration:none;font-weight:600;">leadnivash.com</a> · Support: <a href="mailto:contact@leadnivash.com" style="color:#018E45;text-decoration:none;font-weight:600;">contact@leadnivash.com</a>
+              </p>
+            </td>
+          </tr>
+        </table>
+      </body>
+      </html>
+    `.trim();
   }
 
   private extractEmailAndName(rawFrom: string): { email: string; name: string } {
@@ -119,6 +178,7 @@ class MailService {
       body: JSON.stringify({
         from: this.getFromAddress(),
         to: [msg.to],
+        reply_to: this.getReplyToAddress(),
         subject: msg.subject,
         text: msg.text,
         html: msg.html,
@@ -150,6 +210,7 @@ class MailService {
       body: JSON.stringify({
         sender,
         to: [{ email: msg.to }],
+        replyTo: { email: this.getReplyToAddress(), name: 'leadNivash Support' },
         subject: msg.subject,
         textContent: msg.text,
         htmlContent: msg.html,
@@ -169,9 +230,11 @@ class MailService {
     }
 
     const from = this.getFromAddress();
+    const replyTo = this.getReplyToAddress();
     try {
       await this.transporter.sendMail({
         from,
+        replyTo,
         to: msg.to,
         subject: msg.subject,
         text: msg.text,
@@ -202,6 +265,7 @@ class MailService {
       );
       await fallbackTransport.sendMail({
         from,
+        replyTo,
         to: msg.to,
         subject: msg.subject,
         text: msg.text,
@@ -366,31 +430,31 @@ class MailService {
       : `You requested a password reset for your leadNivash account.\n\nClick the link below to set a new password:\n${resetUrl}\n\nThis link will expire in 30 minutes. If you did not request this, please ignore this email.`;
     const otpBlock = otp
       ? `
-        <div style="margin: 20px 0; padding: 18px; background: #F7F9F8; border: 1px solid #D5E2DA; border-radius: 12px; text-align: center;">
-          <p style="margin: 0 0 6px; font-size: 11px; font-weight: 700; color: #018E45; text-transform: uppercase; letter-spacing: 0.08em;">6-Digit Reset OTP (Valid 10 Minutes)</p>
-          <span style="font-size: 32px; font-weight: 900; letter-spacing: 8px; color: #018E45; font-family: monospace;">${otp}</span>
+        <div style="margin:0 0 20px;padding:18px;background:#F7F9F8;border:1px solid #D5E2DA;border-radius:12px;text-align:center;">
+          <p style="margin:0 0 6px;font-size:11px;font-weight:700;color:#018E45;text-transform:uppercase;letter-spacing:0.08em;">
+            6-Digit Reset OTP (Valid 10 Minutes)
+          </p>
+          <span style="font-size:32px;font-weight:900;letter-spacing:8px;color:#018E45;font-family:monospace;">${otp}</span>
         </div>
       `
       : '';
-    const html = `
-      <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 14px; background: #ffffff;">
-        <h2 style="color: #12140F; margin-top: 0;">Reset Your leadNivash Password</h2>
-        <p style="color: #475569; font-size: 15px; line-height: 1.5;">
-          ${otp ? 'Enter the 6-digit OTP verification code below to reset your password, or use the direct reset link:' : 'We received a request to reset the password for your leadNivash broker workspace.'}
-        </p>
+    const html = this.renderBrandedEmail({
+      badge: 'Security Reset',
+      title: 'Reset Your Workspace Password',
+      subtitle: otp
+        ? 'Enter the 6-digit OTP verification code below to reset your password, or use the direct reset button:'
+        : 'We received a request to reset the password for your leadNivash broker workspace.',
+      bodyHtml: `
         ${otpBlock}
-        <div style="margin: 20px 0;">
-          <a href="${resetUrl}" style="background-color: #018E45; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 10px; font-weight: bold; display: inline-block;">
-            Reset Password via Link
+        <div style="margin:18px 0 8px;">
+          <a href="${resetUrl}" style="display:inline-block;background-color:#12140F;color:#ffffff;padding:12px 22px;text-decoration:none;border-radius:10px;font-weight:700;font-size:13px;">
+            Reset Password via Link &rarr;
           </a>
         </div>
-        <p style="color: #64748b; font-size: 13px;">
-          OTP code expires in 10 minutes; reset link expires in 30 minutes. If you did not request a password reset, you can safely ignore this email.
-        </p>
-        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
-        <p style="color: #94a3b8; font-size: 12px;">leadNivash · Real Estate Broker Operating System</p>
-      </div>
-    `;
+      `,
+      footerNote:
+        'OTP code expires in 10 minutes and the reset link expires in 30 minutes. Never share OTP codes or passwords with anyone.',
+    });
 
     try {
       const result = await this.dispatchEmail({ to, subject, text, html });
@@ -420,27 +484,22 @@ class MailService {
       purpose === 'register'
         ? 'complete your LeadNivash registration'
         : 'sign in to your LeadNivash broker workspace';
-    const subject = `Your LeadNivash Verification Code: ${otp}`;
-    const text = `Your LeadNivash verification code is ${otp}. Enter this code to ${actionLabel}. It expires in 10 minutes.`;
-    const html = `
-      <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 14px; background: #ffffff;">
-        <div style="display: inline-block; padding: 4px 10px; border-radius: 999px; background: #E9FAEF; color: #018E45; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;">
-          LeadNivash Verification
+    const subject = `Your leadNivash Verification Code: ${otp}`;
+    const text = `Your leadNivash verification code is ${otp}. Enter this code to ${actionLabel}. It expires in 10 minutes.`;
+    const html = this.renderBrandedEmail({
+      badge: 'Verification OTP',
+      title: 'Verify Your Email Address',
+      subtitle: `Use the 6-digit verification code below to ${actionLabel}:`,
+      bodyHtml: `
+        <div style="margin:0 0 18px;padding:18px;background:#F7F9F8;border:1px solid #D5E2DA;border-radius:12px;text-align:center;">
+          <span style="font-size:32px;font-weight:900;letter-spacing:8px;color:#018E45;font-family:monospace;">${otp}</span>
         </div>
-        <h2 style="color: #12140F; margin: 12px 0 8px; font-size: 20px;">Verify Your Email Address</h2>
-        <p style="color: #475569; font-size: 14px; line-height: 1.5; margin: 0;">
-          Use the 6-digit verification code below to ${actionLabel}:
+        <p style="margin:0;font-size:12px;color:#475569;line-height:1.5;">
+          This code expires in <strong>10 minutes</strong>. If you did not initiate this request, you can safely ignore this email.
         </p>
-        <div style="margin: 22px 0; padding: 18px; background: #F7F9F8; border: 1px solid #D5E2DA; border-radius: 12px; text-align: center;">
-          <span style="font-size: 32px; font-weight: 900; letter-spacing: 8px; color: #018E45; font-family: monospace;">${otp}</span>
-        </div>
-        <p style="color: #64748b; font-size: 12px; line-height: 1.5;">
-          This code expires in <strong>10 minutes</strong>. Never share this OTP with anyone. If you did not request it, you can ignore this email.
-        </p>
-        <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
-        <p style="color: #94a3b8; font-size: 11px; margin: 0;">LeadNivash · India's Real Estate Broker Operating System</p>
-      </div>
-    `;
+      `,
+      footerNote: 'Never share your 6-digit OTP code with anyone. leadNivash support will never ask for your OTP.',
+    });
 
     if (this.isSmtpConfigured() && env.NODE_ENV !== 'test') {
       try {
@@ -472,6 +531,75 @@ class MailService {
 
     logger.info(`[MailService:Dev] Verification OTP (${purpose}) for ${to}: ${otp}`);
     return { delivered: false, mode: 'dev_preview' };
+  }
+
+  async sendWelcomeEmail(to: string, name: string): Promise<void> {
+    if (!this.isSmtpConfigured() || env.NODE_ENV === 'test') return;
+    const firstName = (name || 'Broker').trim().split(/\s+/)[0];
+    const subject = 'Welcome to leadNivash — Your 14-Day Free Trial Is Active';
+    const text = `Hi ${firstName},\n\nWelcome to leadNivash! Your broker workspace and 14-day free trial are now active at https://leadnivash.com/app.\n\nReply to contact@leadnivash.com anytime if you need help setting up listings or flyers.`;
+    const html = this.renderBrandedEmail({
+      badge: 'Welcome',
+      title: `Welcome aboard, ${firstName}!`,
+      subtitle: 'Your private real estate broker workspace and 14-day free trial are active.',
+      bodyHtml: `
+        <div style="padding:14px 16px;background:#F7F9F8;border:1px solid #D5E2DA;border-radius:12px;font-size:13px;color:#334155;line-height:1.6;margin:0 0 18px;">
+          <strong style="color:#12140F;display:block;margin-bottom:6px;">Quick Next Steps:</strong>
+          &bull; Paste any WhatsApp listing into <strong>Quick Chat</strong> for instant AI parsing<br />
+          &bull; Keep private seller/owner phone numbers isolated in your encrypted vault<br />
+          &bull; Share branded property flyers &amp; export Excel/PDF reports cleanly
+        </div>
+        <a href="https://leadnivash.com/app" style="display:inline-block;background-color:#12140F;color:#ffffff;padding:12px 22px;text-decoration:none;border-radius:10px;font-weight:700;font-size:13px;">
+          Open Broker Workspace &rarr;
+        </a>
+      `,
+      footerNote: 'Need onboarding support? Simply reply to this email or write to contact@leadnivash.com.',
+    });
+    try {
+      await this.dispatchEmail({ to, subject, text, html });
+    } catch (err: any) {
+      logger.warn(`Non-blocking welcome email skipped: ${err?.message || 'unknown'}`);
+    }
+  }
+
+  async sendSubscriptionReceiptEmail(opts: {
+    to: string;
+    name: string;
+    planName: string;
+    amountINR: number;
+    referenceId: string;
+    expiresAt: Date;
+  }): Promise<void> {
+    if (!this.isSmtpConfigured() || env.NODE_ENV === 'test') return;
+    const formattedExpiry = opts.expiresAt.toLocaleDateString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+    const subject = `leadNivash Plan Activated — ${opts.planName} (₹${opts.amountINR})`;
+    const text = `Hi ${opts.name},\n\nYour ${opts.planName} subscription (₹${opts.amountINR}) is active through ${formattedExpiry}. Reference: ${opts.referenceId}.\n\nManage billing anytime at https://leadnivash.com/app/settings.`;
+    const html = this.renderBrandedEmail({
+      badge: 'Payment Confirmed',
+      title: 'Your Subscription Is Active',
+      subtitle: `Thank you, ${opts.name}. Your ${opts.planName} has been activated on your broker workspace.`,
+      bodyHtml: `
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #D5E2DA;border-radius:12px;background:#F7F9F8;font-size:13px;margin:0 0 18px;">
+          <tr><td style="padding:10px 14px;color:#64748B;">Plan</td><td align="right" style="padding:10px 14px;font-weight:700;color:#12140F;">${opts.planName}</td></tr>
+          <tr><td style="padding:10px 14px;border-top:1px solid #E2E8DF;color:#64748B;">Amount Paid</td><td align="right" style="padding:10px 14px;border-top:1px solid #E2E8DF;font-weight:700;color:#018E45;">&#8377;${opts.amountINR}</td></tr>
+          <tr><td style="padding:10px 14px;border-top:1px solid #E2E8DF;color:#64748B;">Active Through</td><td align="right" style="padding:10px 14px;border-top:1px solid #E2E8DF;font-weight:700;color:#12140F;">${formattedExpiry}</td></tr>
+          <tr><td style="padding:10px 14px;border-top:1px solid #E2E8DF;color:#64748B;">Reference ID</td><td align="right" style="padding:10px 14px;border-top:1px solid #E2E8DF;font-family:monospace;color:#334155;">${opts.referenceId}</td></tr>
+        </table>
+        <a href="https://leadnivash.com/app/settings" style="display:inline-block;background-color:#12140F;color:#ffffff;padding:12px 22px;text-decoration:none;border-radius:10px;font-weight:700;font-size:13px;">
+          View Billing Settings &rarr;
+        </a>
+      `,
+      footerNote: 'Billing questions or refund requests: email contact@leadnivash.com with your Reference ID.',
+    });
+    try {
+      await this.dispatchEmail({ to: opts.to, subject, text, html });
+    } catch (err: any) {
+      logger.warn(`Non-blocking payment receipt email skipped: ${err?.message || 'unknown'}`);
+    }
   }
 }
 

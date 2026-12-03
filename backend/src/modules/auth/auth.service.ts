@@ -174,6 +174,10 @@ export class AuthService {
       sessionId,
     });
 
+    if (action === 'register') {
+      void mailService.sendWelcomeEmail(user.email, user.name);
+    }
+
     return {
       accessToken,
       refreshCookieValue: `${sessionId}.${secret}`,
@@ -295,6 +299,8 @@ export class AuthService {
       role: user.role,
       sessionId,
     });
+
+    void mailService.sendWelcomeEmail(user.email, user.name);
 
     return {
       accessToken,
@@ -1246,7 +1252,14 @@ export class AuthService {
         sessions: [],
       });
 
-      return this.issueSessionForUser(user, 'google', 'register', ip, deviceLabel);
+      return this.issueSessionForUser(
+        user,
+        'google',
+        'register',
+        ip,
+        deviceLabel,
+        data.consent || { termsAccepted: true, privacyVersion: '2026-12-03' }
+      );
     }
 
     // Existing account: link Google ID & verified email seamlessly

@@ -58,4 +58,37 @@ describe('MailService Webhook & Provider Failover', () => {
     expect(res.mode).toBe('brevo');
     expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
+
+  it('sends branded Resend OTP, Welcome, and Subscription Receipt emails with reply_to contact@leadnivash.com', async () => {
+    (env as any).RESEND_API_KEY = 're_test_key_123';
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: true,
+      text: async () => JSON.stringify({ id: 'resend_email_1' }),
+    } as any);
+
+    const otpRes = await mailService.sendVerificationOtp('newbroker@leadnivash.com', '849201', 'login');
+    expect(otpRes.delivered).toBe(true);
+    expect(otpRes.mode).toBe('resend');
+
+    await mailService.sendWelcomeEmail('newbroker@leadnivash.com', 'Vikram');
+    await mailService.sendSubscriptionReceiptEmail({
+      to: 'newbroker@leadnivash.com',
+      name: 'Vikram',
+      planName: 'Yearly Plan',
+      amountINR: 3299,
+      referenceId: 'pay_test_999',
+      expiresAt: new Date('2027-12-03T00:00:00Z'),
+    });
+
+    expect(fetchSpy).toHaveBeenCalledTimes(3);
+    const firstCallInit = fetchSpy.mock.calls[0]![1] as any;
+    const firstBody = JSON.parse(firstCallInit.body);
+    expect(firstBody.reply_to).toBe('contact@leadnivash.com');
+    expect(firstBody.html).toContain('leadnivash.com');
+    expect(firstBody.html).toContain('849201');
+
+    const receiptBody = JSON.parse((fetchSpy.mock.calls[2]![1] as any).body);
+    expect(receiptBody.subject).toContain('3299');
+    expect(receiptBody.html).toContain('pay_test_999');
+  });
 });

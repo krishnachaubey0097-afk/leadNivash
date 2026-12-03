@@ -5,6 +5,7 @@ import { getPlanLimits } from '../../config/plans.js';
 import { User } from '../users/user.model.js';
 import { PaymentRecord, type PaymentFlowMode, type PaymentRecordStatus, type PlanCode } from './paymentRecord.model.js';
 import { logger } from '../../services/logger.service.js';
+import { mailService } from '../../services/mail.service.js';
 
 export interface PlanCatalogEntry {
   planCode: PlanCode;
@@ -194,7 +195,17 @@ export class CashfreeService {
 
     const plan = PAYMENT_PLAN_CATALOG[resolvedPlanCode];
     const origin = getSafeReturnOrigin(params.returnOrigin);
-    const backendBase = (env.PUBLIC_BASE_URL || 'https://leadnivash.onrender.com').replace(/\/+$/, '');
+    const configuredPublicBase = (env.PUBLIC_BASE_URL || '').trim();
+    const backendBase = (
+      configuredPublicBase &&
+      !(env.NODE_ENV === 'production' && /localhost|127\.0\.0\.1/i.test(configuredPublicBase))
+        ? configuredPublicBase
+        : 'https://leadnivash.onrender.com'
+    ).replace(/\/+$/, '');
+
+    if (env.NODE_ENV === 'production' && creds.mode === 'sandbox') {
+      logger.warn('Cashfree gateway is running in SANDBOX mode on a production server. Set CASHFREE_ENV=production with live keys to process real payments.');
+    }
     const customerPhone = sanitizePhone10(user.phone);
     const customerName = (user.name || 'LeadNivash Broker').replace(/[^a-zA-Z0-9 ._-]/g, '').slice(0, 60) || 'Broker';
     const customerId = `ln_${user._id.toString().slice(-12)}`;
@@ -364,6 +375,15 @@ export class CashfreeService {
       limits: getPlanLimits(record.planTier),
     };
     await user.save();
+
+    void mailService.sendSubscriptionReceiptEmail({
+      to: user.email,
+      name: user.name,
+      planName: planMeta.name,
+      amountINR: record.amountINR,
+      referenceId: paymentId || record.cashfreeId,
+      expiresAt: periodEnd,
+    });
 
     return { record, user, duplicate: false };
   }

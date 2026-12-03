@@ -6,6 +6,7 @@ const envSchema = z.object({
   VITE_SUPPORT_EMAIL: z.string().email().default('contact@leadnivash.com'),
   VITE_SITE_URL: z.string().optional(),
   VITE_GOOGLE_CLIENT_ID: z.string().optional().default(''),
+  VITE_GA_MEASUREMENT_ID: z.string().optional().default(''),
   VITE_ENABLE_VOICE: z
     .string()
     .default('false')

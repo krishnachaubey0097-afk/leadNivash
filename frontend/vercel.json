@@ -1,12 +1,23 @@
 {
   "rewrites": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(Googlebot|Google-InspectionTool|GoogleOther|AdsBot-Google|Bingbot|Slurp|DuckDuckBot|Applebot|YandexBot|Baiduspider|WhatsApp|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot|Pinterest|Embedly|Quora).*"
+        }
+      ],
+      "destination": "/api/seo-meta?path=/"
+    },
+    {
       "source": "/:path(pricing|contact|privacy|terms|refund|disclaimer|cookies|login|register)",
       "has": [
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot|Pinterest|Embedly|Quora).*"
+          "value": ".*(Googlebot|Google-InspectionTool|GoogleOther|AdsBot-Google|Bingbot|Slurp|DuckDuckBot|Applebot|YandexBot|Baiduspider|WhatsApp|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot|Pinterest|Embedly|Quora).*"
         }
       ],
       "destination": "/api/seo-meta?path=/:path"
@@ -17,7 +28,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot|Pinterest|Embedly|Quora).*"
+          "value": ".*(Googlebot|Google-InspectionTool|GoogleOther|AdsBot-Google|Bingbot|Slurp|DuckDuckBot|Applebot|YandexBot|Baiduspider|WhatsApp|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot|Pinterest|Embedly|Quora).*"
         }
       ],
       "destination": "/api/seo-meta?path=/flyer/:id"
@@ -28,7 +39,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": ".*(WhatsApp|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot|Pinterest|Embedly|Quora).*"
+          "value": ".*(Googlebot|Google-InspectionTool|GoogleOther|AdsBot-Google|Bingbot|Slurp|DuckDuckBot|Applebot|YandexBot|Baiduspider|WhatsApp|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot|Pinterest|Embedly|Quora).*"
         }
       ],
       "destination": "/api/seo-meta?path=/form/:brokerId"

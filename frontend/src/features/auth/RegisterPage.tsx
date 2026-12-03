@@ -89,7 +89,6 @@ export const RegisterPage: React.FC = () => {
   const [googlePhone, setGooglePhone] = useState('');
   const [googleAgency, setGoogleAgency] = useState('');
   const [googleCity, setGoogleCity] = useState('Panipat');
-  const [googleTermsAccepted, setGoogleTermsAccepted] = useState(true);
 
   // Email OTP Registration Flow State (1: send email, 2: verify 6-digit code, 3: complete details)
   const [otpStep, setOtpStep] = useState<1 | 2 | 3>(1);
@@ -159,7 +158,10 @@ export const RegisterPage: React.FC = () => {
       const token = await requestGoogleAccessToken(googleClientId);
       setGoogleAccessToken(token);
 
-      const res = await googleLogin({ accessToken: token });
+      const res = await googleLogin({
+        accessToken: token,
+        consent: { termsAccepted: true, privacyVersion: POLICY_VERSION },
+      });
       if (!res?.requiresPhone) {
         // Existing account with this Google email logged straight in!
         navigate(redirectTo, { replace: true });
@@ -180,11 +182,6 @@ export const RegisterPage: React.FC = () => {
     e.preventDefault();
     setErrorMsg(null);
     setFieldErrors({});
-
-    if (!googleTermsAccepted) {
-      setErrorMsg('Please accept the Terms of Service and Privacy Policy to continue.');
-      return;
-    }
 
     const phoneErr = validatePhone(googlePhone);
     if (phoneErr) {
@@ -560,8 +557,12 @@ export const RegisterPage: React.FC = () => {
                         </svg>
                         <span>{isGoogleLoading ? 'Connecting to Google...' : 'Continue with Google'}</span>
                       </button>
-                      <p className="text-[11px] text-slate-400">
-                        Opens official Google Account verification popup
+                      <p className="text-[11px] text-slate-400 leading-relaxed">
+                        Opens official Google Account verification. By continuing with Google, you confirm you are 18+ and agree to our{' '}
+                        <Link to="/terms" className="text-emerald-700 underline">Terms</Link>,{' '}
+                        <Link to="/privacy" className="text-emerald-700 underline">Privacy Policy</Link>,{' '}
+                        <Link to="/refund" className="text-emerald-700 underline">Refund Policy</Link> &amp;{' '}
+                        <Link to="/disclaimer" className="text-emerald-700 underline">Disclaimer</Link>.
                       </p>
                     </div>
                   )}
@@ -616,12 +617,13 @@ export const RegisterPage: React.FC = () => {
                     />
                   </div>
 
-                  <PolicyConsentCheckbox
-                    id="terms-google"
-                    checked={googleTermsAccepted}
-                    onChange={setGoogleTermsAccepted}
-                    actionLabel="register"
-                  />
+                  <p className="text-[11px] text-slate-500 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-3">
+                    By clicking <strong>Complete Registration &amp; Enter Workspace</strong>, you confirm you are 18+ and agree to leadNivash&apos;s{' '}
+                    <Link to="/terms" className="text-emerald-700 underline font-semibold">Terms of Service</Link>,{' '}
+                    <Link to="/privacy" className="text-emerald-700 underline font-semibold">Privacy Policy</Link>,{' '}
+                    <Link to="/refund" className="text-emerald-700 underline font-semibold">Refund Policy</Link>, and{' '}
+                    <Link to="/disclaimer" className="text-emerald-700 underline font-semibold">Disclaimer</Link>.
+                  </p>
 
                   <Button
                     type="submit"

@@ -320,6 +320,22 @@ export const LandingPage: React.FC = () => {
         addressCountry: 'IN',
       },
     },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: 'leadNivash Broker OS',
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web',
+      url: `${SITE_URL}/`,
+      description: DEFAULT_DESCRIPTION,
+      offers: {
+        '@type': 'AggregateOffer',
+        priceCurrency: 'INR',
+        lowPrice: '0',
+        highPrice: '3999',
+        offerCount: '4',
+      },
+    },
   ];
 
   return (

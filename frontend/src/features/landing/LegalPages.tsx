@@ -204,13 +204,13 @@ const SUBPROCESSORS = [
   },
   {
     provider: 'Google LLC',
-    purpose: 'Optional Google Sign-In authentication and optional Workspace/Apps Script OTP delivery',
-    scope: 'Verified Google account profile (on OAuth sign-in) and verification emails',
+    purpose: 'Google OAuth sign-in authentication and optional aggregated site analytics (GA4, when enabled)',
+    scope: 'Verified Google account profile (on OAuth sign-in) and anonymous usage metrics where consented',
   },
   {
-    provider: 'Brevo / Resend / Configured SMTP Provider',
-    purpose: 'Transactional account verification OTP and password reset emails',
-    scope: 'Recipient email address and verification/reset notification content',
+    provider: 'Resend Inc. / Hostinger / Configured Email Provider',
+    purpose: 'Transactional verification OTPs, password resets, billing receipts, and business support email routing',
+    scope: 'Recipient email address, verification/reset/receipt notification content, and DNS email routing',
   },
   {
     provider: 'AI Extraction Providers (e.g., Google Gemini / OpenAI, when enabled)',
@@ -401,7 +401,7 @@ export const TermsPage: React.FC = () => (
     <section className="space-y-2">
       <h2 className="text-sm font-bold text-ink">2.1 Acceptance</h2>
       <p className="text-muted">
-        These Terms govern your use of leadNivash. By registering for or using the platform, you agree to these Terms and the applicable Privacy Policy. You must be at least 18 years old and legally capable of entering into a binding agreement.
+        These Terms govern your use of leadNivash. By registering for an account, signing in (including clicking &ldquo;Continue with Google&rdquo;, Email OTP, or Password sign-in), or accessing or using the platform, you confirm that you have read and agree to these Terms, the <Link to="/privacy" className="text-emerald-700 font-semibold underline">Privacy Policy</Link>, <Link to="/refund" className="text-emerald-700 font-semibold underline">Refund and Cancellation Policy</Link>, and <Link to="/disclaimer" className="text-emerald-700 font-semibold underline">Platform Disclaimer</Link>. You must be at least 18 years old and legally capable of entering into a binding agreement.
       </p>
     </section>
 
@@ -637,11 +637,11 @@ export const CookiePolicyPage: React.FC = () => (
     </section>
 
     <section className="space-y-2">
-      <h2 className="text-sm font-bold text-ink">5.4 Performance Monitoring</h2>
-      <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1 text-slate-700">
-        <strong className="text-ink block">Vercel Speed Insights</strong>
+      <h2 className="text-sm font-bold text-ink">5.4 Performance Monitoring &amp; Analytics</h2>
+      <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5 text-slate-700">
+        <strong className="text-ink block">Vercel Speed Insights &amp; Optional Google Analytics (GA4)</strong>
         <p>
-          We use <strong>Vercel Speed Insights</strong> (provided by Vercel Inc.) to measure application speed, Core Web Vitals, route latency, and technical performance across devices and browsers so we can diagnose slowdowns and errors. We do not use third-party advertising cookies or sell visitor browsing profiles.
+          We use <strong>Vercel Speed Insights</strong> (Vercel Inc.) to measure application speed, Core Web Vitals, route latency, and technical performance across devices and browsers so we can diagnose slowdowns and errors. When enabled with cookie preferences permitting analytics, <strong>Google Analytics 4</strong> (Google LLC) may also record aggregated page views and traffic sources to help improve discoverability. Selecting &ldquo;Essential Only&rdquo; disables optional analytics tracking. We never sell personal data to advertisers.
         </p>
       </div>
     </section>

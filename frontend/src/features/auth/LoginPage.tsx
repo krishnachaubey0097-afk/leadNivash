@@ -224,10 +224,9 @@ export const LoginPage: React.FC = () => {
     }
   };
 
-  // Real Google OAuth Sign-In Handler
+  // Real Google OAuth Sign-In Handler (direct 1-click Google auth without blocking checkbox)
   const handleGoogleSignIn = async () => {
     setErrorMsg(null);
-    if (!requireLoginConsent()) return;
     if (!googleClientId) {
       setErrorMsg('Google Sign-In is not configured yet. Please sign in with Email OTP or Password.');
       return;
@@ -459,8 +458,12 @@ export const LoginPage: React.FC = () => {
                     </svg>
                     <span>{isGoogleLoading ? 'Authorizing with Google...' : 'Continue with Google'}</span>
                   </button>
-                  <p className="text-[11px] text-slate-400">
-                    Verified via Google OAuth • Links automatically to matching email accounts
+                  <p className="text-[11px] text-slate-400 leading-relaxed">
+                    Verified via Google OAuth · Links automatically to matching email accounts. By continuing with Google, you confirm you are 18+ and agree to our{' '}
+                    <Link to="/terms" className="text-emerald-700 underline">Terms</Link>,{' '}
+                    <Link to="/privacy" className="text-emerald-700 underline">Privacy Policy</Link>,{' '}
+                    <Link to="/refund" className="text-emerald-700 underline">Refund Policy</Link> &amp;{' '}
+                    <Link to="/disclaimer" className="text-emerald-700 underline">Disclaimer</Link>.
                   </p>
                 </div>
               )}
@@ -811,11 +814,18 @@ export const LoginPage: React.FC = () => {
                 </svg>
                 <span>{isGoogleLoading ? 'Authorizing with Google...' : 'Continue with Google'}</span>
               </button>
+              <p className="mt-2 text-[11px] text-slate-400 text-center leading-relaxed">
+                By continuing with Google, you confirm you are 18+ and agree to our{' '}
+                <Link to="/terms" className="text-emerald-700 underline">Terms</Link>,{' '}
+                <Link to="/privacy" className="text-emerald-700 underline">Privacy Policy</Link>,{' '}
+                <Link to="/refund" className="text-emerald-700 underline">Refund Policy</Link> &amp;{' '}
+                <Link to="/disclaimer" className="text-emerald-700 underline">Disclaimer</Link>.
+              </p>
             </div>
           )}
 
-          {/* Persistent Legal Consent Checkbox before Login Actions */}
-          {loginMode !== 'forgot' && (
+          {/* Persistent Legal Consent Checkbox for Password & Email OTP Login */}
+          {authMethod === 'password' && loginMode !== 'forgot' && (
             <div className="mt-5">
               <PolicyConsentCheckbox
                 id="login-legal-consent"
