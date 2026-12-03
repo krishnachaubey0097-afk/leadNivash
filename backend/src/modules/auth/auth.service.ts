@@ -586,9 +586,9 @@ export class AuthService {
   }
 
   /**
-   * Request password reset token.
+   * Request password reset code (6-digit OTP) & single-use link.
    */
-  static async forgotPassword(email: string): Promise<void> {
+  static async forgotPassword(email: string, ip?: string): Promise<{ devOtp?: string }> {
     const normalizedEmail = email.toLowerCase().trim();
     const user = await User.findOne({
       email: normalizedEmail,
@@ -596,41 +596,153 @@ export class AuthService {
       isDisabled: false,
     });
 
-    if (user) {
-      const rawToken = crypto.randomBytes(32).toString('hex');
-      const tokenHash = hashToken(rawToken);
-      const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
-
-      user.passwordResetTokenHash = tokenHash;
-      user.passwordResetExpiresAt = expiresAt;
-      await user.save();
-
-      await mailService.sendPasswordResetEmail(user.email, rawToken);
-    }
-  }
-
-  /**
-   * Reset password using single-use token.
-   */
-  static async resetPassword(token: string, newPassword: string): Promise<void> {
-    const tokenHash = hashToken(token);
-    const now = new Date();
-
-    const user = await User.findOne({
-      passwordResetTokenHash: tokenHash,
-      passwordResetExpiresAt: mongoose.trusted({ $gt: now }),
-      isDeleted: false,
-      isDisabled: false,
-    }).select('+passwordResetTokenHash');
-
     if (!user) {
-      const err: any = new Error('Invalid or expired password reset token');
-      err.statusCode = 400;
-      err.code = 'INVALID_RESET_TOKEN';
+      return {};
+    }
+
+    const now = new Date();
+    const existingOtp = await EmailOtp.findOne({ email: normalizedEmail, purpose: 'reset_password' });
+    if (
+      existingOtp &&
+      existingOtp.expiresAt > now &&
+      now.getTime() - new Date(existingOtp.updatedAt).getTime() < OTP_COOLDOWN_MS &&
+      env.NODE_ENV !== 'test'
+    ) {
+      const waitSec = Math.ceil(
+        (OTP_COOLDOWN_MS - (now.getTime() - new Date(existingOtp.updatedAt).getTime())) / 1000
+      );
+      const err: any = new Error(`Please wait ${waitSec} seconds before requesting another reset OTP.`);
+      err.statusCode = 429;
+      err.code = 'RATE_LIMIT_EXCEEDED';
       throw err;
     }
 
-    const passwordHash = await bcrypt.hash(newPassword, 12);
+    const rawToken = crypto.randomBytes(32).toString('hex');
+    const tokenHash = hashToken(rawToken);
+    const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
+
+    const otp = crypto.randomInt(100000, 999999).toString();
+    const otpHash = hashOtp(normalizedEmail, otp);
+    const otpExpiresAt = new Date(Date.now() + OTP_TTL_MS);
+
+    user.passwordResetTokenHash = tokenHash;
+    user.passwordResetExpiresAt = expiresAt;
+    await user.save();
+
+    await EmailOtp.findOneAndUpdate(
+      { email: normalizedEmail, purpose: 'reset_password' },
+      {
+        $set: {
+          email: normalizedEmail,
+          purpose: 'reset_password',
+          otpHash,
+          attempts: 0,
+          expiresAt: otpExpiresAt,
+          verifiedAt: undefined,
+          verificationTokenHash: undefined,
+          ip,
+        },
+      },
+      { upsert: true, returnDocument: 'after' }
+    );
+
+    try {
+      await mailService.sendPasswordResetEmail(user.email, rawToken, otp);
+    } catch (err) {
+      await EmailOtp.deleteOne({ email: normalizedEmail, purpose: 'reset_password' }).catch(() => {});
+      throw err;
+    }
+
+    return env.NODE_ENV !== 'production' ? { devOtp: otp } : {};
+  }
+
+  /**
+   * Reset password using either a single-use reset link token OR email + 6-digit OTP.
+   */
+  static async resetPassword(data: {
+    token?: string;
+    email?: string;
+    otp?: string;
+    newPassword: string;
+  }): Promise<void> {
+    const now = new Date();
+    let user: IUser | null = null;
+    let otpRecordId: mongoose.Types.ObjectId | null = null;
+
+    if (data.token) {
+      const tokenHash = hashToken(data.token);
+      user = await User.findOne({
+        passwordResetTokenHash: tokenHash,
+        passwordResetExpiresAt: mongoose.trusted({ $gt: now }),
+        isDeleted: false,
+        isDisabled: false,
+      }).select('+passwordResetTokenHash');
+
+      if (!user) {
+        const err: any = new Error('Invalid or expired password reset token');
+        err.statusCode = 400;
+        err.code = 'INVALID_RESET_TOKEN';
+        throw err;
+      }
+    } else if (data.email && data.otp) {
+      const cleanEmail = data.email.toLowerCase().trim();
+      const record = await EmailOtp.findOne({
+        email: cleanEmail,
+        purpose: 'reset_password',
+      });
+
+      if (!record || record.expiresAt < now) {
+        const err: any = new Error('Invalid or expired password reset OTP. Please request a new code.');
+        err.statusCode = 400;
+        err.code = 'INVALID_OTP';
+        throw err;
+      }
+
+      if (record.attempts >= OTP_MAX_ATTEMPTS) {
+        await EmailOtp.deleteOne({ _id: record._id });
+        const err: any = new Error('Too many wrong OTP attempts. Please request a new reset code.');
+        err.statusCode = 429;
+        err.code = 'OTP_MAX_ATTEMPTS';
+        throw err;
+      }
+
+      const expectedHash = hashOtp(cleanEmail, data.otp);
+      const match = crypto.timingSafeEqual(
+        Buffer.from(record.otpHash, 'hex'),
+        Buffer.from(expectedHash, 'hex')
+      );
+
+      if (!match) {
+        record.attempts += 1;
+        await record.save();
+        const err: any = new Error('Invalid or expired password reset OTP. Please check your inbox.');
+        err.statusCode = 400;
+        err.code = 'INVALID_OTP';
+        throw err;
+      }
+
+      user = await User.findOne({
+        email: cleanEmail,
+        isDeleted: false,
+        isDisabled: false,
+      }).select('+passwordResetTokenHash');
+
+      if (!user) {
+        const err: any = new Error('Account not found or unavailable.');
+        err.statusCode = 404;
+        err.code = 'ACCOUNT_NOT_FOUND';
+        throw err;
+      }
+
+      otpRecordId = record._id as mongoose.Types.ObjectId;
+    } else {
+      const err: any = new Error('Provide either a reset token or email with 6-digit verification code.');
+      err.statusCode = 400;
+      err.code = 'VALIDATION_ERROR';
+      throw err;
+    }
+
+    const passwordHash = await bcrypt.hash(data.newPassword, 12);
     user.passwordHash = passwordHash;
     user.hasPassword = true;
     const providers = new Set<AuthProviderType>(
@@ -644,6 +756,12 @@ export class AuthService {
     // Revoke all existing sessions on password reset
     user.sessions = [];
     await user.save();
+
+    if (otpRecordId) {
+      await EmailOtp.deleteOne({ _id: otpRecordId });
+    } else {
+      await EmailOtp.deleteMany({ email: user.email, purpose: 'reset_password' });
+    }
   }
 
   /**
@@ -651,7 +769,7 @@ export class AuthService {
    */
   static async sendOtp(
     emailRaw: string,
-    purpose: OtpPurpose = 'login',
+    purpose: 'login' | 'register' | 'verify_email' = 'login',
     ip?: string
   ): Promise<{
     success: boolean;

@@ -27,6 +27,7 @@ import {
 } from '../../lib/googleAuth';
 import { buildPaymentRedirectPath, readCheckoutIntent } from '../../lib/checkoutIntent';
 import { PolicyConsentCheckbox, POLICY_VERSION } from '../../components/shared/PolicyConsentCheckbox';
+import { ForgotPasswordOtpFlow } from './ForgotPasswordOtpFlow';
 import clsx from 'clsx';
 
 function resolveSafeRedirect(rawTarget: string | null | undefined): string {
@@ -91,12 +92,6 @@ export const LoginPage: React.FC = () => {
   const [otpInfoMsg, setOtpInfoMsg] = useState<string | null>(null);
   const [devOtpHint, setDevOtpHint] = useState<string | null>(null);
   const [accountNotFoundForOtp, setAccountNotFoundForOtp] = useState(false);
-
-  // Forgot Password state
-  const [forgotEmail, setForgotEmail] = useState('');
-  const [isSendingReset, setIsSendingReset] = useState(false);
-  const [resetSuccessMsg, setResetSuccessMsg] = useState<string | null>(null);
-  const [resetErrorMsg, setResetErrorMsg] = useState<string | null>(null);
 
   // Google OAuth Modal / Phone Prompt State
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
@@ -226,32 +221,6 @@ export const LoginPage: React.FC = () => {
       setErrorMsg(err?.message || 'Invalid or expired verification code.');
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleSendPasswordReset = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setResetErrorMsg(null);
-    setResetSuccessMsg(null);
-
-    const targetEmail = (forgotEmail || email).trim().toLowerCase();
-    if (!targetEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail)) {
-      setResetErrorMsg('Please enter a valid work email address.');
-      return;
-    }
-
-    setIsSendingReset(true);
-    try {
-      await apiClient.post('/auth/forgot-password', { email: targetEmail });
-      setResetSuccessMsg(`Password reset instructions sent to ${targetEmail}`);
-    } catch (err: any) {
-      if (err instanceof ApiError) {
-        setResetErrorMsg(err.message || 'Failed to send password reset instructions.');
-      } else {
-        setResetErrorMsg('Network error. Please check your connection and try again.');
-      }
-    } finally {
-      setIsSendingReset(false);
     }
   };
 
@@ -554,8 +523,6 @@ export const LoginPage: React.FC = () => {
                     setLoginMode('password');
                     setErrorMsg(null);
                     setAccountNotFoundForOtp(false);
-                    setResetSuccessMsg(null);
-                    setResetErrorMsg(null);
                   }}
                   className={clsx(
                     'flex-1 py-1 px-1.5 sm:px-2.5 rounded-full text-[11px] font-bold transition cursor-pointer text-center whitespace-nowrap',
@@ -572,8 +539,6 @@ export const LoginPage: React.FC = () => {
                     setLoginMode('email-otp');
                     setErrorMsg(null);
                     setAccountNotFoundForOtp(false);
-                    setResetSuccessMsg(null);
-                    setResetErrorMsg(null);
                   }}
                   className={clsx(
                     'flex-1 py-1 px-1.5 sm:px-2.5 rounded-full text-[11px] font-bold transition cursor-pointer text-center whitespace-nowrap',
@@ -590,9 +555,6 @@ export const LoginPage: React.FC = () => {
                     setLoginMode('forgot');
                     setErrorMsg(null);
                     setAccountNotFoundForOtp(false);
-                    if (!forgotEmail && email) setForgotEmail(email);
-                    setResetSuccessMsg(null);
-                    setResetErrorMsg(null);
                   }}
                   className={clsx(
                     'flex-1 py-1 px-1.5 sm:px-2.5 rounded-full text-[11px] font-bold transition cursor-pointer text-center whitespace-nowrap',
@@ -659,10 +621,7 @@ export const LoginPage: React.FC = () => {
                         type="button"
                         onClick={() => {
                           setLoginMode('forgot');
-                          if (!forgotEmail && email) setForgotEmail(email);
                           setErrorMsg(null);
-                          setResetSuccessMsg(null);
-                          setResetErrorMsg(null);
                         }}
                         className="text-xs font-semibold text-emerald-700 hover:underline cursor-pointer"
                       >
@@ -814,98 +773,16 @@ export const LoginPage: React.FC = () => {
                 </div>
               )}
 
-              {/* Forgot Password Mode directly on Login Card */}
+              {/* Forgot Password Mode (6-Digit OTP Verification + Password Reset) */}
               {loginMode === 'forgot' && (
-                <div className="space-y-4">
-                  {resetSuccessMsg ? (
-                    <div className="space-y-4">
-                      <div className="p-4 bg-emerald-50 rounded-2xl border border-emerald-200 text-xs text-emerald-800 space-y-2">
-                        <div className="flex items-center gap-2 font-bold text-emerald-900">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                          <span>Reset Link Sent!</span>
-                        </div>
-                        <p className="text-slate-600 leading-relaxed">
-                          Password reset instructions have been sent to <strong>{forgotEmail || email}</strong>. Please check your inbox and spam folder.
-                        </p>
-                        <p className="text-[11px] text-slate-500">
-                          The secure reset link is valid for 30 minutes.
-                        </p>
-                      </div>
-
-                      <div className="flex flex-col gap-2 pt-1">
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          onClick={() => {
-                            setLoginMode('password');
-                            setResetSuccessMsg(null);
-                          }}
-                          className="w-full font-bold"
-                        >
-                          <span>Back to Password Sign In</span>
-                        </Button>
-                        <button
-                          type="button"
-                          onClick={() => setResetSuccessMsg(null)}
-                          className="text-xs font-semibold text-slate-500 hover:text-slate-900 text-center py-1 cursor-pointer"
-                        >
-                          Send to a different email
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <form onSubmit={handleSendPasswordReset} className="space-y-4">
-                      {resetErrorMsg && (
-                        <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium flex items-start gap-2">
-                          <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                          <span>{resetErrorMsg}</span>
-                        </div>
-                      )}
-
-                      <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-600 space-y-1">
-                        <p className="font-bold text-slate-900">Forgot your broker workspace password?</p>
-                        <p className="text-[11px] text-slate-500">
-                          Enter your registered work email address below. We&apos;ll send you a secure link to choose a new password.
-                        </p>
-                      </div>
-
-                      <Input
-                        label="Registered Work Email Address"
-                        type="email"
-                        required
-                        value={forgotEmail || email}
-                        onChange={(e) => {
-                          setForgotEmail(e.target.value);
-                          setEmail(e.target.value);
-                        }}
-                        placeholder="broker@sharmarealestate.com"
-                        leftIcon={<Mail className="w-4 h-4 text-slate-400" />}
-                      />
-
-                      <Button
-                        type="submit"
-                        isLoading={isSendingReset}
-                        className="w-full font-bold justify-center"
-                      >
-                        <span>Send Password Reset Link</span>
-                      </Button>
-
-                      <div className="text-center pt-1">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setLoginMode('password');
-                            setErrorMsg(null);
-                            setResetErrorMsg(null);
-                          }}
-                          className="text-xs font-semibold text-slate-500 hover:text-slate-900 cursor-pointer"
-                        >
-                          Remember your password? Sign in
-                        </button>
-                      </div>
-                    </form>
-                  )}
-                </div>
+                <ForgotPasswordOtpFlow
+                  initialEmail={email}
+                  onEmailChange={setEmail}
+                  onBackToLogin={() => {
+                    setLoginMode('password');
+                    setErrorMsg(null);
+                  }}
+                />
               )}
             </div>
           )}

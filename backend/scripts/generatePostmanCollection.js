@@ -252,7 +252,7 @@ const collection = {
           }
         },
         {
-          name: 'Reset Password',
+          name: 'Reset Password (via Link Token)',
           request: {
             method: 'POST',
             header: [{ key: 'Content-Type', value: 'application/json' }],
@@ -260,7 +260,24 @@ const collection = {
               mode: 'raw',
               raw: JSON.stringify({
                 token: 'RESET_TOKEN_FROM_EMAIL',
-                password: 'NewBrokerPassword@123'
+                newPassword: 'NewBrokerPassword@123'
+              }, null, 2),
+              options: { raw: { language: 'json' } }
+            },
+            url: { raw: '{{baseUrl}}/api/v1/auth/reset-password' }
+          }
+        },
+        {
+          name: 'Reset Password (via 6-Digit Email OTP)',
+          request: {
+            method: 'POST',
+            header: [{ key: 'Content-Type', value: 'application/json' }],
+            body: {
+              mode: 'raw',
+              raw: JSON.stringify({
+                email: 'broker@leadnivesh.com',
+                otp: '123456',
+                newPassword: 'NewBrokerPassword@123'
               }, null, 2),
               options: { raw: { language: 'json' } }
             },

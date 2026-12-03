@@ -164,5 +164,80 @@ describe('Password Reset Integration (/api/v1/auth/forgot-password & reset-passw
       });
     expect(loginOld.status).toBe(401);
   });
+
+  it('reset-password via 6-digit OTP verifies code, updates password, revokes sessions, and rejects reuse', async () => {
+    let capturedOtp = '';
+    const mailSpy = vi
+      .spyOn(mailService, 'sendPasswordResetEmail')
+      .mockImplementation(async (_to, _token, otp) => {
+        capturedOtp = otp || '';
+      });
+
+    const user = await User.create({
+      name: 'OTP Reset Broker',
+      email: 'otp.reset@example.com',
+      passwordHash: await bcrypt.hash('InitialPass123!', 12),
+      phone: '+919876543211',
+      consent: { termsAcceptedAt: new Date(), privacyVersion: '2026-12-02' },
+      sessions: [
+        {
+          sessionId: 'sess_old_otp_1',
+          refreshTokenHash: 'hash_old_1',
+          createdAt: new Date(),
+          lastUsedAt: new Date(),
+          expiresAt: new Date(Date.now() + 7 * 86400000),
+        },
+      ],
+    });
+
+    const forgotRes = await request(app)
+      .post('/api/v1/auth/forgot-password')
+      .send({ email: 'otp.reset@example.com' });
+    expect(forgotRes.status).toBe(200);
+    expect(capturedOtp).toMatch(/^\d{6}$/);
+    mailSpy.mockRestore();
+
+    // Wrong OTP fails with 400 INVALID_OTP
+    const wrongOtpRes = await request(app)
+      .post('/api/v1/auth/reset-password')
+      .send({
+        email: 'otp.reset@example.com',
+        otp: capturedOtp === '000000' ? '111111' : '000000',
+        newPassword: 'UpdatedOtpPassword123!',
+      });
+    expect(wrongOtpRes.status).toBe(400);
+    expect(wrongOtpRes.body.error.code).toBe('INVALID_OTP');
+
+    // Valid OTP resets password & revokes active sessions
+    const okRes = await request(app)
+      .post('/api/v1/auth/reset-password')
+      .send({
+        email: 'otp.reset@example.com',
+        otp: capturedOtp,
+        newPassword: 'UpdatedOtpPassword123!',
+      });
+    expect(okRes.status).toBe(200);
+    expect(okRes.body.success).toBe(true);
+
+    const refreshed = await User.findById(user._id);
+    expect(refreshed?.sessions.length).toBe(0);
+
+    // Reusing the same OTP must fail
+    const reuseRes = await request(app)
+      .post('/api/v1/auth/reset-password')
+      .send({
+        email: 'otp.reset@example.com',
+        otp: capturedOtp,
+        newPassword: 'AnotherPassword123!',
+      });
+    expect(reuseRes.status).toBe(400);
+
+    // Logging in with new password works
+    const loginRes = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email: 'otp.reset@example.com', password: 'UpdatedOtpPassword123!' });
+    expect(loginRes.status).toBe(200);
+    expect(loginRes.body.data.accessToken).toBeTruthy();
+  });
 });
 

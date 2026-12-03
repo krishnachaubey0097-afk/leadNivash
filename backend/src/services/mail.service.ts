@@ -350,32 +350,45 @@ class MailService {
     throw lastErr;
   }
 
-  async sendPasswordResetEmail(to: string, resetToken: string): Promise<void> {
+  async sendPasswordResetEmail(to: string, resetToken: string, otp?: string): Promise<void> {
     const baseUrl =
       env.CLIENT_URL && !env.CLIENT_URL.includes('localhost')
         ? env.CLIENT_URL
         : env.NODE_ENV === 'production'
-        ? 'https://lead-nivash.vercel.app'
+        ? 'https://leadnivash.com'
         : env.CLIENT_URL || 'http://localhost:5173';
     const resetUrl = `${baseUrl.replace(/\/+$/, '')}/reset-password?token=${resetToken}`;
-    const subject = 'LeadNivash Password Reset Request';
-    const text = `You requested a password reset for your LeadNivash account.\n\nClick the link below to set a new password:\n${resetUrl}\n\nThis link will expire in 30 minutes. If you did not request this, please ignore this email.`;
+    const subject = otp
+      ? `Your leadNivash Password Reset Code: ${otp}`
+      : 'leadNivash Password Reset Request';
+    const text = otp
+      ? `Your leadNivash password reset OTP code is ${otp} (expires in 10 minutes).\n\nAlternatively, click this link to set a new password (expires in 30 minutes):\n${resetUrl}\n\nIf you did not request this, please ignore this email.`
+      : `You requested a password reset for your leadNivash account.\n\nClick the link below to set a new password:\n${resetUrl}\n\nThis link will expire in 30 minutes. If you did not request this, please ignore this email.`;
+    const otpBlock = otp
+      ? `
+        <div style="margin: 20px 0; padding: 18px; background: #F7F9F8; border: 1px solid #D5E2DA; border-radius: 12px; text-align: center;">
+          <p style="margin: 0 0 6px; font-size: 11px; font-weight: 700; color: #018E45; text-transform: uppercase; letter-spacing: 0.08em;">6-Digit Reset OTP (Valid 10 Minutes)</p>
+          <span style="font-size: 32px; font-weight: 900; letter-spacing: 8px; color: #018E45; font-family: monospace;">${otp}</span>
+        </div>
+      `
+      : '';
     const html = `
-      <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
-        <h2 style="color: #12140F; margin-top: 0;">Reset Your LeadNivash Password</h2>
+      <div style="font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 14px; background: #ffffff;">
+        <h2 style="color: #12140F; margin-top: 0;">Reset Your leadNivash Password</h2>
         <p style="color: #475569; font-size: 15px; line-height: 1.5;">
-          We received a request to reset the password for your LeadNivash broker workspace.
+          ${otp ? 'Enter the 6-digit OTP verification code below to reset your password, or use the direct reset link:' : 'We received a request to reset the password for your leadNivash broker workspace.'}
         </p>
-        <div style="margin: 24px 0;">
+        ${otpBlock}
+        <div style="margin: 20px 0;">
           <a href="${resetUrl}" style="background-color: #018E45; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 10px; font-weight: bold; display: inline-block;">
-            Reset Password
+            Reset Password via Link
           </a>
         </div>
         <p style="color: #64748b; font-size: 13px;">
-          This link will expire in 30 minutes. If you did not request a password reset, you can safely ignore this email.
+          OTP code expires in 10 minutes; reset link expires in 30 minutes. If you did not request a password reset, you can safely ignore this email.
         </p>
         <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
-        <p style="color: #94a3b8; font-size: 12px;">LeadNivash · Real Estate Broker Operating System</p>
+        <p style="color: #94a3b8; font-size: 12px;">leadNivash · Real Estate Broker Operating System</p>
       </div>
     `;
 
@@ -384,10 +397,17 @@ class MailService {
       if (result.delivered) {
         logger.info(`Password reset email sent via ${result.mode}`);
       } else {
-        logger.info(`[MailService:Dev] Password reset requested. Reset URL: ${resetUrl}`);
+        logger.info(`[MailService:Dev] Password reset requested. OTP: ${otp || 'n/a'} | Reset URL: ${resetUrl}`);
       }
     } catch (err: any) {
       logger.error(`Failed to send password reset email (${err?.code || 'ERR'}): ${err.message}`);
+      if (env.NODE_ENV === 'production') {
+        const mailErr: any = new Error(this.formatSafeDeliveryError(err));
+        mailErr.statusCode = 503;
+        mailErr.code = 'MAIL_DELIVERY_FAILED';
+        mailErr.exposeSafeMessage = true;
+        throw mailErr;
+      }
     }
   }
 

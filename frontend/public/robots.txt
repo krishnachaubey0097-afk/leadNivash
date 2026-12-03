@@ -1,4 +1,4 @@
-# Robots rules for LeadNivash (https://lead-nivash-frontend.vercel.app)
+# Robots rules for LeadNivash (https://leadnivash.com)
 User-agent: *
 Allow: /
 
@@ -8,4 +8,4 @@ Disallow: /app/
 Disallow: /reset-password
 Disallow: /forgot-password
 
-Sitemap: https://lead-nivash-frontend.vercel.app/sitemap.xml
+Sitemap: https://leadnivash.com/sitemap.xml

@@ -116,13 +116,23 @@ export const forgotPasswordSchema = {
 export const resetPasswordSchema = {
   body: z
     .object({
-      token: z.string().min(1, 'Reset token is required'),
+      token: z.string().min(1, 'Reset token is required').optional(),
+      email: z.string().email('Valid email address is required').toLowerCase().trim().optional(),
+      otp: z
+        .string()
+        .trim()
+        .regex(/^\d{6}$/, 'Verification code must be 6 digits')
+        .optional(),
       newPassword: z
         .string()
         .min(8, 'Password must be at least 8 characters')
         .max(72, 'Password cannot exceed 72 bytes (bcrypt limit)'),
     })
-    .strict(),
+    .strict()
+    .refine((data) => Boolean(data.token || (data.email && data.otp)), {
+      message: 'Provide either a reset token or email with 6-digit verification code',
+      path: ['otp'],
+    }),
 };
 
 export const googleAuthSchema = {

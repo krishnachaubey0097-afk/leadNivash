@@ -79,7 +79,7 @@ export function getSafeReturnOrigin(requestedOrigin?: string): string {
     env.CLIENT_URL && !LOCAL_HOST_ORIGIN_RE.test(env.CLIENT_URL)
       ? env.CLIENT_URL
       : env.NODE_ENV === 'production'
-      ? 'https://lead-nivash-frontend.vercel.app'
+      ? 'https://leadnivash.com'
       : env.CLIENT_URL || 'http://localhost:5173';
 
   return fallback.replace(/\/+$/, '');

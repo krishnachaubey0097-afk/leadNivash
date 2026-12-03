@@ -175,11 +175,12 @@ export class AuthController {
 
   static async forgotPassword(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      await AuthService.forgotPassword(req.body.email);
+      const ip = req.ip || req.socket.remoteAddress || '127.0.0.1';
+      await AuthService.forgotPassword(req.body.email, ip);
       res.status(200).json({
         success: true,
         data: {
-          message: 'If that email exists in our system, a password reset link has been sent.',
+          message: 'If that email exists in our system, a 6-digit OTP code and password reset link has been sent.',
         },
       });
     } catch (err) {
@@ -189,7 +190,12 @@ export class AuthController {
 
   static async resetPassword(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      await AuthService.resetPassword(req.body.token, req.body.newPassword);
+      await AuthService.resetPassword({
+        token: req.body.token,
+        email: req.body.email,
+        otp: req.body.otp,
+        newPassword: req.body.newPassword,
+      });
       clearRefreshCookie(res);
       res.status(200).json({
         success: true,

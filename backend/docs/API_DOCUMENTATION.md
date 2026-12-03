@@ -307,8 +307,8 @@ LeadSubmission audit + Notification alert ────────► Broker see
 * `POST /api/v1/auth/verify-otp` — Verify 6-digit OTP (max 5 attempts) or `verificationToken` in MongoDB. Logs existing accounts in immediately with JWT + session cookie + `AuthLoginLog` (persisting accepted `consent`), or completes new-user onboarding (`name`, `phone`, optional `password`) (`200 OK`, `400`, `403`, `429`).
 * `POST /api/v1/auth/refresh` — Rotate refresh token (with 5-minute concurrency grace window) & issue fresh 15m access token (`200 OK`).
 * `POST /api/v1/auth/logout` — Invalidate session in DB and clear refresh & session marker cookies (`200 OK`).
-* `POST /api/v1/auth/forgot-password` — Issue password reset token via email (`200 OK`).
-* `POST /api/v1/auth/reset-password` — Set new password using reset token (`200 OK`).
+* `POST /api/v1/auth/forgot-password` — Generate 6-digit password reset OTP (`EmailOtp` with `purpose: "reset_password"`, 10-min TTL & 45s cooldown) and single-use 30-min reset token, dispatched via configured email provider (`200 OK`, `429`, `503`).
+* `POST /api/v1/auth/reset-password` — Reset password using either `{ email, otp, newPassword }` (6-digit OTP verification, max 5 attempts) or `{ token, newPassword }`, revoking all active sessions (`200 OK`, `400`, `429`).
 * `GET /api/v1/auth/sessions` — List all active login devices, auth methods, and IPs for the current broker (`200 OK`).
 * `DELETE /api/v1/auth/sessions/:id` — Remote-revoke a specific session/device (`200 OK`).
 

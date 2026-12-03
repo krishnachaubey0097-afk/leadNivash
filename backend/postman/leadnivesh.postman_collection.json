@@ -345,7 +345,7 @@
           }
         },
         {
-          "name": "Reset Password",
+          "name": "Reset Password (via Link Token)",
           "request": {
             "method": "POST",
             "header": [
@@ -356,7 +356,31 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"token\": \"RESET_TOKEN_FROM_EMAIL\",\n  \"password\": \"NewBrokerPassword@123\"\n}",
+              "raw": "{\n  \"token\": \"RESET_TOKEN_FROM_EMAIL\",\n  \"newPassword\": \"NewBrokerPassword@123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/reset-password"
+            }
+          }
+        },
+        {
+          "name": "Reset Password (via 6-Digit Email OTP)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"broker@leadnivesh.com\",\n  \"otp\": \"123456\",\n  \"newPassword\": \"NewBrokerPassword@123\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -962,7 +986,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"amountPaise\": 5000000,\n  \"note\": \"Token advance commission received via NEFT\",\n  \"receivedAt\": \"2026-12-01T17:25:49.584Z\"\n}",
+              "raw": "{\n  \"amountPaise\": 5000000,\n  \"note\": \"Token advance commission received via NEFT\",\n  \"receivedAt\": \"2026-12-03T05:49:15.397Z\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

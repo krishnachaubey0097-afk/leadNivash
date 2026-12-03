@@ -1,4 +1,4 @@
-const SITE_URL = process.env.SITE_URL || process.env.VITE_SITE_URL || 'https://lead-nivash-frontend.vercel.app';
+const SITE_URL = process.env.SITE_URL || process.env.VITE_SITE_URL || 'https://leadnivash.com';
 const SITE_NAME = 'LeadNivash';
 const DEFAULT_IMAGE = `${SITE_URL}/og-image.png`;
 const BACKEND_URL = process.env.BACKEND_URL || process.env.API_ORIGIN || 'https://leadnivash.onrender.com';

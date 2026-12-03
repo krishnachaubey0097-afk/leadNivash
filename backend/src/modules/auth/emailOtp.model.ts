@@ -1,6 +1,6 @@
 import mongoose, { Schema, type Document } from 'mongoose';
 
-export type OtpPurpose = 'login' | 'register' | 'verify_email';
+export type OtpPurpose = 'login' | 'register' | 'verify_email' | 'reset_password';
 
 export interface IEmailOtp extends Document {
   email: string;
@@ -30,7 +30,7 @@ const EmailOtpSchema = new Schema<IEmailOtp>(
     },
     purpose: {
       type: String,
-      enum: ['login', 'register', 'verify_email'],
+      enum: ['login', 'register', 'verify_email', 'reset_password'],
       default: 'login',
       index: true,
     },

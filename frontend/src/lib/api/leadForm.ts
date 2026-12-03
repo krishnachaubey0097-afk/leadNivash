@@ -54,7 +54,7 @@ export function buildBrokerLeadFormUrl(brokerId: string): string {
   if (typeof window !== 'undefined' && window.location?.origin) {
     return `${window.location.origin}/form/${brokerId}`;
   }
-  return `https://lead-nivash-frontend.vercel.app/form/${brokerId}`;
+  return `https://leadnivash.com/form/${brokerId}`;
 }
 
 export async function fetchPublicLeadFormProfile(brokerId: string): Promise<PublicLeadFormProfile> {
