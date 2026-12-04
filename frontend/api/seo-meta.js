@@ -193,6 +193,7 @@ export default async function handler(req, res) {
         '@context': 'https://schema.org',
         '@type': 'WebSite',
         name: 'LeadNivash',
+        alternateName: ['leadNivash', 'Lead Nivesh', 'LeadNivesh', 'LeadNivash Broker OS'],
         url: `${SITE_URL}/`,
         inLanguage: 'en-IN',
       },
@@ -200,6 +201,7 @@ export default async function handler(req, res) {
         '@context': 'https://schema.org',
         '@type': 'Organization',
         name: 'LeadNivash',
+        alternateName: ['leadNivash', 'Lead Nivesh', 'LeadNivesh'],
         url: `${SITE_URL}/`,
         logo: `${SITE_URL}/logo-icon.png`,
         email: 'contact@leadnivash.com',
@@ -260,6 +262,8 @@ export default async function handler(req, res) {
     <meta name="keywords" content="${keywordsAttr}" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="${canonicalEsc}" />
+    <link rel="alternate" hreflang="en-IN" href="${canonicalEsc}" />
+    <link rel="alternate" hreflang="x-default" href="${canonicalEsc}" />
     <meta property="og:type" content="${escapeHtml(meta.ogType)}" />
     <meta property="og:locale" content="en_IN" />
     <meta property="og:site_name" content="${SITE_NAME}" />

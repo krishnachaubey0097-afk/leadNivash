@@ -2,6 +2,7 @@ import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { RequireAuth, RequireAdmin } from './features/auth/Guards';
 import { AppShell } from './components/layout/AppShell';
+import { BrandLoader } from './components/ui/BrandLoader';
 
 const lazyNamed = <T extends Record<string, any>>(
   loader: () => Promise<T>,
@@ -47,14 +48,7 @@ const PublicFlyerPage = lazyNamed(() => import('./features/flyer/PublicFlyerPage
 const PublicLeadFormPage = lazyNamed(() => import('./features/leadForm/PublicLeadFormPage'), 'PublicLeadFormPage');
 const NotFoundPage = lazyNamed(() => import('./components/layout/NotFoundPage'), 'NotFoundPage');
 
-const RouteFallback: React.FC = () => (
-  <div className="min-h-screen flex items-center justify-center bg-cream text-ink-700 text-xs font-semibold">
-    <div className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-white border border-line shadow-2xs">
-      <span className="w-2.5 h-2.5 rounded-full bg-brand-600 animate-pulse" />
-      <span>Loading...</span>
-    </div>
-  </div>
-);
+const RouteFallback: React.FC = () => <BrandLoader fullScreen />;
 
 export const AppRoutes: React.FC = () => {
   return (

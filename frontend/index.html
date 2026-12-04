@@ -6,12 +6,12 @@
   <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WTFV733T"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
+    function gtag() { dataLayer.push(arguments); }
     try {
       if (localStorage.getItem('leadnivash_cookie_consent') === 'essential') {
         gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied' });
       }
-    } catch (e) {}
+    } catch (e) { }
     gtag('js', new Date());
   </script>
   <meta charset="UTF-8" />
@@ -26,14 +26,17 @@
   <meta name="language" content="en-IN" />
   <meta name="geo.region" content="IN" />
   <meta name="geo.placename" content="India" />
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-static-seo="true" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    data-static-seo="true" />
   <meta name="description"
     content="LeadNivash is India's AI-powered WhatsApp real estate broker CRM and property dealer operating system. Parse WhatsApp listings, match buyers automatically, share masked property flyers, and calculate Pan-India stamp duty, EMI, and Gaj/Bigha/Marla land units."
     data-static-seo="true" />
   <meta name="keywords"
-    content="real estate broker CRM India, property dealer software India, WhatsApp property parser, buyer property matching engine, Pan-India stamp duty calculator, circle rate calculator India, Gaj Marla Kanal Bigha land converter, masked property flyer maker, property broker app India, LeadNivash CRM, real estate agency workspace"
+    content="LeadNivash, leadNivash, Lead Nivesh, LeadNivesh, real estate broker CRM India, property dealer software India, WhatsApp property parser, buyer property matching engine, Pan-India stamp duty calculator, circle rate calculator India, Gaj Marla Kanal Bigha land converter, masked property flyer maker, property broker app India, LeadNivash CRM, real estate agency workspace"
     data-static-seo="true" />
   <link rel="canonical" href="https://leadnivash.com/" data-static-seo="true" />
+  <link rel="alternate" hreflang="en-IN" href="https://leadnivash.com/" data-static-seo="true" />
+  <link rel="alternate" hreflang="x-default" href="https://leadnivash.com/" data-static-seo="true" />
 
   <!--
       SPA SEO NOTE:
@@ -57,18 +60,16 @@
   <meta property="og:image:height" content="630" data-static-seo="true" />
   <meta property="og:image:alt" content="LeadNivash | Turn Messages into Property Deals" data-static-seo="true" />
 
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" data-static-seo="true" />
-    <meta name="twitter:site" content="@leadnivassh" data-static-seo="true" />
-    <meta name="twitter:creator" content="@leadnivassh" data-static-seo="true" />
-    <meta name="twitter:url" content="https://leadnivash.com/" data-static-seo="true" />
-    <meta name="twitter:title" content="LeadNivash | Turn Messages into Property Deals" data-static-seo="true" />
-    <meta
-      name="twitter:description"
-      content="LeadNivash is India's AI-powered WhatsApp real estate broker CRM and property dealer operating system. Parse WhatsApp listings, match buyers automatically, share masked property flyers, and calculate Pan-India stamp duty, EMI, and Gaj/Bigha/Marla land units."
-      data-static-seo="true"
-    />
-    <meta name="twitter:image" content="https://leadnivash.com/og-image.png" data-static-seo="true" />
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" data-static-seo="true" />
+  <meta name="twitter:site" content="@leadnivassh" data-static-seo="true" />
+  <meta name="twitter:creator" content="@leadnivassh" data-static-seo="true" />
+  <meta name="twitter:url" content="https://leadnivash.com/" data-static-seo="true" />
+  <meta name="twitter:title" content="LeadNivash | Turn Messages into Property Deals" data-static-seo="true" />
+  <meta name="twitter:description"
+    content="LeadNivash is India's AI-powered WhatsApp real estate broker CRM and property dealer operating system. Parse WhatsApp listings, match buyers automatically, share masked property flyers, and calculate Pan-India stamp duty, EMI, and Gaj/Bigha/Marla land units."
+    data-static-seo="true" />
+  <meta name="twitter:image" content="https://leadnivash.com/og-image.png" data-static-seo="true" />
 
   <title data-static-seo="true">LeadNivash | Turn Messages into Property Deals</title>
 
@@ -80,13 +81,14 @@
         {
           "@type": "WebSite",
           "name": "LeadNivash",
-          "alternateName": ["leadNivash", "LeadNivash Broker OS"],
+          "alternateName": ["leadNivash", "Lead Nivesh", "LeadNivesh", "LeadNivash Broker OS"],
           "url": "https://leadnivash.com/",
           "inLanguage": "en-IN"
         },
         {
           "@type": "Organization",
           "name": "LeadNivash",
+          "alternateName": ["leadNivash", "Lead Nivesh", "LeadNivesh"],
           "url": "https://leadnivash.com/",
           "logo": "https://leadnivash.com/logo-icon.png",
           "email": "contact@leadnivash.com",
@@ -201,10 +203,94 @@
 
   <!-- Zero-FOUC external script (no inline code for strict CSP) -->
   <script src="/theme-init.js"></script>
+  <style>
+    @keyframes lnBootRotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes lnBootFade {
+      0%, 100% { opacity: 0.36; transform: scale(0.94); }
+      50% { opacity: 1; transform: scale(1.02); }
+    }
+    .ln-boot-stage {
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #F7F9F8;
+    }
+    .ln-boot-fade {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      animation: lnBootFade 1.9s ease-in-out infinite;
+    }
+    .ln-boot-rotate {
+      width: 40px;
+      height: 40px;
+      display: inline-flex;
+      animation: lnBootRotate 3.2s linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ln-boot-rotate { animation: none !important; }
+    }
+  </style>
 </head>
 
 <body class="bg-[var(--bg)] text-[var(--text)] antialiased selection:bg-brand-50 selection:text-brand-700">
-  <div id="root"></div>
+  <div id="root">
+    <div class="ln-boot-stage" role="status" aria-live="polite" aria-label="Loading LeadNivash">
+      <div class="ln-boot-fade">
+        <span class="ln-boot-rotate" aria-hidden="true">
+          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" width="40" height="40">
+            <defs>
+              <linearGradient id="ln-boot-roof" x1="15%" y1="35%" x2="82%" y2="45%">
+                <stop offset="0%" stop-color="#01994B"/>
+                <stop offset="52%" stop-color="#018E45"/>
+                <stop offset="76%" stop-color="#0D261F"/>
+                <stop offset="100%" stop-color="#12140F"/>
+              </linearGradient>
+            </defs>
+            <path d="M 51 8 L 68 25 L 68 17 Q 68 15 70 15 L 79 15 Q 81 15 81 17 L 81 42 L 91 55 L 76 58 L 51 24 C 34 42 22 57 21 69 C 20 80 31 85 31 85 Q 8 83 9 67 C 10 53 27 33 51 8 Z" fill="url(#ln-boot-roof)"/>
+            <rect x="41" y="42" width="8" height="8" rx="1.6" fill="#018E45"/>
+            <rect x="51" y="42" width="8" height="8" rx="1.6" fill="#018E45"/>
+            <rect x="41" y="52" width="8" height="8" rx="1.6" fill="#018E45"/>
+            <rect x="51" y="52" width="8" height="8" rx="1.6" fill="#018E45"/>
+            <path d="M 15 92 C 38 92 58 83 70 72 L 65 66 L 91 61 L 74 91 L 72 82 C 56 91 35 94 15 92 Z" fill="#018E45"/>
+          </svg>
+        </span>
+      </div>
+    </div>
+  </div>
+  <noscript>
+    <main style="max-width:780px;margin:40px auto;padding:24px;font-family:Inter,Arial,sans-serif;color:#12140F;line-height:1.6;">
+      <h1>LeadNivash — AI Real Estate Broker CRM &amp; Property Dealer Operating System</h1>
+      <p>LeadNivash (leadnivash.com) helps real estate brokers and property dealers across India turn scattered WhatsApp messages into structured property listings, instant buyer matches, masked marketing flyers, and closed deals.</p>
+      <h2>Core Capabilities for Indian Property Brokers</h2>
+      <ul>
+        <li><strong>WhatsApp AI Listing &amp; Requirement Parser:</strong> Paste any client or dealer message to extract BHK, budget, locality, area unit, and property specs automatically.</li>
+        <li><strong>Owner Vault Data Isolation:</strong> Keep private owner phone numbers and confidential client leads strictly encrypted and isolated inside your broker workspace.</li>
+        <li><strong>Instant Buyer-to-Property Matching Engine:</strong> Score matching inventory against active buyer budgets, locations, and plot sizes in seconds.</li>
+        <li><strong>Masked Marketing Flyers &amp; PDF/Excel Exports:</strong> Share branded WhatsApp flyers without exposing direct owner contact numbers.</li>
+        <li><strong>Pan-India Real Estate Calculators:</strong> Stamp Duty &amp; Circle Rate Estimator, Home Loan EMI Calculator, Commission Invoice Maker, and Land Unit Converter (Gaj, Bigha, Marla, Kanal, Biswa, Sq. Ft).</li>
+      </ul>
+      <h2>Transparent Broker Pricing</h2>
+      <p>Start with a 14-day free trial. Plans start at ₹399/month or ₹3,299/year trial upgrade offer (₹3,999/year standard).</p>
+      <nav aria-label="LeadNivash Navigation">
+        <a href="https://leadnivash.com/">Home</a> |
+        <a href="https://leadnivash.com/pricing">Pricing</a> |
+        <a href="https://leadnivash.com/register">Start 14-Day Free Trial</a> |
+        <a href="https://leadnivash.com/login">Broker Login</a> |
+        <a href="https://leadnivash.com/contact">Contact Support</a> |
+        <a href="https://leadnivash.com/privacy">Privacy Policy</a> |
+        <a href="https://leadnivash.com/terms">Terms of Service</a> |
+        <a href="https://leadnivash.com/refund">Refund Policy</a> |
+        <a href="https://leadnivash.com/disclaimer">Disclaimer</a>
+      </nav>
+    </main>
+  </noscript>
   <script type="module" src="/src/main.tsx"></script>
 </body>
 

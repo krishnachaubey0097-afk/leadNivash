@@ -537,6 +537,36 @@
   animation: liquidMorph 16s ease-in-out infinite alternate;
 }
 
+@keyframes brandLogoRotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes brandLogoFade {
+  0%, 100% {
+    opacity: 0.36;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+}
+
+.animate-brand-rotate {
+  animation: brandLogoRotate 3.2s linear infinite;
+  will-change: transform;
+}
+
+.animate-brand-fade {
+  animation: brandLogoFade 1.9s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
 /* Reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
   .animate-hero-bg,
@@ -547,7 +577,8 @@
   .btn-shine-border,
   .btn-shine-sweep::after,
   .btn-shine-sweep-light::after,
-  .animate-liquid-orb {
+  .animate-liquid-orb,
+  .animate-brand-rotate {
     animation: none !important;
     transform: none !important;
   }

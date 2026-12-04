@@ -1,6 +1,7 @@
 export { Badge, type BadgeProps, type BadgeVariant } from './Badge';
 export { Banner, type BannerProps, type BannerVariant } from './Banner';
 export { BrandLogoBox, BrandLogoIcon } from './BrandLogo';
+export { BrandLoader, type BrandLoaderProps } from './BrandLoader';
 export { Button, type ButtonProps } from './Button';
 export {
   Card,
