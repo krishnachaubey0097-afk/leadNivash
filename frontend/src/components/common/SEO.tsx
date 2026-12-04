@@ -7,7 +7,9 @@ export const SITE_NAME = BRAND_NAME;
 export const SITE_URL = (env.VITE_SITE_URL || 'https://leadnivash.com').replace(/\/+$/, '');
 export const DEFAULT_TITLE = `${SITE_NAME} | Turn Messages into Property Deals`;
 export const DEFAULT_DESCRIPTION =
-  'AI-powered WhatsApp real estate broker OS for property listings, buyer matching, Pan-India stamp duty calculators, and deal closing across India.';
+  'LeadNivash is India’s AI-powered WhatsApp real estate broker CRM for property listings, instant buyer matching, masked property flyers, and Pan-India stamp duty calculators.';
+export const DEFAULT_KEYWORDS =
+  'real estate broker CRM India, property dealer software India, WhatsApp property parser, buyer property matching, Pan-India stamp duty calculator, Gaj Bigha Marla converter, masked property flyer, LeadNivash';
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
 
 export interface SEOProps {
@@ -41,7 +43,7 @@ export const SEO: React.FC<SEOProps> = ({
   canonicalPath = '/',
   ogImage = DEFAULT_OG_IMAGE,
   ogType = 'website',
-  keywords,
+  keywords = DEFAULT_KEYWORDS,
   noindex = false,
   jsonLd,
 }) => {
@@ -61,8 +63,13 @@ export const SEO: React.FC<SEOProps> = ({
 
   return (
     <Helmet>
-      <html lang="en" />
+      <html lang="en-IN" />
       <title>{fullTitle}</title>
+      <meta name="application-name" content={SITE_NAME} />
+      <meta name="author" content={SITE_NAME} />
+      <meta name="language" content="en-IN" />
+      <meta name="geo.region" content="IN" />
+      <meta name="geo.placename" content="India" />
       <meta name="description" content={description} />
       {keywords && <meta name="keywords" content={keywords} />}
       <meta name="robots" content={robotsContent} />

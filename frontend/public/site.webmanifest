@@ -1,0 +1,30 @@
+{
+  "name": "LeadNivash — Real Estate Broker OS",
+  "short_name": "LeadNivash",
+  "description": "AI-powered WhatsApp real estate broker CRM for property listings, instant buyer matching, Pan-India stamp duty calculators, land unit converters, and masked property flyers.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F7F9F8",
+  "theme_color": "#018E45",
+  "lang": "en-IN",
+  "categories": [
+    "business",
+    "productivity",
+    "finance"
+  ],
+  "icons": [
+    {
+      "src": "/logo-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

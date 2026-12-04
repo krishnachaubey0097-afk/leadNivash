@@ -7,61 +7,73 @@ const ROUTE_META = {
   '/': {
     title: 'LeadNivash | Turn Messages into Property Deals',
     description:
-      'AI-powered WhatsApp real estate broker OS for property listings, buyer matching, Pan-India stamp duty calculators, and deal closing across India.',
+      'LeadNivash is India’s AI-powered WhatsApp real estate broker CRM for property listings, instant buyer matching, masked flyers, and Pan-India stamp duty calculators.',
+    keywords:
+      'real estate broker CRM India, property dealer software India, WhatsApp property parser, buyer property matching engine, Pan-India stamp duty calculator, Gaj Marla Kanal Bigha converter, masked property flyer maker, LeadNivash',
     ogType: 'website',
   },
   '/pricing': {
     title: 'Pricing Plans & High-ROI Subscriptions | LeadNivash',
     description:
       'Start your 14-day free LeadNivash trial. Transparent pricing at ₹399/month or ₹3,299/year for Indian real estate brokers and property agencies.',
+    keywords:
+      'LeadNivash pricing, real estate CRM pricing India, property broker software plans INR, 14 day free trial property dealer CRM',
     ogType: 'product',
   },
   '/contact': {
     title: 'Contact Support & Helpdesk | LeadNivash',
     description:
       'Connect with the LeadNivash onboarding and support team via email or inquiry desk for real estate broker workspace setup.',
+    keywords: 'LeadNivash contact, real estate CRM demo India, broker onboarding helpdesk',
     ogType: 'website',
   },
   '/privacy': {
     title: 'Privacy Policy & Owner Vault Isolation | LeadNivash',
     description:
       'Read how LeadNivash protects private owner phone numbers, broker client leads, and encrypted data under India DPDPA 2023 guidelines.',
+    keywords: 'LeadNivash privacy policy, Owner Vault data isolation, real estate CRM security India',
     ogType: 'website',
   },
   '/terms': {
     title: 'Terms of Service | LeadNivash',
     description:
       'Commercial broker agreement, acceptable use terms, and workspace rules for using LeadNivash real estate SaaS in India.',
+    keywords: 'LeadNivash terms of service, real estate SaaS broker agreement India',
     ogType: 'website',
   },
   '/refund': {
     title: 'Refund and Cancellation Policy | leadNivash',
     description:
       'Subscription billing, free trial rules, renewal cancellation, and refund request procedures for leadNivash.',
+    keywords: 'LeadNivash refund policy, subscription cancellation real estate CRM',
     ogType: 'website',
   },
   '/disclaimer': {
     title: 'Platform Disclaimer | leadNivash',
     description:
       'Important legal disclaimer regarding property verification, AI extraction, buyer matching, calculators, and business results on leadNivash.',
+    keywords: 'LeadNivash disclaimer, AI property matching notice',
     ogType: 'website',
   },
   '/cookies': {
     title: 'Cookie and Web Storage Policy | leadNivash',
     description:
       'Details on essential cookies, browser storage, and performance monitoring used by leadNivash.',
+    keywords: 'LeadNivash cookie policy, browser storage telemetry',
     ogType: 'website',
   },
   '/login': {
     title: 'Broker Workspace Login | LeadNivash',
     description:
       'Sign in to your LeadNivash broker workspace to manage property listings, buyer requirements, and instant matching.',
+    keywords: 'LeadNivash login, real estate broker workspace sign in',
     ogType: 'website',
   },
   '/register': {
     title: 'Start Your 14-Day Free Broker Trial | LeadNivash',
     description:
       'Create your LeadNivash broker account for AI WhatsApp listing extraction, instant buyer matching, and branded flyers.',
+    keywords: 'LeadNivash register, 14 day free real estate CRM trial India',
     ogType: 'website',
   },
 };
@@ -172,47 +184,80 @@ export default async function handler(req, res) {
   const imageEsc = escapeHtml(image);
   const canonicalEsc = escapeHtml(canonicalUrl);
 
-  const structuredData = [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'Organization',
-      name: 'leadNivash',
-      url: `${SITE_URL}/`,
-      logo: `${SITE_URL}/logo-icon.png`,
-      email: 'contact@leadnivash.com',
-      sameAs: [
-        'https://x.com/leadnivassh',
-        'https://www.instagram.com/leadnivash',
-        'https://www.linkedin.com/in/leadnivash',
-      ],
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'SoftwareApplication',
-      name: 'leadNivash Broker OS',
-      applicationCategory: 'BusinessApplication',
-      operatingSystem: 'Web',
-      url: `${SITE_URL}/`,
-      description:
-        'AI-powered WhatsApp real estate broker CRM for property listings, instant buyer matching, branded flyers, and Pan-India property calculators.',
-      offers: {
-        '@type': 'AggregateOffer',
-        priceCurrency: 'INR',
-        lowPrice: '0',
-        highPrice: '3999',
-        offerCount: '4',
+    const keywordsAttr = escapeHtml(
+      meta.keywords ||
+        'real estate broker CRM India, property dealer software India, WhatsApp property parser, buyer matching engine, Pan-India stamp duty calculator, LeadNivash'
+    );
+    const structuredData = [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'LeadNivash',
+        url: `${SITE_URL}/`,
+        inLanguage: 'en-IN',
       },
-    },
-  ];
+      {
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: 'LeadNivash',
+        url: `${SITE_URL}/`,
+        logo: `${SITE_URL}/logo-icon.png`,
+        email: 'contact@leadnivash.com',
+        sameAs: [
+          'https://x.com/leadnivassh',
+          'https://www.instagram.com/leadnivash',
+          'https://www.linkedin.com/in/leadnivash',
+        ],
+        address: {
+          '@type': 'PostalAddress',
+          addressLocality: 'Panipat',
+          addressRegion: 'Haryana',
+          addressCountry: 'IN',
+        },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: 'LeadNivash Broker OS',
+        applicationCategory: 'BusinessApplication',
+        operatingSystem: 'Web',
+        inLanguage: 'en-IN',
+        url: `${SITE_URL}/`,
+        screenshot: DEFAULT_IMAGE,
+        featureList: [
+          'AI WhatsApp property and buyer requirement parser',
+          'Instant algorithmic buyer-to-property matching',
+          'Owner Vault Data Isolation',
+          'One-click Masked Marketing Property Flyers',
+          'Pan-India Stamp Duty & Circle Rate Calculator',
+          'Land Unit Converter (Gaj, Bigha, Marla, Kanal, Biswa)',
+        ],
+        description:
+          'AI-powered WhatsApp real estate broker CRM for property listings, instant buyer matching, branded flyers, and Pan-India property calculators.',
+        offers: {
+          '@type': 'AggregateOffer',
+          priceCurrency: 'INR',
+          lowPrice: '0',
+          highPrice: '3999',
+          offerCount: '4',
+        },
+      },
+    ];
 
   const html = `<!doctype html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="manifest" href="${SITE_URL}/site.webmanifest" />
+    <meta name="application-name" content="${SITE_NAME}" />
+    <meta name="author" content="${SITE_NAME}" />
+    <meta name="language" content="en-IN" />
+    <meta name="geo.region" content="IN" />
+    <meta name="geo.placename" content="India" />
     <title>${titleEsc}</title>
     <meta name="description" content="${descEsc}" />
-    <meta name="keywords" content="real estate broker CRM India, WhatsApp property parser, buyer matching software, stamp duty calculator India, leadNivash" />
+    <meta name="keywords" content="${keywordsAttr}" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href="${canonicalEsc}" />
     <meta property="og:type" content="${escapeHtml(meta.ogType)}" />
@@ -240,6 +285,8 @@ export default async function handler(req, res) {
         <a href="${SITE_URL}/">Home</a> |
         <a href="${SITE_URL}/pricing">Pricing</a> |
         <a href="${SITE_URL}/contact">Contact</a> |
+        <a href="${SITE_URL}/login">Login</a> |
+        <a href="${SITE_URL}/register">Start 14-Day Free Trial</a> |
         <a href="${SITE_URL}/privacy">Privacy Policy</a> |
         <a href="${SITE_URL}/terms">Terms of Service</a> |
         <a href="${SITE_URL}/refund">Refund Policy</a> |

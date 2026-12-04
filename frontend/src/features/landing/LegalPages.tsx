@@ -32,6 +32,7 @@ const LEGAL_TABS = [
 interface LegalLayoutProps {
   title: string;
   seoDescription: string;
+  seoKeywords?: string;
   canonicalPath: string;
   badgeIcon: React.ReactNode;
   badgeText: string;
@@ -41,13 +42,19 @@ interface LegalLayoutProps {
 const LegalDocumentLayout: React.FC<LegalLayoutProps> = ({
   title,
   seoDescription,
+  seoKeywords,
   canonicalPath,
   badgeIcon,
   badgeText,
   children,
 }) => (
   <main className="min-h-screen bg-bg text-text p-4 sm:p-6 max-w-4xl mx-auto space-y-6 text-xs leading-relaxed text-left">
-    <SEO title={title} description={seoDescription} canonicalPath={canonicalPath} />
+    <SEO
+      title={title}
+      description={seoDescription}
+      keywords={seoKeywords}
+      canonicalPath={canonicalPath}
+    />
 
     <div className="flex flex-wrap items-center justify-between gap-3">
       <Link
@@ -157,9 +164,20 @@ export const PricingPage: React.FC = () => {
       <SEO
         title="Pricing Plans & High-ROI Subscriptions"
         description="Start your 14-day free leadNivash trial. Transparent pricing at ₹399/month or ₹3,299/year for Indian real estate brokers and property agencies."
+        keywords="LeadNivash pricing, real estate CRM pricing India, property broker software plans INR, 14 day free trial property dealer app, Cashfree AutoPay broker CRM"
         canonicalPath="/pricing"
         ogType="product"
-        jsonLd={pricingJsonLd}
+        jsonLd={[
+          pricingJsonLd,
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+              { '@type': 'ListItem', position: 2, name: 'Pricing', item: `${SITE_URL}/pricing` },
+            ],
+          },
+        ]}
       />
       <Link
         to="/"
@@ -223,6 +241,7 @@ export const PrivacyPage: React.FC = () => (
   <LegalDocumentLayout
     title="1. Privacy Policy"
     seoDescription="Learn how leadNivash collects, uses, protects, and retains real-estate broker, property, buyer, and payment information."
+    seoKeywords="LeadNivash privacy policy, Owner Vault data protection India, real estate CRM security, DPDPA compliance real estate SaaS"
     canonicalPath="/privacy"
     badgeIcon={<Lock className="w-3.5 h-3.5 text-emerald-600" />}
     badgeText="Effective Date: 2 Dec 2026 · Privacy & Workspace Protection"
@@ -394,6 +413,7 @@ export const TermsPage: React.FC = () => (
   <LegalDocumentLayout
     title="2. Terms of Service"
     seoDescription="Commercial SaaS agreement, acceptable use rules, liability terms, and Indian governing law for leadNivash."
+    seoKeywords="LeadNivash terms of service, real estate SaaS terms India, broker software agreement"
     canonicalPath="/terms"
     badgeIcon={<Scale className="w-3.5 h-3.5 text-emerald-600" />}
     badgeText="Effective Date: 2 Dec 2026 · Commercial SaaS Terms"
@@ -492,6 +512,7 @@ export const RefundPolicyPage: React.FC = () => (
   <LegalDocumentLayout
     title="3. Refund and Cancellation Policy"
     seoDescription="Clear subscription billing, free trial rules, renewal cancellation, and refund request procedures for leadNivash."
+    seoKeywords="LeadNivash refund policy, subscription cancellation real estate CRM India"
     canonicalPath="/refund"
     badgeIcon={<RefreshCw className="w-3.5 h-3.5 text-emerald-600" />}
     badgeText="Effective Date: 2 Dec 2026 · Transparent Billing & Cancellation"
@@ -558,6 +579,7 @@ export const DisclaimerPage: React.FC = () => (
   <LegalDocumentLayout
     title="4. Platform Disclaimer"
     seoDescription="Important legal disclaimer regarding property information, AI extraction, property matching, calculators, and business outcomes on leadNivash."
+    seoKeywords="LeadNivash disclaimer, AI property matching notice, stamp duty calculator disclaimer"
     canonicalPath="/disclaimer"
     badgeIcon={<AlertTriangle className="w-3.5 h-3.5 text-amber-600" />}
     badgeText="Effective Date: 2 Dec 2026 · Important Service & Regulatory Notice"
@@ -618,6 +640,7 @@ export const CookiePolicyPage: React.FC = () => (
   <LegalDocumentLayout
     title="5. Cookie and Web Storage Policy"
     seoDescription="Disclosure of essential cookies, browser storage, and Vercel Speed Insights performance telemetry used by leadNivash."
+    seoKeywords="LeadNivash cookie policy, browser storage telemetry analytics"
     canonicalPath="/cookies"
     badgeIcon={<Cookie className="w-3.5 h-3.5 text-emerald-600" />}
     badgeText="Effective Date: 2 Dec 2026 · Cookies, Web Storage & Performance"
@@ -711,7 +734,16 @@ export const ContactPage: React.FC = () => {
       <SEO
         title="Contact Support & Helpdesk"
         description="Connect with the leadNivash onboarding and support team via email or inquiry form for real estate broker workspace setup."
+        keywords="LeadNivash contact support, real estate CRM demo India, broker onboarding helpdesk, contact@leadnivash.com"
         canonicalPath="/contact"
+        jsonLd={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: 'Contact', item: `${SITE_URL}/contact` },
+          ],
+        }}
       />
       <Link
         to="/"

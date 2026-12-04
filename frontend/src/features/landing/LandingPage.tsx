@@ -326,7 +326,21 @@ export const LandingPage: React.FC = () => {
       name: 'leadNivash Broker OS',
       applicationCategory: 'BusinessApplication',
       operatingSystem: 'Web',
+      inLanguage: 'en-IN',
       url: `${SITE_URL}/`,
+      screenshot: DEFAULT_OG_IMAGE,
+      author: {
+        '@type': 'Organization',
+        name: 'LeadNivash',
+      },
+      featureList: [
+        'AI WhatsApp property and buyer requirement parser',
+        'Instant algorithmic buyer-to-property matching',
+        'Owner Vault Data Isolation',
+        'One-click Masked Marketing Property Flyers',
+        'Pan-India Stamp Duty & Circle Rate Calculator',
+        'Land Unit Converter (Gaj, Bigha, Marla, Kanal, Biswa)',
+      ],
       description: DEFAULT_DESCRIPTION,
       offers: {
         '@type': 'AggregateOffer',
@@ -336,13 +350,67 @@ export const LandingPage: React.FC = () => {
         offerCount: '4',
       },
     },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'How does LeadNivash protect my client and owner data from competitors?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Owner Vault Data Isolation guarantees that your listings, client inquiries, phone numbers, and commission agreements are strictly encrypted and visible ONLY to your authenticated account. No other broker or agency on the platform can ever view or access your private inventory.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'What is Quick Chat and how does AI requirement matching work?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Quick Chat lets you speak or paste raw WhatsApp client messages (e.g., "3 BHK flat in Gurgaon under 1.5 Cr near Metro"). Our built-in intelligence instantly extracts budget, bedroom counts, property type, and location filters, automatically scoring and displaying genuine matching properties from your portfolio.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Can I use LeadNivash on my phone without downloading from the App Store or Play Store?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Yes! LeadNivash is engineered as an installable Progressive Web App (PWA). Simply open leadnivash.com on Chrome (Android) or Safari (iOS) and tap "Add to Home Screen" for an instant, native full-screen app experience with offline resilience.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Does data synchronize across my laptop and mobile phone in real time?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Yes. Any property or buyer added or updated in the field from your mobile immediately reflects on your office desktop or tablet, powered by cloud database synchronization and strict session management.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Can I share property flyers on WhatsApp without revealing the owner’s direct contact?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Absolutely. With one click, generate Masked Marketing Flyers and shareable cards containing your agency logo, property photos, pricing, and specs while completely concealing owner phone numbers and private addresses.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'What tools are included in the 14-day free trial?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'You get unrestricted access to all 4 broker utility engines: Stamp Duty & Circle Rate Calculator across major Indian states, EMI & Loan Eligibility Estimator, Commission Invoice Generator, and Land Unit Converter (Gaj, Bigha, Sq. Yd, Marla, Biswa).',
+          },
+        },
+      ],
+    },
   ];
 
   return (
     <div className="min-h-screen bg-cream text-ink-700 flex flex-col selection:bg-lime-soft selection:text-ink-900">
       <SEO
         canonicalPath="/"
-        keywords="real estate broker CRM India, WhatsApp property parser, buyer property matching, stamp duty calculator India, LeadNivash"
+        keywords="real estate broker CRM India, property dealer software India, WhatsApp property parser, buyer property matching engine, Pan-India stamp duty calculator, circle rate calculator India, Gaj Marla Kanal Bigha land converter, masked property flyer maker, property broker app India, LeadNivash CRM"
         jsonLd={landingJsonLd}
       />
       {/* ========================================================= */}
