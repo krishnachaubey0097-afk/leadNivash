@@ -1,8 +1,8 @@
 import React, { Suspense, lazy } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { RequireAuth, RequireAdmin } from './features/auth/Guards';
-import { AppShell } from './components/layout/AppShell';
 import { BrandLoader } from './components/ui/BrandLoader';
+import { LandingPage } from './features/landing/LandingPage';
 
 const lazyNamed = <T extends Record<string, any>>(
   loader: () => Promise<T>,
@@ -13,8 +13,8 @@ const lazyNamed = <T extends Record<string, any>>(
     return { default: mod[exportName] as React.ComponentType<any> };
   });
 
-// Primary landing page loads immediately; secondary/auth/workspace bundles split cleanly on demand
-const LandingPage = lazyNamed(() => import('./features/landing/LandingPage'), 'LandingPage');
+// Primary landing page loads immediately without Suspense waterfall; workspace shell & secondary routes stay split
+const AppShell = lazyNamed(() => import('./components/layout/AppShell'), 'AppShell');
 const PricingPage = lazyNamed(() => import('./features/landing/LegalPages'), 'PricingPage');
 const PrivacyPage = lazyNamed(() => import('./features/landing/LegalPages'), 'PrivacyPage');
 const TermsPage = lazyNamed(() => import('./features/landing/LegalPages'), 'TermsPage');

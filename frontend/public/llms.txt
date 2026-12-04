@@ -1,0 +1,25 @@
+# LeadNivash
+
+> LeadNivash (also searched as Lead Nivash and Lead Nivesh) is India's Real Estate CRM, Lead Management Software, and Real Estate Business Management Software designed for property dealers and real estate brokers to parse WhatsApp enquiries, match buyers automatically, share masked property flyers, and calculate Pan-India registry charges.
+
+## Core Platform Pages
+
+- [Home — Real Estate CRM & Broker Management Software](https://leadnivash.com/): Product overview, WhatsApp AI listing & buyer matching workflow, brokerage ROI calculator, and platform capabilities.
+- [Pricing Plans & 14-Day Free Trial](https://leadnivash.com/pricing): Transparent INR subscription plans (₹399/month, ₹3,299/year trial offer, ₹3,999/year standard) for Indian property dealers and real estate agencies.
+- [Start 14-Day Free Trial (Register)](https://leadnivash.com/register): Create a private LeadNivash broker workspace with encrypted Owner Vault data isolation.
+- [Broker Workspace Sign In](https://leadnivash.com/login): Sign in with Google OAuth, 6-digit Email OTP, or password.
+- [Contact Support & Demo Desk](https://leadnivash.com/contact): Reach onboarding support or request a live product walkthrough at contact@leadnivash.com.
+
+## Legal & Compliance
+
+- [Privacy Policy & Owner Vault Isolation](https://leadnivash.com/privacy): How LeadNivash protects private owner phone numbers, client leads, and workspace data under DPDPA 2023.
+- [Terms of Service](https://leadnivash.com/terms): Commercial SaaS agreement and acceptable use policies.
+- [Refund & Cancellation Policy](https://leadnivash.com/refund): Subscription cancellation, free trial terms, and refund request procedures.
+- [Platform Disclaimer](https://leadnivash.com/disclaimer): Regulatory and AI parsing/matching scope disclosures.
+- [Cookie & Web Storage Policy](https://leadnivash.com/cookies): Essential authentication storage and optional analytics disclosures.
+
+## Discovery & Technical Resources
+
+- [XML Sitemap](https://leadnivash.com/sitemap.xml): Canonical list of indexable public URLs.
+- [Robots Policy](https://leadnivash.com/robots.txt): Search crawler rules and sitemap/agent manifest references.
+- [ARD Manifest](https://leadnivash.com/.well-known/ard.json): Agentic Resource Discovery JSON catalog.

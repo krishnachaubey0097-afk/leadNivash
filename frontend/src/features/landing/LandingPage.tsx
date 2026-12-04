@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { Link } from 'react-router-dom';
 import clsx from 'clsx';
 import { Button } from '../../components/ui/Button';
@@ -38,8 +38,263 @@ import {
 import { apiClient } from '../../lib/api/client';
 import { useAuth } from '../auth/AuthProvider';
 import { PricingSection } from '../pricing/PricingSection';
-import { SpecialOfferModal } from '../pricing/SpecialOfferModal';
 import { SEO, SITE_URL, DEFAULT_OG_IMAGE, DEFAULT_DESCRIPTION } from '../../components/common/SEO';
+
+const SpecialOfferModal = lazy(() =>
+  import('../pricing/SpecialOfferModal').then((m) => ({ default: m.SpecialOfferModal }))
+);
+
+const HERO_LINE_1 = 'Turn Messages into';
+const HERO_LINE_2 = 'Property Deals';
+const HERO_TOTAL_CHARS = HERO_LINE_1.length + HERO_LINE_2.length;
+
+/**
+ * Isolated memoized headline typewriter: paints the full headline immediately for instant LCP & zero CLS,
+ * then runs the gentle typewriter cycle only inside this tiny subtree without re-rendering LandingPage.
+ */
+const HeroHeadline: React.FC = React.memo(() => {
+  const [typedChars, setTypedChars] = useState<number>(HERO_TOTAL_CHARS);
+  const [isDeleting, setIsDeleting] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    let delay = isDeleting ? 34 : 68;
+    if (!isDeleting && typedChars >= HERO_TOTAL_CHARS) {
+      delay = 3400;
+    } else if (isDeleting && typedChars === 0) {
+      delay = 380;
+    }
+
+    const timer = window.setTimeout(() => {
+      if (!isDeleting) {
+        if (typedChars >= HERO_TOTAL_CHARS) {
+          setIsDeleting(true);
+        } else {
+          setTypedChars((prev) => Math.min(HERO_TOTAL_CHARS, prev + 1));
+        }
+      } else if (typedChars <= 0) {
+        setIsDeleting(false);
+      } else {
+        setTypedChars((prev) => Math.max(0, prev - 1));
+      }
+    }, delay);
+
+    return () => window.clearTimeout(timer);
+  }, [typedChars, isDeleting]);
+
+  return (
+    <h1
+      aria-label="LeadNivash Real Estate CRM — Turn Messages into Property Deals"
+      className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black font-heading leading-[1.12] sm:leading-[1.08] tracking-tight text-ink-900 grid place-items-center"
+    >
+      <span aria-hidden="true" className="col-start-1 row-start-1 invisible select-none pointer-events-none">
+        {HERO_LINE_1} <br className="hidden sm:inline" />
+        {HERO_LINE_2}
+      </span>
+      <span aria-hidden="true" className="col-start-1 row-start-1 w-full">
+        <span>{HERO_LINE_1.slice(0, Math.min(typedChars, HERO_LINE_1.length))}</span>
+        {typedChars > HERO_LINE_1.length ? (
+          <>
+            <br className="hidden sm:inline" />{' '}
+            <span className="bg-gradient-to-r from-ink-900 via-brand-700 to-brand-600 bg-clip-text text-transparent">
+              {HERO_LINE_2.slice(0, typedChars - HERO_LINE_1.length)}
+            </span>
+          </>
+        ) : null}
+        <span className="inline-block w-[3px] sm:w-[4px] h-[0.82em] align-middle ml-1.5 rounded-full bg-brand-600 animate-pulse" />
+      </span>
+    </h1>
+  );
+});
+
+const PROCESS_STEPS = [
+  { id: 1, label: 'WhatsApp Message', icon: MessageSquare },
+  { id: 2, label: 'AI Extraction', icon: Sparkles },
+  { id: 3, label: 'Smart Matching', icon: Search },
+  { id: 4, label: 'Masked Flyer', icon: Share2 },
+  { id: 5, label: 'Deal Tracking', icon: TrendingUp },
+] as const;
+
+/**
+ * Isolated memoized Hero 5-Step Process Strip & OS Window Preview.
+ * Keeps periodic 2.8s timer ticks scoped strictly to this component instead of reconciling the whole landing page.
+ */
+const HeroProcessShowcase: React.FC = React.memo(() => {
+  const [activeProcessStep, setActiveProcessStep] = useState<number>(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveProcessStep((prev) => (prev + 1) % 5);
+    }, 2800);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="mt-10 sm:mt-14 max-w-5xl mx-auto">
+      <div className="mb-4">
+        <div className="flex items-center justify-start sm:justify-center gap-2 sm:gap-3.5 overflow-x-auto sm:overflow-visible py-4 sm:py-5 px-4 sm:px-2 no-scrollbar scroll-smooth snap-x snap-mandatory">
+          {PROCESS_STEPS.map((step, idx) => {
+            const Icon = step.icon;
+            const isActive = activeProcessStep === idx;
+            const isPassed = activeProcessStep > idx;
+
+            return (
+              <React.Fragment key={step.id}>
+                <button
+                  type="button"
+                  onClick={() => setActiveProcessStep(idx)}
+                  className={clsx(
+                    'relative z-10 flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-[16px] text-xs font-semibold whitespace-nowrap transition-all duration-300 cursor-pointer border snap-center shrink-0 min-h-[44px]',
+                    isActive
+                      ? 'bg-lime border-2 border-ink-black text-ink-black font-bold shadow-md'
+                      : isPassed
+                        ? 'bg-surface border-brand-600/40 text-brand-700 shadow-2xs'
+                        : 'bg-surface border-line text-ink-700 hover:bg-lime-soft hover:text-ink-900 shadow-2xs'
+                  )}
+                >
+                  <span
+                    className={clsx(
+                      'w-5 h-5 rounded-full flex items-center justify-center transition-colors',
+                      isActive
+                        ? 'bg-ink-black text-lime shadow-2xs'
+                        : isPassed
+                          ? 'bg-lime-soft text-brand-700'
+                          : 'bg-bg text-ink-500'
+                    )}
+                  >
+                    <Icon className="w-3 h-3" />
+                  </span>
+                  <span>{step.label}</span>
+                </button>
+
+                {idx < PROCESS_STEPS.length - 1 && (
+                  <div className="hidden sm:block w-6 sm:w-10 h-0.5 rounded-full bg-line relative overflow-hidden shrink-0">
+                    <div
+                      className={clsx(
+                        'absolute inset-0 bg-brand-600 transition-all duration-500',
+                        isPassed || isActive ? 'w-full animate-flow-line' : 'w-0'
+                      )}
+                    />
+                  </div>
+                )}
+              </React.Fragment>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="rounded-[20px] border border-line bg-surface p-3.5 sm:p-6 shadow-2xl shadow-ink-black/10 relative overflow-hidden transition-all duration-300">
+        <div className="relative z-10 flex items-center justify-between pb-3 px-1 border-b border-line">
+          <div className="flex items-center gap-2">
+            <span className="w-3 h-3 rounded-full bg-rose-400 inline-block" />
+            <span className="w-3 h-3 rounded-full bg-amber-400 inline-block" />
+            <span className="w-3 h-3 rounded-full bg-emerald-400 inline-block" />
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-[16px] bg-lime-soft border border-line text-[10px] font-bold text-ink-900 shadow-2xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-brand-600 animate-pulse" />
+              Encrypted Owner Vault Active
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
+          <div
+            style={{ animationDelay: '100ms' }}
+            className={clsx(
+              'animate-hero-stagger p-4 rounded-[16px] bg-cream border transition-all duration-300 space-y-3',
+              activeProcessStep === 0 || activeProcessStep === 1
+                ? 'border-ink-black shadow-lg'
+                : 'border-line'
+            )}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-ink-500">
+                WhatsApp Message
+              </span>
+              <span className="text-[10px] text-ink-black bg-lime px-2.5 py-0.5 rounded-[12px] font-bold">
+                1-Tap Parse
+              </span>
+            </div>
+            <div className="p-3 rounded-[12px] bg-surface border border-line text-[11px] font-mono text-ink-900 line-clamp-3 shadow-2xs leading-relaxed">
+              &ldquo;3 BHK builder floor, 2nd floor with lift, Model Town Panipat, 200 gaj, demand 1.25 Cr. Owner: 9876543210&rdquo;
+            </div>
+            <div className="pt-2 border-t border-line flex items-center justify-between text-xs">
+              <span className="font-bold text-ink-900">3 BHK · 200 Gaj</span>
+              <span className="font-extrabold text-brand-700">₹1.25 Cr</span>
+            </div>
+          </div>
+
+          <div
+            style={{ animationDelay: '200ms' }}
+            className={clsx(
+              'animate-hero-stagger p-4 rounded-[16px] bg-cream border transition-all duration-300 space-y-3 flex flex-col justify-between',
+              activeProcessStep === 2
+                ? 'border-ink-black shadow-lg'
+                : 'border-line'
+            )}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-ink-500">
+                Smart Property Match
+              </span>
+              <span className="text-[10px] text-brand-700 bg-lime-soft border border-line px-2.5 py-0.5 rounded-[12px] font-bold">
+                Buyer Match
+              </span>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="w-14 h-14 rounded-full border-4 border-lime-soft border-t-brand-600 flex items-center justify-center shrink-0 bg-surface shadow-2xs">
+                <span className="text-xs font-black text-brand-700 font-heading">96%</span>
+              </div>
+              <div>
+                <p className="text-xs font-bold text-ink-900">Rajesh Sharma</p>
+                <p className="text-[11px] text-ink-700">Budget: ₹1.20 - 1.35 Cr</p>
+                <span className="text-[10px] font-bold text-brand-700">Model Town Match</span>
+              </div>
+            </div>
+            <div className="pt-2 border-t border-line text-[11px] text-ink-700 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-brand-600" />
+              <span>Matched instantly across 18 inquiries</span>
+            </div>
+          </div>
+
+          <div
+            style={{ animationDelay: '300ms' }}
+            className={clsx(
+              'animate-hero-stagger p-4 rounded-[16px] bg-cream border transition-all duration-300 space-y-3 flex flex-col justify-between',
+              activeProcessStep === 3 || activeProcessStep === 4
+                ? 'border-ink-black shadow-lg'
+                : 'border-line'
+            )}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-ink-500">
+                Masked Flyer Output
+              </span>
+              <span className="text-[10px] text-ink-black bg-lime px-2.5 py-0.5 rounded-[12px] font-bold">
+                Safe Share
+              </span>
+            </div>
+            <div className="p-3 rounded-[12px] bg-surface border border-line text-ink-900 space-y-1 shadow-2xs">
+              <span className="text-[10px] uppercase tracking-wider text-brand-700 font-bold block">
+                Watermarked Flyer
+              </span>
+              <p className="text-xs font-bold text-ink-900">3 BHK Luxury Floor · Model Town</p>
+              <p className="text-[10px] text-ink-500">Marketed by: Sharma Real Estate Agency</p>
+            </div>
+            <div className="pt-2 border-t border-line text-[11px] text-brand-700 font-semibold flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-brand-600" />
+              <span>Owner contact 100% hidden</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+});
 
 export const LandingPage: React.FC = () => {
   const { isAuthenticated, user } = useAuth();
@@ -63,23 +318,6 @@ export const LandingPage: React.FC = () => {
       document.body.style.overflow = '';
     }
   }, [mobileMenuOpen]);
-
-  // Hero Section: Animated 5-Step Visual Process Indicator State
-  const [activeProcessStep, setActiveProcessStep] = useState<number>(0);
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setActiveProcessStep((prev) => (prev + 1) % 5);
-    }, 2800);
-    return () => clearInterval(timer);
-  }, []);
-
-  const PROCESS_STEPS = [
-    { id: 1, label: 'WhatsApp Message', icon: MessageSquare },
-    { id: 2, label: 'AI Extraction', icon: Sparkles },
-    { id: 3, label: 'Smart Matching', icon: Search },
-    { id: 4, label: 'Masked Flyer', icon: Share2 },
-    { id: 5, label: 'Deal Tracking', icon: TrendingUp },
-  ];
 
   // Section 2: Demo Video State & Responsive Selection
   const [videoMode, setVideoMode] = useState<'desktop' | 'mobile'>(() => {
@@ -154,51 +392,28 @@ export const LandingPage: React.FC = () => {
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [nearBottom, setNearBottom] = useState(false);
 
-  // Hero Headline Typewriter Animation ("Turn Messages into / Property Deals" — no period)
-  const HERO_LINE_1 = 'Turn Messages into';
-  const HERO_LINE_2 = 'Property Deals';
-  const HERO_TOTAL_CHARS = HERO_LINE_1.length + HERO_LINE_2.length;
-  const [typedChars, setTypedChars] = useState<number>(0);
-  const [isDeletingHeadline, setIsDeletingHeadline] = useState(false);
-
   useEffect(() => {
-    let delay = isDeletingHeadline ? 28 : 62;
-    if (!isDeletingHeadline && typedChars === 0) {
-      delay = 350;
-    } else if (!isDeletingHeadline && typedChars >= HERO_TOTAL_CHARS) {
-      delay = 2800;
-    } else if (isDeletingHeadline && typedChars === 0) {
-      delay = 350;
-    }
-
-    const timer = window.setTimeout(() => {
-      if (!isDeletingHeadline) {
-        if (typedChars >= HERO_TOTAL_CHARS) {
-          setIsDeletingHeadline(true);
-        } else {
-          setTypedChars((prev) => Math.min(HERO_TOTAL_CHARS, prev + 1));
-        }
+    let rafId: number | null = null;
+    const updateScrollState = () => {
+      rafId = null;
+      const scrollY = window.scrollY;
+      setShowBackToTop(scrollY > 400);
+      if (scrollY > 200) {
+        const docHeight = document.documentElement.scrollHeight;
+        setNearBottom(window.innerHeight + scrollY >= docHeight - 140);
       } else {
-        if (typedChars <= 0) {
-          setIsDeletingHeadline(false);
-        } else {
-          setTypedChars((prev) => Math.max(0, prev - 1));
-        }
+        setNearBottom(false);
       }
-    }, delay);
-
-    return () => window.clearTimeout(timer);
-  }, [typedChars, isDeletingHeadline, HERO_TOTAL_CHARS]);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setShowBackToTop(window.scrollY > 400);
-      const docHeight = document.documentElement.scrollHeight;
-      setNearBottom(window.innerHeight + window.scrollY >= docHeight - 140);
     };
-    handleScroll();
+    const handleScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateScrollState);
+    };
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   // Scroll-reveal observer (triggers once per section, respects reduced motion)
@@ -672,30 +887,8 @@ export const LandingPage: React.FC = () => {
                 </span>
               </div>
 
-              {/* Hero Headline with Text Writing Animation & Zero CLS */}
-              <h1
-                aria-label="LeadNivash Real Estate CRM — Turn Messages into Property Deals"
-                className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black font-heading leading-[1.12] sm:leading-[1.08] tracking-tight text-ink-900 grid place-items-center"
-              >
-                <span aria-hidden="true" className="col-start-1 row-start-1 invisible select-none pointer-events-none">
-                  {HERO_LINE_1} <br className="hidden sm:inline" />
-                  {HERO_LINE_2}
-                </span>
-                <span aria-hidden="true" className="col-start-1 row-start-1 w-full">
-                  <span>{HERO_LINE_1.slice(0, Math.min(typedChars, HERO_LINE_1.length))}</span>
-                  {typedChars > HERO_LINE_1.length ? (
-                    <>
-                      <br className="hidden sm:inline" />{' '}
-                      <span className="bg-gradient-to-r from-ink-900 via-brand-700 to-brand-600 bg-clip-text text-transparent">
-                        {HERO_LINE_2.slice(0, typedChars - HERO_LINE_1.length)}
-                      </span>
-                    </>
-                  ) : null}
-                  <span
-                    className="inline-block w-[3px] sm:w-[4px] h-[0.82em] align-middle ml-1.5 rounded-full bg-brand-600 animate-pulse"
-                  />
-                </span>
-              </h1>
+              {/* Hero Headline (Isolated Memoized Typewriter for Instant LCP & Zero CLS) */}
+              <HeroHeadline />
 
               {/* 4. Supporting Text */}
               <p className="text-base md:text-lg text-ink-700 max-w-2xl mx-auto leading-relaxed font-normal px-2 sm:px-0">
@@ -746,173 +939,7 @@ export const LandingPage: React.FC = () => {
             </div>
 
             {/* 6 & 7. Product Preview Container & Animated 5-Step Process Flow */}
-            <div className="mt-10 sm:mt-14 max-w-5xl mx-auto">
-              {/* Animated 5-Step Process Indicator (Smooth scrollable with snapping on mobile) */}
-              <div className="mb-4">
-                <div className="flex items-center justify-start sm:justify-center gap-2 sm:gap-3.5 overflow-x-auto sm:overflow-visible py-4 sm:py-5 px-4 sm:px-2 no-scrollbar scroll-smooth snap-x snap-mandatory">
-                  {PROCESS_STEPS.map((step, idx) => {
-                    const Icon = step.icon;
-                    const isActive = activeProcessStep === idx;
-                    const isPassed = activeProcessStep > idx;
-
-                    return (
-                      <React.Fragment key={step.id}>
-                        <button
-                          type="button"
-                          onClick={() => setActiveProcessStep(idx)}
-                          className={clsx(
-                            'relative z-10 flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-[16px] text-xs font-semibold whitespace-nowrap transition-all duration-300 cursor-pointer border snap-center shrink-0 min-h-[44px]',
-                            isActive
-                              ? 'bg-lime border-2 border-ink-black text-ink-black font-bold shadow-md'
-                              : isPassed
-                                ? 'bg-surface border-brand-600/40 text-brand-700 shadow-2xs'
-                                : 'bg-surface border-line text-ink-700 hover:bg-lime-soft hover:text-ink-900 shadow-2xs'
-                          )}
-                        >
-                          <span
-                            className={clsx(
-                              'w-5 h-5 rounded-full flex items-center justify-center transition-colors',
-                              isActive
-                                ? 'bg-ink-black text-lime shadow-2xs'
-                                : isPassed
-                                  ? 'bg-lime-soft text-brand-700'
-                                  : 'bg-bg text-ink-500'
-                            )}
-                          >
-                            <Icon className="w-3 h-3" />
-                          </span>
-                          <span>{step.label}</span>
-                        </button>
-
-                        {idx < PROCESS_STEPS.length - 1 && (
-                          <div className="hidden sm:block w-6 sm:w-10 h-0.5 rounded-full bg-line relative overflow-hidden shrink-0">
-                            <div
-                              className={clsx(
-                                'absolute inset-0 bg-brand-600 transition-all duration-500',
-                                isPassed || isActive ? 'w-full animate-flow-line' : 'w-0'
-                              )}
-                            />
-                          </div>
-                        )}
-                      </React.Fragment>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Dashboard-Window Showcase Container */}
-              <div className="rounded-[20px] border border-line bg-surface p-3.5 sm:p-6 shadow-2xl shadow-ink-black/10 relative overflow-hidden transition-all duration-300">
-                {/* Window Chrome Header Bar with Clean OS Dots & Encrypted Status */}
-                <div className="relative z-10 flex items-center justify-between pb-3 px-1 border-b border-line">
-                  <div className="flex items-center gap-2">
-                    <span className="w-3 h-3 rounded-full bg-rose-400 inline-block" />
-                    <span className="w-3 h-3 rounded-full bg-amber-400 inline-block" />
-                    <span className="w-3 h-3 rounded-full bg-emerald-400 inline-block" />
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-[16px] bg-lime-soft border border-line text-[10px] font-bold text-ink-900 shadow-2xs">
-                      <span className="w-1.5 h-1.5 rounded-full bg-brand-600 animate-pulse" />
-                      Encrypted Owner Vault Active
-                    </span>
-                  </div>
-                </div>
-
-                {/* 3-Part Product Preview with Staggered Entrance */}
-                <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
-                  {/* Card 1: WhatsApp Parser Simulation */}
-                  <div
-                    style={{ animationDelay: '100ms' }}
-                    className={clsx(
-                      'animate-hero-stagger p-4 rounded-[16px] bg-cream border transition-all duration-300 space-y-3',
-                      activeProcessStep === 0 || activeProcessStep === 1
-                        ? 'border-ink-black shadow-lg'
-                        : 'border-line'
-                    )}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-ink-500">
-                        WhatsApp Message
-                      </span>
-                      <span className="text-[10px] text-ink-black bg-lime px-2.5 py-0.5 rounded-[12px] font-bold">
-                        1-Tap Parse
-                      </span>
-                    </div>
-                    <div className="p-3 rounded-[12px] bg-surface border border-line text-[11px] font-mono text-ink-900 line-clamp-3 shadow-2xs leading-relaxed">
-                      "3 BHK builder floor, 2nd floor with lift, Model Town Panipat, 200 gaj, demand 1.25 Cr. Owner: 9876543210"
-                    </div>
-                    <div className="pt-2 border-t border-line flex items-center justify-between text-xs">
-                      <span className="font-bold text-ink-900">3 BHK · 200 Gaj</span>
-                      <span className="font-extrabold text-brand-700">₹1.25 Cr</span>
-                    </div>
-                  </div>
-
-                  {/* Card 2: Smart Property Match Score Indicator */}
-                  <div
-                    style={{ animationDelay: '200ms' }}
-                    className={clsx(
-                      'animate-hero-stagger p-4 rounded-[16px] bg-cream border transition-all duration-300 space-y-3 flex flex-col justify-between',
-                      activeProcessStep === 2
-                        ? 'border-ink-black shadow-lg'
-                        : 'border-line'
-                    )}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-ink-500">
-                        Smart Property Match
-                      </span>
-                      <span className="text-[10px] text-brand-700 bg-lime-soft border border-line px-2.5 py-0.5 rounded-[12px] font-bold">
-                        Buyer Match
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <div className="w-14 h-14 rounded-full border-4 border-lime-soft border-t-brand-600 flex items-center justify-center shrink-0 bg-surface shadow-2xs">
-                        <span className="text-xs font-black text-brand-700 font-heading">96%</span>
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-ink-900">Rajesh Sharma</p>
-                        <p className="text-[11px] text-ink-700">Budget: ₹1.20 - 1.35 Cr</p>
-                        <span className="text-[10px] font-bold text-brand-700">Model Town Match</span>
-                      </div>
-                    </div>
-                    <div className="pt-2 border-t border-line text-[11px] text-ink-700 flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-brand-600" />
-                      <span>Matched instantly across 18 inquiries</span>
-                    </div>
-                  </div>
-
-                  {/* Card 3: Masked Flyer & Branded Share */}
-                  <div
-                    style={{ animationDelay: '300ms' }}
-                    className={clsx(
-                      'animate-hero-stagger p-4 rounded-[16px] bg-cream border transition-all duration-300 space-y-3 flex flex-col justify-between',
-                      activeProcessStep === 3 || activeProcessStep === 4
-                        ? 'border-ink-black shadow-lg'
-                        : 'border-line'
-                    )}
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-ink-500">
-                        Masked Flyer Output
-                      </span>
-                      <span className="text-[10px] text-ink-black bg-lime px-2.5 py-0.5 rounded-[12px] font-bold">
-                        Safe Share
-                      </span>
-                    </div>
-                    <div className="p-3 rounded-[12px] bg-surface border border-line text-ink-900 space-y-1 shadow-2xs">
-                      <span className="text-[10px] uppercase tracking-wider text-brand-700 font-bold block">
-                        Watermarked Flyer
-                      </span>
-                      <p className="text-xs font-bold text-ink-900">3 BHK Luxury Floor · Model Town</p>
-                      <p className="text-[10px] text-ink-500">Marketed by: Sharma Real Estate Agency</p>
-                    </div>
-                    <div className="pt-2 border-t border-line text-[11px] text-brand-700 font-semibold flex items-center gap-1.5">
-                      <ShieldCheck className="w-3.5 h-3.5 text-brand-600" />
-                      <span>Owner contact 100% hidden</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <HeroProcessShowcase />
           </div>
         </section>
 
@@ -1007,13 +1034,15 @@ export const LandingPage: React.FC = () => {
                             : '/assets/images/leadnivash-mobile-poster.webp'
                         }
                         alt="LeadNivash Real Estate CRM and Lead Management Software workflow demonstration"
+                        width={videoMode === 'desktop' ? 1280 : 540}
+                        height={videoMode === 'desktop' ? 720 : 960}
                         loading="lazy"
                         decoding="async"
                         className="w-full h-full object-cover object-center"
                         onError={(e) => {
                           // Fallback to high-res property preview if webp not available
                           (e.target as HTMLImageElement).src =
-                            'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80';
+                            'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&fm=webp&w=1200&q=78';
                         }}
                       />
 
@@ -2344,8 +2373,10 @@ export const LandingPage: React.FC = () => {
                   <div className="flex items-center gap-3">
                     <div className="w-12 h-12 rounded-[10px] bg-surface border border-line overflow-hidden shrink-0 shadow-2xs">
                       <img
-                        src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=140&auto=format&fit=crop&q=80"
+                        src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=96&auto=format&fit=crop&fm=webp&q=80"
                         alt="Masked property flyer preview card inside LeadNivash Property Dealer Software"
+                        width={48}
+                        height={48}
                         loading="lazy"
                         decoding="async"
                         className="w-full h-full object-cover"
@@ -2862,10 +2893,14 @@ export const LandingPage: React.FC = () => {
       </Link>
 
       {/* Automatic Trial User Upgrade Popup ("Unlock full LeadNivash Pro") */}
-      <SpecialOfferModal
-        isOpen={isTrialOfferOpen}
-        onClose={() => setIsTrialOfferOpen(false)}
-      />
+      {isTrialOfferOpen && (
+        <Suspense fallback={null}>
+          <SpecialOfferModal
+            isOpen={isTrialOfferOpen}
+            onClose={() => setIsTrialOfferOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

@@ -3,7 +3,7 @@
 
 <head>
   <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WTFV733T"></script>
+  <script async fetchpriority="low" src="https://www.googletagmanager.com/gtm.js?id=GTM-WTFV733T"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
@@ -21,6 +21,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#018E45" />
   <link rel="manifest" href="/site.webmanifest" />
+  <link rel="ard" href="https://leadnivash.com/.well-known/ard.json" />
+  <link rel="alternate" type="text/markdown" title="LeadNivash LLMs Documentation" href="https://leadnivash.com/llms.txt" />
   <meta name="application-name" content="LeadNivash" />
   <meta name="author" content="LeadNivash" />
   <meta name="language" content="en-IN" />
@@ -51,21 +53,24 @@
   <meta property="og:locale" content="en_IN" data-static-seo="true" />
   <meta property="og:site_name" content="LeadNivash" data-static-seo="true" />
   <meta property="og:url" content="https://leadnivash.com/" data-static-seo="true" />
-  <meta property="og:title" content="LeadNivash | Real Estate CRM &amp; Broker Management Software" data-static-seo="true" />
+  <meta property="og:title" content="LeadNivash | Real Estate CRM &amp; Broker Management Software"
+    data-static-seo="true" />
   <meta property="og:description"
     content="LeadNivash (Lead Nivash / Lead Nivesh) is India's Real Estate CRM, Lead Management Software, and Real Estate Business Management Software for property dealers and brokers."
     data-static-seo="true" />
   <meta property="og:image" content="https://leadnivash.com/og-image.png" data-static-seo="true" />
   <meta property="og:image:width" content="1200" data-static-seo="true" />
   <meta property="og:image:height" content="630" data-static-seo="true" />
-  <meta property="og:image:alt" content="LeadNivash Real Estate CRM and Broker Management Software" data-static-seo="true" />
+  <meta property="og:image:alt" content="LeadNivash Real Estate CRM and Broker Management Software"
+    data-static-seo="true" />
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" data-static-seo="true" />
   <meta name="twitter:site" content="@leadnivassh" data-static-seo="true" />
   <meta name="twitter:creator" content="@leadnivassh" data-static-seo="true" />
   <meta name="twitter:url" content="https://leadnivash.com/" data-static-seo="true" />
-  <meta name="twitter:title" content="LeadNivash | Real Estate CRM &amp; Broker Management Software" data-static-seo="true" />
+  <meta name="twitter:title" content="LeadNivash | Real Estate CRM &amp; Broker Management Software"
+    data-static-seo="true" />
   <meta name="twitter:description"
     content="LeadNivash (Lead Nivash / Lead Nivesh) is India's Real Estate CRM, Lead Management Software, and Real Estate Business Management Software for property dealers and brokers."
     data-static-seo="true" />
@@ -196,21 +201,38 @@
     }
   </script>
 
-  <!-- Google Fonts: Plus Jakarta Sans & Inter with font-display: swap -->
+  <!-- Google Fonts: Plus Jakarta Sans & Inter (non-render-blocking async load) -->
   <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
+    rel="preload"
+    as="style"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
+  <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
-    rel="stylesheet" />
+    rel="stylesheet"
+    media="print"
+    onload="this.media='all'" />
+  <noscript>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet" />
+  </noscript>
 
   <!-- Zero-FOUC external script (no inline code for strict CSP) -->
   <script src="/theme-init.js"></script>
   <style>
-
     @keyframes lnBootFade {
-      0%, 100% { opacity: 0.25; }
-      50% { opacity: 1; }
+
+      0%,
+      100% {
+        opacity: 0.25;
+      }
+
+      50% {
+        opacity: 1;
+      }
     }
 
     .ln-boot-stage {
@@ -234,7 +256,10 @@
 
 
     @media (prefers-reduced-motion: reduce) {
-      .ln-boot-fade { animation: none !important; opacity: 1 !important; }
+      .ln-boot-fade {
+        animation: none !important;
+        opacity: 1 !important;
+      }
     }
   </style>
 </head>
@@ -246,18 +271,20 @@
         <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" width="44" height="44">
           <defs>
             <linearGradient id="ln-boot-roof" x1="15%" y1="35%" x2="82%" y2="45%">
-              <stop offset="0%" stop-color="#01994B"/>
-              <stop offset="52%" stop-color="#018E45"/>
-              <stop offset="76%" stop-color="#0D261F"/>
-              <stop offset="100%" stop-color="#12140F"/>
+              <stop offset="0%" stop-color="#01994B" />
+              <stop offset="52%" stop-color="#018E45" />
+              <stop offset="76%" stop-color="#0D261F" />
+              <stop offset="100%" stop-color="#12140F" />
             </linearGradient>
           </defs>
-          <path d="M 51 8 L 68 25 L 68 17 Q 68 15 70 15 L 79 15 Q 81 15 81 17 L 81 42 L 91 55 L 76 58 L 51 24 C 34 42 22 57 21 69 C 20 80 31 85 31 85 Q 8 83 9 67 C 10 53 27 33 51 8 Z" fill="url(#ln-boot-roof)"/>
-          <rect x="41" y="42" width="8" height="8" rx="1.6" fill="#018E45"/>
-          <rect x="51" y="42" width="8" height="8" rx="1.6" fill="#018E45"/>
-          <rect x="41" y="52" width="8" height="8" rx="1.6" fill="#018E45"/>
-          <rect x="51" y="52" width="8" height="8" rx="1.6" fill="#018E45"/>
-          <path d="M 15 92 C 38 92 58 83 70 72 L 65 66 L 91 61 L 74 91 L 72 82 C 56 91 35 94 15 92 Z" fill="#018E45"/>
+          <path
+            d="M 51 8 L 68 25 L 68 17 Q 68 15 70 15 L 79 15 Q 81 15 81 17 L 81 42 L 91 55 L 76 58 L 51 24 C 34 42 22 57 21 69 C 20 80 31 85 31 85 Q 8 83 9 67 C 10 53 27 33 51 8 Z"
+            fill="url(#ln-boot-roof)" />
+          <rect x="41" y="42" width="8" height="8" rx="1.6" fill="#018E45" />
+          <rect x="51" y="42" width="8" height="8" rx="1.6" fill="#018E45" />
+          <rect x="41" y="52" width="8" height="8" rx="1.6" fill="#018E45" />
+          <rect x="51" y="52" width="8" height="8" rx="1.6" fill="#018E45" />
+          <path d="M 15 92 C 38 92 58 83 70 72 L 65 66 L 91 61 L 74 91 L 72 82 C 56 91 35 94 15 92 Z" fill="#018E45" />
         </svg>
       </div>
     </div>
@@ -266,14 +293,20 @@
     <main
       style="max-width:780px;margin:40px auto;padding:24px;font-family:Inter,Arial,sans-serif;color:#12140F;line-height:1.6;">
       <h1>LeadNivash — Real Estate CRM, Lead Management &amp; Broker Management Software</h1>
-      <p>LeadNivash (also searched as Lead Nivash and Lead Nivesh) is dedicated Real Estate Broker Software, Property Dealer Software, and Real Estate Business Management Software for agents across India (leadnivash.com).</p>
+      <p>LeadNivash (also searched as Lead Nivash and Lead Nivesh) is dedicated Real Estate Broker Software, Property
+        Dealer Software, and Real Estate Business Management Software for agents across India (leadnivash.com).</p>
       <h2>Why Real Estate Brokers &amp; Property Dealers Choose LeadNivash</h2>
       <ul>
-        <li><strong>WhatsApp AI Lead Management Software:</strong> Paste forwarded dealer or buyer messages into Quick Chat to structure BHK, budget, location, and area units in seconds.</li>
-        <li><strong>Real Estate CRM with Owner Vault Isolation:</strong> Protect seller phone numbers and client leads inside your encrypted private workspace.</li>
-        <li><strong>Broker Management Software &amp; Instant Matching:</strong> Score matching inventory against active buyer requirements and track brokerage commissions.</li>
-        <li><strong>Masked Marketing Flyers &amp; PDF/Excel Exports:</strong> Share branded WhatsApp flyers without exposing direct owner contact numbers.</li>
-        <li><strong>Pan-India Real Estate Calculators:</strong> Stamp Duty &amp; Circle Rate Estimator, Home Loan EMI Calculator, Commission Invoice Maker, and Land Unit Converter (Gaj, Bigha, Marla, Kanal, Biswa, Sq. Ft).</li>
+        <li><strong>WhatsApp AI Lead Management Software:</strong> Paste forwarded dealer or buyer messages into Quick
+          Chat to structure BHK, budget, location, and area units in seconds.</li>
+        <li><strong>Real Estate CRM with Owner Vault Isolation:</strong> Protect seller phone numbers and client leads
+          inside your encrypted private workspace.</li>
+        <li><strong>Broker Management Software &amp; Instant Matching:</strong> Score matching inventory against active
+          buyer requirements and track brokerage commissions.</li>
+        <li><strong>Masked Marketing Flyers &amp; PDF/Excel Exports:</strong> Share branded WhatsApp flyers without
+          exposing direct owner contact numbers.</li>
+        <li><strong>Pan-India Real Estate Calculators:</strong> Stamp Duty &amp; Circle Rate Estimator, Home Loan EMI
+          Calculator, Commission Invoice Maker, and Land Unit Converter (Gaj, Bigha, Marla, Kanal, Biswa, Sq. Ft).</li>
       </ul>
       <h2>Transparent Broker Pricing</h2>
       <p>Start with a 14-day free trial. Plans start at ₹399/month or ₹3,299/year trial upgrade offer (₹3,999/year

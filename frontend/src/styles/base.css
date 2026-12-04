@@ -264,23 +264,20 @@
   content: '';
 }
 
-/* Global Top Navigation Loading Bar */
+/* Global Top Navigation Loading Bar (GPU-composited opacity only) */
 @keyframes topBarPulse {
-  0% {
-    background-position: 0% 50%;
+  0%, 100% {
+    opacity: 0.78;
   }
   50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
+    opacity: 1;
   }
 }
 
 .top-progress-bar {
-  background: linear-gradient(90deg, var(--brand-600), var(--brand-700), var(--lime), var(--brand-700), var(--brand-600));
-  background-size: 250% 250%;
-  animation: topBarPulse 1.4s ease infinite;
+  background: linear-gradient(90deg, var(--brand-600), var(--lime), var(--brand-700));
+  animation: topBarPulse 1.4s ease-in-out infinite;
+  will-change: opacity;
 }
 
 /* Indeterminate linear loading bar */
@@ -300,19 +297,19 @@
   animation: indeterminateBar 1.5s cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
 }
 
-/* Landing page line flow (kept for marketing) */
+/* Landing page line flow (GPU-composited opacity pulse) */
 @keyframes lineFlow {
-  0% {
-    background-position: 0% 50%;
+  0%, 100% {
+    opacity: 0.65;
   }
-  100% {
-    background-position: 200% 50%;
+  50% {
+    opacity: 1;
   }
 }
 
 .animate-flow-line {
-  background-size: 200% 200%;
-  animation: lineFlow 3.5s linear infinite;
+  animation: lineFlow 2.6s ease-in-out infinite;
+  will-change: opacity;
 }
 
 /* Landing page gentle float */
