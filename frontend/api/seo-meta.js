@@ -5,11 +5,11 @@ const BACKEND_URL = process.env.BACKEND_URL || process.env.API_ORIGIN || 'https:
 
 const ROUTE_META = {
   '/': {
-    title: 'LeadNivash | Turn Messages into Property Deals',
+    title: 'LeadNivash | Real Estate CRM & Broker Management Software',
     description:
-      'LeadNivash is India’s AI-powered WhatsApp real estate broker CRM for property listings, instant buyer matching, masked flyers, and Pan-India stamp duty calculators.',
+      'LeadNivash (Lead Nivash / Lead Nivesh) is India’s Real Estate CRM, Lead Management Software, and Property Dealer Business Management Software—parse WhatsApp enquiries, match buyers, and protect owner contacts.',
     keywords:
-      'real estate broker CRM India, property dealer software India, WhatsApp property parser, buyer property matching engine, Pan-India stamp duty calculator, Gaj Marla Kanal Bigha converter, masked property flyer maker, LeadNivash',
+      'LeadNivash, Lead Nivash, Lead Nivesh, LeadNivesh, Real Estate CRM, Lead Management Software, Real Estate Broker Software, Property Dealer Software, Real Estate Business Management Software, Broker Management Software, WhatsApp property parser, Pan-India stamp duty calculator',
     ogType: 'website',
   },
   '/pricing': {
@@ -220,8 +220,10 @@ export default async function handler(req, res) {
       {
         '@context': 'https://schema.org',
         '@type': 'SoftwareApplication',
-        name: 'LeadNivash Broker OS',
+        name: 'LeadNivash — Real Estate CRM & Broker Management Software',
+        alternateName: ['LeadNivash Broker OS', 'Lead Nivash', 'Lead Nivesh'],
         applicationCategory: 'BusinessApplication',
+        applicationSubCategory: 'Real Estate CRM, Lead Management Software, Property Dealer Software',
         operatingSystem: 'Web',
         inLanguage: 'en-IN',
         url: `${SITE_URL}/`,

@@ -40,6 +40,7 @@ export const AvatarMenu: React.FC<AvatarMenuProps> = ({ inquiryCount = 0 }) => {
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>
           <button
+            data-tour-id="topbar-avatar"
             className="relative w-8 h-8 rounded-full bg-brand-50 border border-brand-600/20 text-brand-700 font-semibold text-xs flex items-center justify-center hover:border-brand-600/40 transition-colors duration-150 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-600 focus:ring-offset-1"
             aria-label="User account menu"
           >

@@ -325,12 +325,16 @@ export const LandingPage: React.FC = () => {
     {
       '@context': 'https://schema.org',
       '@type': 'SoftwareApplication',
-      name: 'leadNivash Broker OS',
+      name: 'LeadNivash — Real Estate CRM & Broker Management Software',
+      alternateName: ['leadNivash Broker OS', 'Lead Nivash CRM', 'Lead Nivesh Software'],
       applicationCategory: 'BusinessApplication',
+      applicationSubCategory: 'Real Estate CRM, Lead Management Software, Property Dealer Software',
       operatingSystem: 'Web',
       inLanguage: 'en-IN',
       url: `${SITE_URL}/`,
       screenshot: DEFAULT_OG_IMAGE,
+      keywords:
+        'LeadNivash, Lead Nivash, Lead Nivesh, LeadNivesh, Real Estate CRM, Lead Management Software, Real Estate Broker Software, Property Dealer Software, Real Estate Business Management Software, Broker Management Software',
       author: {
         '@type': 'Organization',
         name: 'LeadNivash',
@@ -412,7 +416,7 @@ export const LandingPage: React.FC = () => {
     <div className="min-h-screen bg-cream text-ink-700 flex flex-col selection:bg-lime-soft selection:text-ink-900">
       <SEO
         canonicalPath="/"
-        keywords="real estate broker CRM India, property dealer software India, WhatsApp property parser, buyer property matching engine, Pan-India stamp duty calculator, circle rate calculator India, Gaj Marla Kanal Bigha land converter, masked property flyer maker, property broker app India, LeadNivash CRM"
+        keywords="LeadNivash, Lead Nivash, Lead Nivesh, LeadNivesh, Real Estate CRM, Lead Management Software, Real Estate Broker Software, Property Dealer Software, Real Estate Business Management Software, Broker Management Software, real estate agent CRM India, WhatsApp property parser, buyer property matching engine, Pan-India stamp duty calculator, Gaj Marla Kanal Bigha land converter, masked property flyer maker"
         jsonLd={landingJsonLd}
       />
       {/* ========================================================= */}
@@ -664,13 +668,13 @@ export const LandingPage: React.FC = () => {
                   ✓
                 </span>
                 <span className="text-xs font-bold text-ink-900 tracking-tight">
-                  India's #1 Real Estate Broker Operating System
+                  India&apos;s #1 Real Estate CRM &amp; Broker Management Software
                 </span>
               </div>
 
               {/* Hero Headline with Text Writing Animation & Zero CLS */}
               <h1
-                aria-label="Turn Messages into Property Deals"
+                aria-label="LeadNivash Real Estate CRM — Turn Messages into Property Deals"
                 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black font-heading leading-[1.12] sm:leading-[1.08] tracking-tight text-ink-900 grid place-items-center"
               >
                 <span aria-hidden="true" className="col-start-1 row-start-1 invisible select-none pointer-events-none">
@@ -695,7 +699,7 @@ export const LandingPage: React.FC = () => {
 
               {/* 4. Supporting Text */}
               <p className="text-base md:text-lg text-ink-700 max-w-2xl mx-auto leading-relaxed font-normal px-2 sm:px-0">
-                Turn scattered WhatsApp enquiries into an organised property business. Save time, find the right property matches faster and manage more opportunities without losing track of your deals.
+                All-in-one Real Estate Business Management Software and Lead Management Software for Indian brokers. Turn scattered WhatsApp enquiries into an organised Real Estate CRM, find property matches faster, and close deals without losing track.
               </p>
 
               {/* 5. CTA Buttons */}
@@ -929,7 +933,7 @@ export const LandingPage: React.FC = () => {
                 </span>
               </h2>
               <p className="text-sm sm:text-base text-ink-700 max-w-xl mx-auto leading-relaxed font-normal">
-                One organised workspace for your properties, buyers, WhatsApp requirements and brokerage pipeline.
+                Dedicated Real Estate Broker Software and Property Dealer Software — one organised CRM workspace for your listings, buyer leads, WhatsApp enquiries, and brokerage pipeline.
               </p>
             </div>
 
@@ -1002,7 +1006,7 @@ export const LandingPage: React.FC = () => {
                             ? '/assets/images/leadnivash-desktop-poster.webp'
                             : '/assets/images/leadnivash-mobile-poster.webp'
                         }
-                        alt="LeadNivash Workflow Demo"
+                        alt="LeadNivash Real Estate CRM and Lead Management Software workflow demonstration"
                         loading="lazy"
                         decoding="async"
                         className="w-full h-full object-cover object-center"
@@ -1521,7 +1525,7 @@ export const LandingPage: React.FC = () => {
                 </span>
               </h2>
               <p className="text-sm sm:text-base text-[#C9CCC6] max-w-xl mx-auto leading-relaxed font-normal">
-                From organising properties and understanding WhatsApp enquiries to matching buyers and tracking commissions, LeadNivash brings your brokerage workflow together.
+                From organising properties and parsing WhatsApp leads to matching buyers and tracking brokerage commissions, LeadNivash brings complete Real Estate Business Management Software and Broker Management Software into one place.
               </p>
               <div className="pt-1">
                 <a href="#demo-inquiry-section" className="inline-flex items-center gap-1.5 text-xs font-bold text-lime hover:underline">
@@ -2224,13 +2228,13 @@ export const LandingPage: React.FC = () => {
                 Why LeadNivash
               </span>
               <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-ink-900 font-heading tracking-tight leading-tight">
-                Built Around the Way Property Brokers{' '}
+                Real Estate Broker Software Built Around How Dealers{' '}
                 <span className="bg-gradient-to-r from-ink-900 via-brand-700 to-brand-600 bg-clip-text text-transparent">
                   Actually Work.
                 </span>
               </h2>
               <p className="text-sm sm:text-base text-ink-700 max-w-xl mx-auto leading-relaxed font-normal">
-                LeadNivash helps you organise property enquiries, find relevant matches, protect business relationships, and keep deals moving — all without depending on scattered WhatsApp messages and manual tracking.
+                Built as practical Property Dealer Software and Lead Management Software, LeadNivash helps you organise property enquiries, match buyers, protect business relationships, and keep deals moving.
               </p>
             </div>
 
@@ -2341,7 +2345,7 @@ export const LandingPage: React.FC = () => {
                     <div className="w-12 h-12 rounded-[10px] bg-surface border border-line overflow-hidden shrink-0 shadow-2xs">
                       <img
                         src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=140&auto=format&fit=crop&q=80"
-                        alt="Builder floor property listing card preview"
+                        alt="Masked property flyer preview card inside LeadNivash Property Dealer Software"
                         loading="lazy"
                         decoding="async"
                         className="w-full h-full object-cover"
@@ -2738,7 +2742,7 @@ export const LandingPage: React.FC = () => {
                 </span>
               </div>
               <p className="text-xs text-[#C9CCC6] leading-relaxed">
-                India's #1 Real Estate Broker Operating System. AI-powered property matching, buyer CRM, and owner inventory protection.
+                India&apos;s Real Estate CRM, Lead Management Software &amp; Property Dealer Software. AI property matching, broker CRM, and owner inventory protection.
               </p>
               <SocialLinks variant="dark" className="pt-1" />
             </div>
@@ -2760,10 +2764,10 @@ export const LandingPage: React.FC = () => {
                 Broker Utilities
               </h3>
               <ul className="space-y-2 text-xs text-[#C9CCC6]">
-                <li><Link to="/tools" className="hover:text-lime transition">Circle Rate & Stamp Duty</Link></li>
-                <li><Link to="/tools" className="hover:text-lime transition">EMI & Loan Eligibility</Link></li>
-                <li><Link to="/tools" className="hover:text-lime transition">Invoice Generator</Link></li>
-                <li><Link to="/tools" className="hover:text-lime transition">Land Area Unit Converter</Link></li>
+                <li><Link to="/app/tools/registry" className="hover:text-lime transition">Circle Rate &amp; Stamp Duty</Link></li>
+                <li><Link to="/app/tools/emi" className="hover:text-lime transition">EMI &amp; Loan Eligibility</Link></li>
+                <li><Link to="/app/tools/commission" className="hover:text-lime transition">Invoice Generator</Link></li>
+                <li><Link to="/app/tools/area" className="hover:text-lime transition">Land Area Unit Converter</Link></li>
               </ul>
             </div>
 
@@ -2799,7 +2803,7 @@ export const LandingPage: React.FC = () => {
 
           {/* Footer Metadata & Legal Links */}
           <div className="mt-4 sm:mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#C9CCC6] font-medium">
-            <p>© {new Date().getFullYear()} leadNivash (Sole Proprietorship) · Real Estate Broker Operating System</p>
+            <p>© {new Date().getFullYear()} LeadNivash (Lead Nivash · Real Estate CRM &amp; Broker Management Software)</p>
             <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-[11px]">
               <Link to="/privacy" className="hover:text-lime transition">Privacy Policy</Link>
               <span>·</span>

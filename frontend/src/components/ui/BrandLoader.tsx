@@ -7,19 +7,19 @@ export interface BrandLoaderProps {
   fullScreen?: boolean;
   /** Icon footprint scale */
   size?: 'sm' | 'md' | 'lg';
-  /** Screen-reader status label (visual stays clean without visible text clutter) */
+  /** Screen-reader status label (visual stays minimal without visible text clutter) */
   label?: string;
   className?: string;
 }
 
 const SIZE_CLASSES: Record<NonNullable<BrandLoaderProps['size']>, string> = {
-  sm: 'w-7 h-7',
-  md: 'w-10 h-10',
-  lg: 'w-12 h-12',
+  sm: 'w-8 h-8',
+  md: 'w-11 h-11',
+  lg: 'w-14 h-14',
 };
 
 /**
- * Minimal, subtle rotating & breathing LeadNivash brand mark loader.
+ * Minimal, subtle fade-in and fade-out LeadNivash brand mark loader.
  */
 export const BrandLoader: React.FC<BrandLoaderProps> = ({
   fullScreen = false,
@@ -37,14 +37,12 @@ export const BrandLoader: React.FC<BrandLoaderProps> = ({
         !fullScreen && className
       )}
     >
-      {/* Ultra-subtle ambient brand halo behind rotating mark */}
       <span
         aria-hidden="true"
-        className="absolute inset-0 scale-150 rounded-full bg-brand-600/10 blur-md animate-brand-fade"
-      />
-      <span className="relative inline-flex items-center justify-center animate-brand-fade">
-        <span className={clsx('inline-flex items-center justify-center animate-brand-rotate', SIZE_CLASSES[size])}>
-          <BrandLogoIcon className="w-full h-full drop-shadow-2xs" />
+        className="inline-flex items-center justify-center animate-brand-fade"
+      >
+        <span className={clsx('inline-flex items-center justify-center', SIZE_CLASSES[size])}>
+          <BrandLogoIcon className="w-full h-full" />
         </span>
       </span>
       <span className="sr-only">{label}</span>

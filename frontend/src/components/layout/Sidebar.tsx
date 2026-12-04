@@ -45,11 +45,11 @@ export const Sidebar: React.FC = () => {
 
   // 5 Core navigation items
   const navLinks = [
-    { to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { to: '/app/properties', label: 'Properties', icon: Building2 },
-    { to: '/app/paste', label: 'Quick Chat', icon: Sparkles, highlight: true },
-    { to: '/app/buyers', label: 'Buyers', icon: Users },
-    { to: '/app/tools', label: 'Broker tools', icon: Wrench },
+    { to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true, tourId: 'nav-dashboard' },
+    { to: '/app/properties', label: 'Properties', icon: Building2, tourId: 'nav-properties' },
+    { to: '/app/paste', label: 'Quick Chat', icon: Sparkles, highlight: true, tourId: 'nav-paste' },
+    { to: '/app/buyers', label: 'Buyers', icon: Users, tourId: 'nav-buyers' },
+    { to: '/app/tools', label: 'Broker tools', icon: Wrench, tourId: 'nav-tools' },
   ];
 
   // Secondary quick links to keep sidebar balanced and structured
@@ -148,6 +148,7 @@ export const Sidebar: React.FC = () => {
                 key={item.to}
                 to={item.to}
                 end={item.end}
+                data-tour-id={item.tourId}
                 title={isCollapsed ? item.label : undefined}
                 className={({ isActive }) =>
                   clsx(

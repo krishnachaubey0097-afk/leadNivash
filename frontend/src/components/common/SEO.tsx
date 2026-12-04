@@ -5,11 +5,11 @@ import { env } from '../../lib/env';
 
 export const SITE_NAME = BRAND_NAME;
 export const SITE_URL = (env.VITE_SITE_URL || 'https://leadnivash.com').replace(/\/+$/, '');
-export const DEFAULT_TITLE = `${SITE_NAME} | Turn Messages into Property Deals`;
+export const DEFAULT_TITLE = `${SITE_NAME} | Real Estate CRM & Broker Management Software`;
 export const DEFAULT_DESCRIPTION =
-  'LeadNivash is India’s AI-powered WhatsApp real estate broker CRM for property listings, instant buyer matching, masked property flyers, and Pan-India stamp duty calculators.';
+  'LeadNivash (Lead Nivash / Lead Nivesh) is India’s Real Estate CRM, Lead Management Software, and Property Dealer Business Management Software—parse WhatsApp enquiries, match buyers automatically, share masked flyers, and calculate Pan-India stamp duty.';
 export const DEFAULT_KEYWORDS =
-  'real estate broker CRM India, property dealer software India, WhatsApp property parser, buyer property matching, Pan-India stamp duty calculator, Gaj Bigha Marla converter, masked property flyer, LeadNivash';
+  'LeadNivash, Lead Nivash, Lead Nivesh, LeadNivesh, Real Estate CRM, Lead Management Software, Real Estate Broker Software, Property Dealer Software, Real Estate Business Management Software, Broker Management Software, WhatsApp property parser, buyer property matching, Pan-India stamp duty calculator, Gaj Bigha Marla converter, masked property flyer';
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
 
 export interface SEOProps {

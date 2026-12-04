@@ -98,6 +98,7 @@ export const TopBar: React.FC = () => {
           <Tooltip content="Paste a message">
             <Link
               to="/app/paste"
+              data-tour-id="topbar-quick-paste"
               className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-muted hover:text-ink hover:bg-surface-hover active:scale-95 transition-colors duration-150 focus:outline-none focus:ring-2 focus:ring-brand-600"
               aria-label="Paste a message"
             >

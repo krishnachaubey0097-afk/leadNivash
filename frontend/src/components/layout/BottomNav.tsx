@@ -4,11 +4,11 @@ import { LayoutDashboard, Building2, Users, Sparkles, Wrench } from 'lucide-reac
 import clsx from 'clsx';
 
 const navItems = [
-  { to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/app/properties', label: 'Properties', icon: Building2 },
-  { to: '/app/buyers', label: 'Buyers', icon: Users },
-  { to: '/app/paste', label: 'Quick Chat', icon: Sparkles },
-  { to: '/app/tools', label: 'Tools', icon: Wrench },
+  { to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true, tourId: 'nav-dashboard' },
+  { to: '/app/properties', label: 'Properties', icon: Building2, tourId: 'nav-properties' },
+  { to: '/app/buyers', label: 'Buyers', icon: Users, tourId: 'nav-buyers' },
+  { to: '/app/paste', label: 'Quick Chat', icon: Sparkles, tourId: 'nav-paste' },
+  { to: '/app/tools', label: 'Tools', icon: Wrench, tourId: 'nav-tools' },
 ];
 
 export const BottomNav: React.FC = () => {
@@ -25,6 +25,7 @@ export const BottomNav: React.FC = () => {
               key={item.to}
               to={item.to}
               end={item.end}
+              data-tour-id={item.tourId}
               className={({ isActive }) =>
                 clsx(
                   'relative flex flex-col items-center justify-center flex-1 py-1.5 px-1 min-h-[48px] min-w-[48px] rounded-[12px] text-[11px] transition-all duration-150 gap-1 border',

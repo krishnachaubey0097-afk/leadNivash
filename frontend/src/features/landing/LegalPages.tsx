@@ -162,9 +162,9 @@ export const PricingPage: React.FC = () => {
   return (
     <main className="min-h-screen bg-cream text-ink-700 p-4 sm:p-6 max-w-5xl mx-auto space-y-6 text-left">
       <SEO
-        title="Pricing Plans & High-ROI Subscriptions"
-        description="Start your 14-day free leadNivash trial. Transparent pricing at ₹399/month or ₹3,299/year for Indian real estate brokers and property agencies."
-        keywords="LeadNivash pricing, real estate CRM pricing India, property broker software plans INR, 14 day free trial property dealer app, Cashfree AutoPay broker CRM"
+        title="Pricing Plans & Real Estate CRM Subscriptions"
+        description="Start your 14-day free LeadNivash trial. Transparent pricing at ₹399/month or ₹3,299/year for Indian Real Estate CRM, Property Dealer Software, and Broker Management Software."
+        keywords="LeadNivash pricing, Lead Nivash pricing, Lead Nivesh CRM plans, Real Estate CRM pricing India, Property Dealer Software plans, Broker Management Software India, Lead Management Software INR"
         canonicalPath="/pricing"
         ogType="product"
         jsonLd={[
@@ -732,9 +732,9 @@ export const ContactPage: React.FC = () => {
   return (
     <main className="min-h-screen bg-bg text-text p-4 sm:p-6 max-w-xl mx-auto space-y-6 text-left">
       <SEO
-        title="Contact Support & Helpdesk"
-        description="Connect with the leadNivash onboarding and support team via email or inquiry form for real estate broker workspace setup."
-        keywords="LeadNivash contact support, real estate CRM demo India, broker onboarding helpdesk, contact@leadnivash.com"
+        title="Contact Support & Real Estate CRM Helpdesk"
+        description="Connect with the LeadNivash onboarding and support team via email or inquiry form for Real Estate Broker Software and Property Dealer CRM workspace setup."
+        keywords="LeadNivash contact support, Lead Nivash support, Real Estate Broker Software demo India, Property Dealer Software onboarding, Broker Management Software helpdesk, contact@leadnivash.com"
         canonicalPath="/contact"
         jsonLd={{
           '@context': 'https://schema.org',
