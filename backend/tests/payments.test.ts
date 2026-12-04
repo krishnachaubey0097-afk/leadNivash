@@ -91,7 +91,8 @@ describe('Cashfree Payments, AutoPay Subscriptions & MongoDB Plan Sync', () => {
     const { user, token } = await seedBroker();
 
     // Mock Cashfree GET plan -> 404, POST plan -> 200, POST subscription -> 200
-    vi.spyOn(globalThis, 'fetch')
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce({ ok: false, status: 404, json: async () => ({}) } as any)
       .mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ plan_id: 'leadnivash_monthly_399' }) } as any)
       .mockResolvedValueOnce({
@@ -112,6 +113,16 @@ describe('Cashfree Payments, AutoPay Subscriptions & MongoDB Plan Sync', () => {
     expect(checkoutRes.status).toBe(200);
     expect(checkoutRes.body.data.flow).toBe('subscription');
     expect(checkoutRes.body.data.sessionId).toBe('sub_session_abc123');
+
+    const postPlanBody = JSON.parse((fetchSpy.mock.calls[1]![1] as any).body);
+    expect(postPlanBody.plan_note).not.toMatch(/[()]/);
+    expect(postPlanBody.plan_max_cycles).toBe(60);
+
+    const postSubBody = JSON.parse((fetchSpy.mock.calls[2]![1] as any).body);
+    expect(postSubBody.authorization_details.authorization_amount_refund).toBe(false);
+    expect(postSubBody.authorization_details.authorization_amount_type).toBeUndefined();
+    expect(postSubBody.subscription_expiry_time).toBeTruthy();
+
     const subscriptionId = checkoutRes.body.data.subscriptionId;
 
     const dbRecord = await PaymentRecord.findOne({ cashfreeId: subscriptionId });

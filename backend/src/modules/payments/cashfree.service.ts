@@ -151,6 +151,7 @@ export class CashfreeService {
       plan_currency: 'INR',
       plan_recurring_amount: plan.amountINR,
       plan_max_amount: plan.amountINR,
+      plan_max_cycles: plan.intervalType === 'MONTH' ? 60 : 5,
       plan_intervals: plan.intervals,
       plan_interval_type: plan.intervalType,
       plan_note: `LeadNivash ${plan.name} AutoPay`,
@@ -216,6 +217,10 @@ export class CashfreeService {
       const planSync = await this.ensureCashfreePlan(plan);
 
       if (planSync.ok) {
+        const subscriptionExpiryTime = new Date(
+          Date.now() + 5 * 365 * 24 * 60 * 60 * 1000
+        ).toISOString();
+
         const subRes = await this.cfRequest<any>('POST', '/subscriptions', {
           subscription_id: subscriptionId,
           customer_details: {
@@ -229,13 +234,14 @@ export class CashfreeService {
           },
           authorization_details: {
             authorization_amount: plan.amountINR,
-            authorization_amount_type: 'FIXED',
+            authorization_amount_refund: false,
             payment_methods: ['upi', 'enach', 'card'],
           },
           subscription_meta: {
             return_url: `${origin}/app/settings?section=subscription&cf_sub_id=${encodeURIComponent(subscriptionId)}`,
             notification_channel: ['EMAIL', 'SMS'],
           },
+          subscription_expiry_time: subscriptionExpiryTime,
         });
 
         if (subRes.ok && (subRes.data?.subscription_session_id || subRes.data?.cf_subscription_id)) {

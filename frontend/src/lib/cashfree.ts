@@ -109,15 +109,21 @@ export async function launchCashfreeCheckout(
   const cashfree = window.Cashfree({ mode: checkout.checkoutMode });
 
   if (checkout.flow === 'subscription' && typeof cashfree.subscriptionsCheckout === 'function') {
-    await cashfree.subscriptionsCheckout({
+    const subResult = await cashfree.subscriptionsCheckout({
       subsSessionId: checkout.sessionId,
       redirectTarget: '_self',
     });
+    if (subResult?.error?.message) {
+      throw new Error(subResult.error.message);
+    }
   } else {
-    await cashfree.checkout({
+    const orderResult = await cashfree.checkout({
       paymentSessionId: checkout.sessionId,
       redirectTarget: '_self',
     });
+    if (orderResult?.error?.message) {
+      throw new Error(orderResult.error.message);
+    }
   }
 
   return checkout;
