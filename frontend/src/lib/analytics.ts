@@ -31,7 +31,10 @@ export function initGoogleAnalytics(): void {
   window.gtag('js', new Date());
   window.gtag('config', measurementId, { send_page_view: false });
 
-  if (!document.querySelector(`script[data-ga-id="${measurementId}"]`)) {
+  if (
+    !document.querySelector(`script[data-ga-id="${measurementId}"]`) &&
+    !document.querySelector(`script[src*="${encodeURIComponent(measurementId)}"]`)
+  ) {
     const script = document.createElement('script');
     script.async = true;
     script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;

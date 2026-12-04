@@ -2,6 +2,18 @@
 <html lang="en">
 
 <head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WTFV733T"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    try {
+      if (localStorage.getItem('leadnivash_cookie_consent') === 'essential') {
+        gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied' });
+      }
+    } catch (e) {}
+    gtag('js', new Date());
+  </script>
   <meta charset="UTF-8" />
   <link rel="icon" type="image/png" href="/logo-icon.png" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

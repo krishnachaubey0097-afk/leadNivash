@@ -23,6 +23,7 @@ export const CookieConsentBanner: React.FC = () => {
   const handleAcceptAll = () => {
     try {
       localStorage.setItem('leadnivash_cookie_consent', 'all');
+      window.gtag?.('consent', 'update', { analytics_storage: 'granted', ad_storage: 'denied' });
     } catch {}
     setIsVisible(false);
   };
@@ -30,6 +31,7 @@ export const CookieConsentBanner: React.FC = () => {
   const handleEssentialOnly = () => {
     try {
       localStorage.setItem('leadnivash_cookie_consent', 'essential');
+      window.gtag?.('consent', 'update', { analytics_storage: 'denied', ad_storage: 'denied' });
     } catch {}
     setIsVisible(false);
   };
