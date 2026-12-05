@@ -319,11 +319,13 @@ export const LandingPage: React.FC = () => {
     }
   }, [mobileMenuOpen]);
 
-  // Section 2: Demo Video State & Responsive Selection
-  const [videoMode, setVideoMode] = useState<'desktop' | 'mobile'>(() => {
-    if (typeof window !== 'undefined' && window.innerWidth < 640) return 'mobile';
-    return 'desktop';
-  });
+  // Section 2: Demo Video State & Responsive Selection (deferred to effect to avoid render-time layout reads)
+  const [videoMode, setVideoMode] = useState<'desktop' | 'mobile'>('desktop');
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.matchMedia('(max-width: 639px)').matches) {
+      setVideoMode('mobile');
+    }
+  }, []);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const isMuted = true;
   const youtubeVideoId = 'dQw4w9WgXcQ';

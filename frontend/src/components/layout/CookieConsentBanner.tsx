@@ -11,8 +11,8 @@ export const CookieConsentBanner: React.FC = () => {
     try {
       const consent = localStorage.getItem('leadnivash_cookie_consent');
       if (!consent) {
-        // Delay slightly for smooth entrance without jarring initial render
-        const timer = setTimeout(() => setIsVisible(true), 1200);
+        // Delay until after initial mobile LCP/FCP window
+        const timer = setTimeout(() => setIsVisible(true), 2800);
         return () => clearTimeout(timer);
       }
     } catch {
