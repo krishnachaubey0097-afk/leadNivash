@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, Suspense, lazy } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Zap,
@@ -11,11 +11,14 @@ import {
 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { useToast } from '../../components/ui/Toast';
-import { SpecialOfferModal } from './SpecialOfferModal';
 import { useAuth } from '../auth/AuthProvider';
 import { type CashfreePlanCode } from '../../lib/cashfree';
 import { buildPaymentRedirectPath, saveCheckoutIntent } from '../../lib/checkoutIntent';
 import clsx from 'clsx';
+
+const SpecialOfferModal = lazy(() =>
+  import('./SpecialOfferModal').then((m) => ({ default: m.SpecialOfferModal }))
+);
 
 interface PricingSectionProps {
   showTitle?: boolean;
@@ -483,12 +486,16 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
       </div>
 
       {/* Interactive Cashfree Upgrade Modal */}
-      <SpecialOfferModal
-        isOpen={isSpecialOfferModalOpen}
-        onClose={() => setIsSpecialOfferModalOpen(false)}
-        planCode={modalPlanCode}
-        onClaim={() => setIsTrialOfferActive(true)}
-      />
+      {isSpecialOfferModalOpen && (
+        <Suspense fallback={null}>
+          <SpecialOfferModal
+            isOpen={isSpecialOfferModalOpen}
+            onClose={() => setIsSpecialOfferModalOpen(false)}
+            planCode={modalPlanCode}
+            onClaim={() => setIsTrialOfferActive(true)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

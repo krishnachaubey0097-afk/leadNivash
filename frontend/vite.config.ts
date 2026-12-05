@@ -33,20 +33,11 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         output: {
           manualChunks(id: string) {
-            if (id.includes('node_modules/react') || id.includes('node_modules/react-dom') || id.includes('node_modules/react-router-dom')) {
+            if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/') || id.includes('node_modules/react-router-dom/')) {
               return 'react-vendor';
             }
-            if (id.includes('node_modules/@tanstack')) {
-              return 'query-vendor';
-            }
-            if (id.includes('node_modules/@radix-ui')) {
-              return 'radix-vendor';
-            }
-            if (id.includes('node_modules/lucide-react')) {
+            if (id.includes('node_modules/lucide-react/')) {
               return 'icons-vendor';
-            }
-            if (id.includes('node_modules/xlsx') || id.includes('node_modules/jspdf')) {
-              return 'export-vendor';
             }
           },
         },

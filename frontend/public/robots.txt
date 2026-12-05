@@ -9,4 +9,3 @@ Disallow: /reset-password
 Disallow: /forgot-password
 
 Sitemap: https://leadnivash.com/sitemap.xml
-Agentmap: https://leadnivash.com/.well-known/ard.json

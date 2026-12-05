@@ -63,9 +63,9 @@ const HeroHeadline: React.FC = React.memo(() => {
 
     let delay = isDeleting ? 34 : 68;
     if (!isDeleting && typedChars >= HERO_TOTAL_CHARS) {
-      delay = 3400;
+      delay = 7000;
     } else if (isDeleting && typedChars === 0) {
-      delay = 380;
+      delay = 420;
     }
 
     const timer = window.setTimeout(() => {
@@ -328,11 +328,11 @@ export const LandingPage: React.FC = () => {
   const isMuted = true;
   const youtubeVideoId = 'dQw4w9WgXcQ';
 
-  // Non-blocking backend warm-up ping on idle so Login/Pricing feels instant on free-tier cold starts
+  // Non-blocking backend warm-up ping on idle (deferred cleanly after initial render/LCP window)
   useEffect(() => {
     const warmTimer = setTimeout(() => {
       fetch('/health', { method: 'GET', keepalive: true }).catch(() => undefined);
-    }, 1000);
+    }, 4500);
     return () => clearTimeout(warmTimer);
   }, []);
 
