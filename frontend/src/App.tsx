@@ -8,6 +8,7 @@ import { ErrorBoundary } from './components/layout/ErrorBoundary';
 import { AppRoutes } from './routes';
 import { CookieConsentBanner } from './components/layout/CookieConsentBanner';
 import { SpeedInsights } from '@vercel/speed-insights/react';
+import { Analytics } from '@vercel/analytics/react';
 import { trackPageView } from './lib/analytics';
 
 const RouteAnalyticsTracker: React.FC = () => {
@@ -39,6 +40,7 @@ export const App: React.FC = () => {
                 <AppRoutes />
                 <CookieConsentBanner />
                 <SpeedInsights />
+                <Analytics />
               </BrowserRouter>
             </ToastProvider>
           </AuthProvider>
