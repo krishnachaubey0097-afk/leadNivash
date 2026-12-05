@@ -519,7 +519,12 @@ export const LandingPage: React.FC = () => {
       name: 'LeadNivash',
       alternateName: ['leadNivash', 'Lead Nivesh', 'LeadNivesh'],
       url: `${SITE_URL}/`,
-      logo: `${SITE_URL}/logo-icon.png`,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${SITE_URL}/favicon-192x192.png`,
+        width: 192,
+        height: 192,
+      },
       image: DEFAULT_OG_IMAGE,
       email: BRAND_CONTACT.email,
       sameAs: [SOCIAL_LINKS.x, SOCIAL_LINKS.instagram, SOCIAL_LINKS.linkedin],

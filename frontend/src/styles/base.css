@@ -3,7 +3,9 @@
 @tailwind utilities;
 
 @layer base {
-  html, body {
+
+  html,
+  body {
     margin: 0;
     padding: 0;
     width: 100%;
@@ -19,7 +21,12 @@
   }
 
   /* Typography: Use Inter for everything; Plus Jakarta Sans for headings */
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: 'Inter', sans-serif;
     color: var(--ink);
     letter-spacing: -0.01em;
@@ -31,11 +38,13 @@
     font-weight: 600;
     line-height: 1.25;
   }
+
   h2 {
     font-size: 18px;
     font-weight: 600;
     line-height: 1.3;
   }
+
   h3 {
     font-size: 16px;
     font-weight: 600;
@@ -47,9 +56,11 @@
     h1 {
       font-size: 24px;
     }
+
     h2 {
       font-size: 20px;
     }
+
     h3 {
       font-size: 18px;
     }
@@ -57,20 +68,32 @@
 
   /* Prevent iOS Safari zoom on inputs */
   @media (max-width: 767px) {
-    input, select, textarea {
+
+    input,
+    select,
+    textarea {
       font-size: 16px !important;
     }
   }
 
   /* Responsive media */
-  img, video, canvas, svg {
+  img,
+  video,
+  canvas,
+  svg {
     max-width: 100%;
     height: auto;
   }
 
   /* Touch target accessibility */
   @media (pointer: coarse) {
-    button, a, input, select, textarea, [role="button"] {
+
+    button,
+    a,
+    input,
+    select,
+    textarea,
+    [role="button"] {
       touch-action: manipulation;
     }
   }
@@ -95,6 +118,7 @@
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -109,6 +133,7 @@
     transform: scale(1.02);
     opacity: 0.9;
   }
+
   100% {
     transform: scale(1);
     opacity: 1;
@@ -120,6 +145,7 @@
     opacity: 0;
     transform: translateY(12px);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0);
@@ -131,6 +157,7 @@
     opacity: 0;
     transform: translateY(20px);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0);
@@ -155,6 +182,7 @@
     opacity: 0;
     transform: translateY(6px);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0);
@@ -166,9 +194,12 @@
 }
 
 @keyframes soundwavePulse {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.14;
   }
+
   50% {
     opacity: 0.28;
   }
@@ -190,6 +221,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .animate-hero-stagger,
   .animate-tab-fade,
   .animate-soundwave {
@@ -197,6 +229,7 @@
     animation: none;
     transform: none;
   }
+
   .reveal-section {
     opacity: 1;
     transform: none;
@@ -210,16 +243,19 @@
   grid-template-columns: repeat(1, minmax(0, 1fr));
   gap: 1rem;
 }
+
 @media (min-width: 640px) {
   .card-grid-desktop {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
 @media (min-width: 1024px) {
   .card-grid-desktop {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
 @media (min-width: 1440px) {
   .card-grid-desktop {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -234,6 +270,7 @@
   0% {
     transform: translateX(-100%);
   }
+
   100% {
     transform: translateX(100%);
   }
@@ -252,23 +289,24 @@
   bottom: 0;
   left: 0;
   transform: translateX(-100%);
-  background-image: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0,
-    rgba(255, 255, 255, 0.4) 40%,
-    rgba(255, 255, 255, 0.5) 50%,
-    rgba(255, 255, 255, 0.4) 60%,
-    rgba(255, 255, 255, 0) 100%
-  );
+  background-image: linear-gradient(90deg,
+      rgba(255, 255, 255, 0) 0,
+      rgba(255, 255, 255, 0.4) 40%,
+      rgba(255, 255, 255, 0.5) 50%,
+      rgba(255, 255, 255, 0.4) 60%,
+      rgba(255, 255, 255, 0) 100%);
   animation: shimmerSlide 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   content: '';
 }
 
 /* Global Top Navigation Loading Bar (GPU-composited opacity only) */
 @keyframes topBarPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.78;
   }
+
   50% {
     opacity: 1;
   }
@@ -285,9 +323,11 @@
   0% {
     transform: translateX(-100%) scaleX(0.2);
   }
+
   50% {
     transform: translateX(0%) scaleX(0.6);
   }
+
   100% {
     transform: translateX(100%) scaleX(0.2);
   }
@@ -299,9 +339,12 @@
 
 /* Landing page line flow (GPU-composited opacity pulse) */
 @keyframes lineFlow {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.65;
   }
+
   50% {
     opacity: 1;
   }
@@ -314,9 +357,12 @@
 
 /* Landing page gentle float */
 @keyframes floatGentle {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0);
   }
+
   50% {
     transform: translateY(-4px);
   }
@@ -328,15 +374,35 @@
 
 /* Landing page shine button (kept for CTA) */
 @keyframes borderShineSpin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes ctaShineSweep {
-  0% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
-  12% { opacity: 1; }
-  45% { transform: translateX(260%) skewX(-22deg); opacity: 1; }
-  46%, 100% { transform: translateX(260%) skewX(-22deg); opacity: 0; }
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  45% {
+    transform: translateX(260%) skewX(-22deg);
+    opacity: 1;
+  }
+
+  46%,
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+    opacity: 0;
+  }
 }
 
 .btn-shine-sweep {
@@ -352,13 +418,11 @@
   left: -30%;
   width: 38%;
   height: 140%;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.24) 45%,
-    rgba(215, 247, 154, 0.36) 55%,
-    rgba(255, 255, 255, 0) 100%
-  );
+  background: linear-gradient(90deg,
+      rgba(255, 255, 255, 0) 0%,
+      rgba(255, 255, 255, 0.24) 45%,
+      rgba(215, 247, 154, 0.36) 55%,
+      rgba(255, 255, 255, 0) 100%);
   transform: translateX(-140%) skewX(-22deg);
   animation: ctaShineSweep 3.8s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
   pointer-events: none;
@@ -379,14 +443,12 @@
   left: -30%;
   width: 44%;
   height: 140%;
-  background: linear-gradient(
-    90deg,
-    rgba(215, 247, 154, 0) 0%,
-    rgba(1, 142, 69, 0.18) 38%,
-    rgba(215, 247, 154, 0.85) 54%,
-    rgba(1, 142, 69, 0.16) 72%,
-    rgba(215, 247, 154, 0) 100%
-  );
+  background: linear-gradient(90deg,
+      rgba(215, 247, 154, 0) 0%,
+      rgba(1, 142, 69, 0.18) 38%,
+      rgba(215, 247, 154, 0.85) 54%,
+      rgba(1, 142, 69, 0.16) 72%,
+      rgba(215, 247, 154, 0) 100%);
   transform: translateX(-140%) skewX(-22deg);
   animation: ctaShineSweep 2.8s cubic-bezier(0.25, 0.1, 0.25, 1) infinite;
   pointer-events: none;
@@ -395,6 +457,7 @@
 
 /* Mobile (< 1024px): Restrict shine sweep strictly to the single most important CTA per tab */
 @media (max-width: 1023px) {
+
   .btn-shine-sweep:not(.mobile-shine-primary)::after,
   .btn-shine-sweep-light:not(.mobile-shine-primary)::after {
     animation: none !important;
@@ -443,14 +506,12 @@
 .btn-shine-border {
   position: absolute;
   inset: -200%;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0deg,
-    transparent 280deg,
-    rgba(215, 247, 154, 0.55) 310deg,
-    rgba(255, 255, 255, 0.75) 345deg,
-    transparent 360deg
-  );
+  background: conic-gradient(from 0deg,
+      transparent 0deg,
+      transparent 280deg,
+      rgba(215, 247, 154, 0.55) 310deg,
+      rgba(255, 255, 255, 0.75) 345deg,
+      transparent 360deg);
   animation: borderShineSpin 3.5s linear infinite;
   pointer-events: none;
 }
@@ -465,17 +526,19 @@
       rgba(1, 142, 69, 0.2) 180deg,
       rgba(1, 142, 69, 0.15) 185deg,
       rgba(1, 142, 69, 0.04) 205deg,
-      transparent 225deg
-    );
+      transparent 225deg);
   mask-image: radial-gradient(ellipse 90% 80% at 50% 0%, black 35%, transparent 100%);
   -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 0%, black 35%, transparent 100%);
 }
 
 @keyframes rayPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.6;
     transform: scaleX(1);
   }
+
   50% {
     opacity: 0.9;
     transform: scaleX(1.08);
@@ -507,6 +570,7 @@
   position: relative;
   overflow: hidden;
 }
+
 .glossy-specular::before {
   content: '';
   position: absolute;
@@ -520,10 +584,13 @@
 }
 
 @keyframes liquidMorph {
-  0%, 100% {
+
+  0%,
+  100% {
     border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
     transform: rotate(0deg) scale(1);
   }
+
   50% {
     border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
     transform: rotate(180deg) scale(1.02);
@@ -535,9 +602,12 @@
 }
 
 @keyframes brandLogoFade {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.25;
   }
+
   50% {
     opacity: 1;
   }
@@ -550,6 +620,7 @@
 
 /* Reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
+
   .animate-hero-bg,
   .animate-hero-up,
   .animate-flow-line,

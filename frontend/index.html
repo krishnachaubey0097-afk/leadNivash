@@ -15,14 +15,19 @@
     gtag('js', new Date());
   </script>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/png" href="/logo-icon.png" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+  <link rel="icon" type="image/png" sizes="144x144" href="/favicon-144x144.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="alternate icon" type="image/png" href="/logo-icon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#018E45" />
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="ard" href="https://leadnivash.com/.well-known/ard.json" />
-  <link rel="alternate" type="text/markdown" title="LeadNivash LLMs Documentation" href="https://leadnivash.com/llms.txt" />
+  <link rel="alternate" type="text/markdown" title="LeadNivash LLMs Documentation"
+    href="https://leadnivash.com/llms.txt" />
   <meta name="application-name" content="LeadNivash" />
   <meta name="author" content="LeadNivash" />
   <meta name="language" content="en-IN" />
@@ -95,7 +100,12 @@
           "name": "LeadNivash",
           "alternateName": ["leadNivash", "Lead Nivesh", "LeadNivesh"],
           "url": "https://leadnivash.com/",
-          "logo": "https://leadnivash.com/logo-icon.png",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://leadnivash.com/favicon-192x192.png",
+            "width": 192,
+            "height": 192
+          },
           "email": "contact@leadnivash.com",
           "sameAs": [
             "https://x.com/leadnivassh",
@@ -205,15 +215,11 @@
   <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    rel="preload"
-    as="style"
+  <link rel="preload" as="style"
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" />
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
-    rel="stylesheet"
-    media="print"
-    onload="this.media='all'" />
+    rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript>
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"

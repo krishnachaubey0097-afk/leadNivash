@@ -57,7 +57,7 @@
       "destination": "https://leadnivash.onrender.com/health"
     },
     {
-      "source": "/((?!api/|p/|health(?:$|/)|\\.well-known/|llms\\.txt).*)",
+      "source": "/((?!api/|p/|health(?:$|/)|\\.well-known/|llms\\.txt|favicon\\.ico|favicon-.*\\.png|apple-touch-icon\\.png).*)",
       "destination": "/index.html"
     }
   ],

@@ -203,7 +203,12 @@ export default async function handler(req, res) {
         name: 'LeadNivash',
         alternateName: ['leadNivash', 'Lead Nivesh', 'LeadNivesh'],
         url: `${SITE_URL}/`,
-        logo: `${SITE_URL}/logo-icon.png`,
+        logo: {
+          '@type': 'ImageObject',
+          url: `${SITE_URL}/favicon-192x192.png`,
+          width: 192,
+          height: 192,
+        },
         email: 'contact@leadnivash.com',
         sameAs: [
           'https://x.com/leadnivassh',
@@ -253,6 +258,12 @@ export default async function handler(req, res) {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="${SITE_URL}/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="48x48" href="${SITE_URL}/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="${SITE_URL}/favicon-96x96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="${SITE_URL}/favicon-192x192.png" />
+    <link rel="icon" type="image/svg+xml" href="${SITE_URL}/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="${SITE_URL}/apple-touch-icon.png" />
     <link rel="manifest" href="${SITE_URL}/site.webmanifest" />
     <meta name="application-name" content="${SITE_NAME}" />
     <meta name="author" content="${SITE_NAME}" />
