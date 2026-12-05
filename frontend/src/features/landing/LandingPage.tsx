@@ -2,7 +2,6 @@ import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { Link } from 'react-router-dom';
 import clsx from 'clsx';
 import { Button } from '../../components/ui/Button';
-import { CustomSelect } from '../../components/ui/CustomSelect';
 import { BrandLogoBox } from '../../components/ui/BrandLogo';
 import { SocialLinks } from '../../components/ui/SocialLinks';
 import { BRAND_CONTACT, SOCIAL_LINKS } from '../../config/constants';
@@ -35,10 +34,13 @@ import {
   HelpCircle,
   Plus,
 } from 'lucide-react';
-import { apiClient } from '../../lib/api/client';
 import { useAuth } from '../auth/AuthProvider';
 import { PricingSection } from '../pricing/PricingSection';
 import { SEO, SITE_URL, DEFAULT_OG_IMAGE, DEFAULT_DESCRIPTION } from '../../components/common/SEO';
+
+const LazyCustomSelect = lazy(() =>
+  import('../../components/ui/CustomSelect').then((m) => ({ default: m.CustomSelect }))
+);
 
 const SpecialOfferModal = lazy(() =>
   import('../pricing/SpecialOfferModal').then((m) => ({ default: m.SpecialOfferModal }))
@@ -147,9 +149,9 @@ const HeroProcessShowcase: React.FC = React.memo(() => {
                   type="button"
                   onClick={() => setActiveProcessStep(idx)}
                   className={clsx(
-                    'relative z-10 flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-[16px] text-xs font-semibold whitespace-nowrap transition-all duration-300 cursor-pointer border snap-center shrink-0 min-h-[44px]',
+                    'relative z-10 flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-[16px] text-xs font-semibold whitespace-nowrap transition-colors duration-200 cursor-pointer border-2 snap-center shrink-0 min-h-[44px]',
                     isActive
-                      ? 'bg-lime border-2 border-ink-black text-ink-black font-bold shadow-md'
+                      ? 'bg-lime border-ink-black text-ink-black font-bold shadow-md'
                       : isPassed
                         ? 'bg-surface border-brand-600/40 text-brand-700 shadow-2xs'
                         : 'bg-surface border-line text-ink-700 hover:bg-lime-soft hover:text-ink-900 shadow-2xs'
@@ -174,8 +176,8 @@ const HeroProcessShowcase: React.FC = React.memo(() => {
                   <div className="hidden sm:block w-6 sm:w-10 h-0.5 rounded-full bg-line relative overflow-hidden shrink-0">
                     <div
                       className={clsx(
-                        'absolute inset-0 bg-brand-600 transition-all duration-500',
-                        isPassed || isActive ? 'w-full animate-flow-line' : 'w-0'
+                        'absolute inset-0 w-full origin-left bg-brand-600 transition-transform duration-500',
+                        isPassed || isActive ? 'scale-x-100 animate-flow-line' : 'scale-x-0'
                       )}
                     />
                   </div>
@@ -205,7 +207,7 @@ const HeroProcessShowcase: React.FC = React.memo(() => {
           <div
             style={{ animationDelay: '100ms' }}
             className={clsx(
-              'animate-hero-stagger p-4 rounded-[16px] bg-cream border transition-all duration-300 space-y-3',
+              'animate-hero-stagger p-4 rounded-[16px] bg-cream border transition-colors duration-200 space-y-3',
               activeProcessStep === 0 || activeProcessStep === 1
                 ? 'border-ink-black shadow-lg'
                 : 'border-line'
@@ -231,7 +233,7 @@ const HeroProcessShowcase: React.FC = React.memo(() => {
           <div
             style={{ animationDelay: '200ms' }}
             className={clsx(
-              'animate-hero-stagger p-4 rounded-[16px] bg-cream border transition-all duration-300 space-y-3 flex flex-col justify-between',
+              'animate-hero-stagger p-4 rounded-[16px] bg-cream border transition-colors duration-200 space-y-3 flex flex-col justify-between',
               activeProcessStep === 2
                 ? 'border-ink-black shadow-lg'
                 : 'border-line'
@@ -264,7 +266,7 @@ const HeroProcessShowcase: React.FC = React.memo(() => {
           <div
             style={{ animationDelay: '300ms' }}
             className={clsx(
-              'animate-hero-stagger p-4 rounded-[16px] bg-cream border transition-all duration-300 space-y-3 flex flex-col justify-between',
+              'animate-hero-stagger p-4 rounded-[16px] bg-cream border transition-colors duration-200 space-y-3 flex flex-col justify-between',
               activeProcessStep === 3 || activeProcessStep === 4
                 ? 'border-ink-black shadow-lg'
                 : 'border-line'
@@ -478,6 +480,7 @@ export const LandingPage: React.FC = () => {
 
     setFormSubmitting(true);
     try {
+      const { apiClient } = await import('../../lib/api/client');
       await apiClient.post('/public/contact', {
         name: formName.trim(),
         phone: formPhone.trim(),
@@ -1171,10 +1174,10 @@ export const LandingPage: React.FC = () => {
               {/* Responsive Stepper Bar */}
               <div className="relative mb-6 sm:mb-8">
                 {/* Subtle connecting line across stages */}
-                <div className="absolute top-5 inset-x-6 sm:inset-x-8 h-0.5 bg-line -z-0">
+                <div className="absolute top-5 inset-x-6 sm:inset-x-8 h-0.5 bg-line -z-0 overflow-hidden">
                   <div
-                    className="h-full bg-brand-600 transition-all duration-500"
-                    style={{ width: `${(activeWorkflowStep / 4) * 100}%` }}
+                    className="h-full w-full origin-left bg-brand-600 transition-transform duration-500"
+                    style={{ transform: `scaleX(${activeWorkflowStep / 4})` }}
                   />
                 </div>
 
@@ -1201,7 +1204,7 @@ export const LandingPage: React.FC = () => {
                       >
                         <div
                           className={clsx(
-                            'w-9 h-9 sm:w-10 sm:h-10 rounded-[14px] flex items-center justify-center font-bold text-xs transition-all duration-300 border-2',
+                            'w-9 h-9 sm:w-10 sm:h-10 rounded-[14px] flex items-center justify-center font-bold text-xs transition-transform duration-300 border-2',
                             isActive
                               ? 'bg-ink-black border-ink-black text-lime shadow-lg scale-110'
                               : isPassed
@@ -2093,8 +2096,8 @@ export const LandingPage: React.FC = () => {
                           </div>
                           <div className="h-1.5 w-full bg-line rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-ink-500 rounded-full transition-all duration-300"
-                              style={{ width: `${Math.max(6, Math.min(100, (commissionPerDeal / annualCommission) * 100))}%` }}
+                              className="h-full w-full origin-left bg-ink-500 rounded-full transition-transform duration-300"
+                              style={{ transform: `scaleX(${Math.max(0.06, Math.min(1, commissionPerDeal / annualCommission))})` }}
                             />
                           </div>
                         </div>
@@ -2107,8 +2110,8 @@ export const LandingPage: React.FC = () => {
                           </div>
                           <div className="h-1.5 w-full bg-line rounded-full overflow-hidden">
                             <div
-                              className="h-full bg-brand-600 rounded-full transition-all duration-300"
-                              style={{ width: `${Math.max(12, Math.min(100, (monthlyCommission / annualCommission) * 100))}%` }}
+                              className="h-full w-full origin-left bg-brand-600 rounded-full transition-transform duration-300"
+                              style={{ transform: `scaleX(${Math.max(0.12, Math.min(1, monthlyCommission / annualCommission))})` }}
                             />
                           </div>
                         </div>
@@ -2708,20 +2711,22 @@ export const LandingPage: React.FC = () => {
                     <label htmlFor="active-props-select" className="block text-[11px] font-bold uppercase tracking-wider text-ink-700 mb-1.5">
                       Active Properties Managed (Optional)
                     </label>
-                    <CustomSelect
-                      id="active-props-select"
-                      title="Active Properties Managed"
-                      ariaLabel="Active Properties Managed"
-                      value={formActiveProps}
-                      onChange={(val) => setFormActiveProps(val)}
-                      options={[
-                        { value: '1-10', label: '1 to 10 properties' },
-                        { value: '10-50', label: '10 to 50 properties' },
-                        { value: '50-100', label: '50 to 100 properties' },
-                        { value: '100+', label: '100+ properties' },
-                      ]}
-                      className="rounded-[16px] px-4 py-3 text-sm font-medium min-h-[44px] shadow-2xs"
-                    />
+                    <Suspense fallback={<div className="h-[44px] w-full rounded-[16px] bg-cream border border-line" />}>
+                      <LazyCustomSelect
+                        id="active-props-select"
+                        title="Active Properties Managed"
+                        ariaLabel="Active Properties Managed"
+                        value={formActiveProps}
+                        onChange={(val) => setFormActiveProps(val)}
+                        options={[
+                          { value: '1-10', label: '1 to 10 properties' },
+                          { value: '10-50', label: '10 to 50 properties' },
+                          { value: '50-100', label: '50 to 100 properties' },
+                          { value: '100+', label: '100+ properties' },
+                        ]}
+                        className="rounded-[16px] px-4 py-3 text-sm font-medium min-h-[44px] shadow-2xs"
+                      />
+                    </Suspense>
                   </div>
 
                   <div>

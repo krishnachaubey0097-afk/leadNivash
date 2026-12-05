@@ -1,31 +1,32 @@
-import { z } from 'zod';
+interface EnvConfig {
+  VITE_API_BASE_URL: string;
+  VITE_APP_NAME: string;
+  VITE_SUPPORT_EMAIL: string;
+  VITE_SITE_URL?: string;
+  VITE_GOOGLE_CLIENT_ID: string;
+  VITE_GA_MEASUREMENT_ID: string;
+  VITE_ENABLE_VOICE: boolean;
+  VITE_ENABLE_STAMP_DUTY: boolean;
+  VITE_ENABLE_GOALS: boolean;
+}
 
-const envSchema = z.object({
-  VITE_API_BASE_URL: z.string().default('/api/v1'),
-  VITE_APP_NAME: z.string().default('LeadNivash'),
-  VITE_SUPPORT_EMAIL: z.string().email().default('contact@leadnivash.com'),
-  VITE_SITE_URL: z.string().optional(),
-  VITE_GOOGLE_CLIENT_ID: z.string().optional().default(''),
-  VITE_GA_MEASUREMENT_ID: z.string().optional().default(''),
-  VITE_ENABLE_VOICE: z
-    .string()
-    .default('false')
-    .transform((val) => val === 'true'),
-  VITE_ENABLE_STAMP_DUTY: z
-    .string()
-    .default('false')
-    .transform((val) => val === 'true'),
-  VITE_ENABLE_GOALS: z
-    .string()
-    .default('false')
-    .transform((val) => val === 'true'),
-});
+const rawEnv = (import.meta.env ?? {}) as Record<string, string | undefined>;
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const parsed = envSchema.safeParse(import.meta.env);
-
-if (!parsed.success) {
-  console.error('❌ Invalid environment variables:', parsed.error.format());
+const supportEmail = rawEnv.VITE_SUPPORT_EMAIL || 'contact@leadnivash.com';
+if (!EMAIL_REGEX.test(supportEmail)) {
+  console.error('❌ Invalid environment variable: VITE_SUPPORT_EMAIL');
   throw new Error('Invalid environment variables. Please check your .env configuration.');
 }
 
-export const env = parsed.data;
+export const env: EnvConfig = {
+  VITE_API_BASE_URL: rawEnv.VITE_API_BASE_URL || '/api/v1',
+  VITE_APP_NAME: rawEnv.VITE_APP_NAME || 'LeadNivash',
+  VITE_SUPPORT_EMAIL: supportEmail,
+  VITE_SITE_URL: rawEnv.VITE_SITE_URL || undefined,
+  VITE_GOOGLE_CLIENT_ID: rawEnv.VITE_GOOGLE_CLIENT_ID ?? '',
+  VITE_GA_MEASUREMENT_ID: rawEnv.VITE_GA_MEASUREMENT_ID ?? '',
+  VITE_ENABLE_VOICE: rawEnv.VITE_ENABLE_VOICE === 'true',
+  VITE_ENABLE_STAMP_DUTY: rawEnv.VITE_ENABLE_STAMP_DUTY === 'true',
+  VITE_ENABLE_GOALS: rawEnv.VITE_ENABLE_GOALS === 'true',
+};

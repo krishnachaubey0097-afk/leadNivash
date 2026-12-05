@@ -1,4 +1,4 @@
-import { apiClient } from './api/client';
+const getApiClient = async () => (await import('./api/client')).apiClient;
 
 export type CashfreePlanCode = 'monthly_399' | 'yearly_trial_3299' | 'yearly_3999';
 export type CashfreeBillingMode = 'autopay' | 'one_time';
@@ -88,6 +88,7 @@ export function loadCashfreeSdk(): Promise<void> {
 }
 
 export async function fetchCashfreeConfig(): Promise<CashfreeConfigResponse> {
+  const apiClient = await getApiClient();
   return (await apiClient.get('/payments/config')) as unknown as CashfreeConfigResponse;
 }
 
@@ -95,6 +96,7 @@ export async function launchCashfreeCheckout(
   planCode: CashfreePlanCode,
   mode: CashfreeBillingMode = 'autopay'
 ): Promise<CashfreeCheckoutResponse> {
+  const apiClient = await getApiClient();
   const checkout = (await apiClient.post('/payments/cashfree/checkout', {
     planCode,
     mode,
@@ -139,6 +141,7 @@ export async function verifyCashfreePayment(params: {
   autopayEnabled: boolean;
   expiresAt?: string;
 }> {
+  const apiClient = await getApiClient();
   return (await apiClient.post('/payments/cashfree/verify', params)) as unknown as any;
 }
 
@@ -147,9 +150,11 @@ export async function cancelCashfreeAutoPay(subscriptionId: string): Promise<{
   subscriptionId: string;
   status: string;
 }> {
+  const apiClient = await getApiClient();
   return (await apiClient.post('/payments/cashfree/cancel', { subscriptionId })) as unknown as any;
 }
 
 export async function fetchPaymentHistory(): Promise<PaymentRecordDto[]> {
+  const apiClient = await getApiClient();
   return (await apiClient.get('/payments/history')) as unknown as PaymentRecordDto[];
 }

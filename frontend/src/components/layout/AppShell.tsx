@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TopBar } from './TopBar';
 import { BottomNav } from './BottomNav';
 import { Sidebar } from './Sidebar';
@@ -15,7 +16,16 @@ import { useAuth } from '../../features/auth/AuthProvider';
 
 const TRIAL_POPUP_SESSION_KEY = 'leadnivash_trial_offer_shown';
 
-export const AppShell: React.FC = () => {
+const workspaceQueryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 3,
+      retry: 1,
+    },
+  },
+});
+
+const AppShellContent: React.FC = () => {
   const location = useLocation();
   const isOnline = useOnline();
   const { user, isServerWaking } = useAuth();
@@ -118,3 +128,9 @@ export const AppShell: React.FC = () => {
     </div>
   );
 };
+
+export const AppShell: React.FC = () => (
+  <QueryClientProvider client={workspaceQueryClient}>
+    <AppShellContent />
+  </QueryClientProvider>
+);

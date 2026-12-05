@@ -12,7 +12,7 @@ import {
 import { Button } from '../../components/ui/Button';
 import { useToast } from '../../components/ui/Toast';
 import { useAuth } from '../auth/AuthProvider';
-import { type CashfreePlanCode } from '../../lib/cashfree';
+import type { CashfreePlanCode } from '../../lib/cashfree';
 import { buildPaymentRedirectPath, saveCheckoutIntent } from '../../lib/checkoutIntent';
 import clsx from 'clsx';
 

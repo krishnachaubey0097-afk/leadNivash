@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, useLocation } from 'react-router-dom';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { HelmetProvider } from 'react-helmet-async';
 import { AuthProvider } from './features/auth/AuthProvider';
 import { ToastProvider } from './components/ui/Toast';
@@ -19,32 +18,21 @@ const RouteAnalyticsTracker: React.FC = () => {
   return null;
 };
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 1000 * 60 * 3, // 3 minutes cache per PRD §7.5
-      retry: 1,
-    },
-  },
-});
-
 export const App: React.FC = () => {
   return (
     <HelmetProvider>
       <ErrorBoundary>
-        <QueryClientProvider client={queryClient}>
-          <AuthProvider>
-            <ToastProvider>
-              <BrowserRouter>
-                <RouteAnalyticsTracker />
-                <AppRoutes />
-                <CookieConsentBanner />
-                <SpeedInsights />
-                <Analytics />
-              </BrowserRouter>
-            </ToastProvider>
-          </AuthProvider>
-        </QueryClientProvider>
+        <AuthProvider>
+          <ToastProvider>
+            <BrowserRouter>
+              <RouteAnalyticsTracker />
+              <AppRoutes />
+              <CookieConsentBanner />
+              <SpeedInsights />
+              <Analytics />
+            </BrowserRouter>
+          </ToastProvider>
+        </AuthProvider>
       </ErrorBoundary>
     </HelmetProvider>
   );

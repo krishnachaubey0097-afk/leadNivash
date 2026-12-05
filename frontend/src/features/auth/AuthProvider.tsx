@@ -1,10 +1,15 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { apiClient } from '../../lib/api/client';
-import { refreshClient } from '../../lib/api/refreshClient';
 import { tokenStore } from '../../lib/api/tokenStore';
 import { useServerWaking } from '../../lib/hooks/useServerWaking';
-import { clearLocalPropertiesCache } from '../../lib/api/properties';
-import { clearLocalBuyersCache } from '../../lib/api/buyers';
+
+const clearWorkspaceLocalCaches = async () => {
+  const [{ clearLocalPropertiesCache }, { clearLocalBuyersCache }] = await Promise.all([
+    import('../../lib/api/properties'),
+    import('../../lib/api/buyers'),
+  ]);
+  clearLocalPropertiesCache();
+  clearLocalBuyersCache();
+};
 
 export interface UserPlan {
   tier: 'trial' | 'free' | 'pro' | 'agency';
@@ -147,6 +152,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const fetchCurrentUser = useCallback(async (): Promise<User | null> => {
     try {
+      const { apiClient } = await import('../../lib/api/client');
       const data = await apiClient.get('/users/me');
       return data as unknown as User;
     } catch {
@@ -167,6 +173,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       try {
         // Silent warm-up probe & refresh attempt with cookie
+        const { refreshClient } = await import('../../lib/api/refreshClient');
         const res = await refreshClient.post('/auth/refresh');
         if (!isMounted) return;
 
@@ -223,8 +230,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     pass: string,
     consent?: { termsAccepted: boolean; privacyVersion: string }
   ) => {
-    clearLocalPropertiesCache();
-    clearLocalBuyersCache();
+    await clearWorkspaceLocalCaches();
+    const { apiClient } = await import('../../lib/api/client');
     const res = await apiClient.post('/auth/login', {
       email,
       password: pass,
@@ -238,8 +245,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const googleLogin = async (payload: GoogleLoginPayload) => {
-    clearLocalPropertiesCache();
-    clearLocalBuyersCache();
+    await clearWorkspaceLocalCaches();
+    const { apiClient } = await import('../../lib/api/client');
     const res = (await apiClient.post('/auth/google', payload)) as any;
     if (res?.requiresPhone) {
       return { requiresPhone: true, user: res.user };
@@ -255,8 +262,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const verifyEmailOtp = async (payload: VerifyOtpPayload) => {
-    clearLocalPropertiesCache();
-    clearLocalBuyersCache();
+    await clearWorkspaceLocalCaches();
+    const { apiClient } = await import('../../lib/api/client');
     const res = (await apiClient.post('/auth/verify-otp', payload)) as any;
     if (res?.requiresOnboarding) {
       return {
@@ -284,8 +291,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     agencyName?: string;
     city?: string;
   }) => {
-    clearLocalPropertiesCache();
-    clearLocalBuyersCache();
+    await clearWorkspaceLocalCaches();
+    const { apiClient } = await import('../../lib/api/client');
     const requestBody = {
       name: payload.name.trim(),
       email: payload.email.trim().toLowerCase(),
@@ -311,12 +318,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = async () => {
     try {
+      const { apiClient } = await import('../../lib/api/client');
       await apiClient.post('/auth/logout');
     } catch {
       // Ignore network errors on logout
     } finally {
-      clearLocalPropertiesCache();
-      clearLocalBuyersCache();
+      await clearWorkspaceLocalCaches();
       tokenStore.clear();
       localStorage.removeItem(STORAGE_USER_KEY);
       localStorage.removeItem(STORAGE_SESSION_KEY);
